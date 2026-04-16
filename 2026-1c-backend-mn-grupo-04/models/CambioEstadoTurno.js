@@ -1,4 +1,4 @@
-import {EstadoTurno} from "../enums/EstadoTurno";
+import {EstadoTurno} from "../enums/estadoTurno";
 
 export class CambioEstadoTurno{
     constructor(fechaHoraIngreso, estado, turno,usuario, motivo) {
