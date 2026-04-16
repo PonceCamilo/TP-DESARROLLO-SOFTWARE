@@ -1,4 +1,4 @@
-import {DiaSemana} from "../enums/DiaSemana";
+import {DiaSemana} from "../enums/diaSemana";
 
 export class DisponibilidadHoraria{
     constructor(diaSemana, horaDesde, horaHasta) {
