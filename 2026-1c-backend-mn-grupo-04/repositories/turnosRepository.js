@@ -12,6 +12,7 @@ const obtenerPorMedicoId = (idMedico) => turnos.filter(turno => turno.medico.idM
 const crearTurno = (data) => {
     const nuevo = turno({ ...data, idTurno: nextId++ });
     turnos.push(nuevo);
+    return nuevo.idTurno;
 };
 
 module.exports = { obtenerTodos, obtenerPorId, obtenerPorMedicoId, crearTurno };
