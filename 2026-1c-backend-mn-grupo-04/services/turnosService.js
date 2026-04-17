@@ -9,3 +9,9 @@ const obtenerPorId = (id) => {
     if (!turno) throw new NotFoundError('Turno no encontrado');
     return turno;
 };
+
+const crear = (turno) => {
+    return turnoRepo.crearTurno(turno);
+}
+
+module.exports = { listar, obtenerPorId, crear };
