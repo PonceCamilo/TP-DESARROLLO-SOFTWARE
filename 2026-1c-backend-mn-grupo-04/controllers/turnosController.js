@@ -1,27 +1,27 @@
 const service = require('../services/turnosService');
 
-const listarTurnos = (req, res) => {
+const listarTurnosController = (req, res) => {
     try {
-        res.json(service.listar());
+        res.json(service.listarTurnosService());
     } catch (e) { res.status(500).json({ message : e.message}); } //TODO: manejar mejor el error, tal vez pasar a usar promesas
 };
 
-const obtenerTurnoId = (req, res) => {
+const obtenerTurnoIdController = (req, res) => {
     try {
         res.json(service.obtenerPorId(req.params.id));
     } catch (e) { res.status(500).json({ message : e.message}); }
 };
 
-const crearTurno = (req, res) => {
+const crearTurnoController = (req, res) => {
     try {
-        res.status(201).json(service.crear(req.body));
+        res.status(201).json(service.crearTurnoService(req.body));
     } catch (e) { res.status(500).json({ message : e.message}); }
 };
 
-const cancelarTurno = (req, res) => {
+const cancelarTurnoController = (req, res) => {
     try {
-        res.json(service.cancelar(req.params.id));
+        res.json(service.cancelarTurnoService(req.params.id));
     } catch (e) { res.status(500).json({ message : e.message}); }
 };
 
-module.exports = { listarTurnos, obtenerTurnoId, crearTurno, cancelarTurno };
+module.exports = { listarTurnosController, obtenerTurnoIdController, crearTurnoController, cancelarTurnoController };
