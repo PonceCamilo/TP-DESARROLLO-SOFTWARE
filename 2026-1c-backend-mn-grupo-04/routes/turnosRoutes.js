@@ -1,10 +1,16 @@
-const express = require('express');
-const router = express.Router();
-const ctrl = require('../controllers/turnosController');
+const express = require('express')
+const {instance} = require("../controllers/turnosController")
 
-router.get('/', ctrl.listarTurnos);                 // GET  /turnos
-router.get('/:id', ctrl.obtenerTurnoId);             // GET  /turnos/:id
-router.post('/', ctrl.crearTurno);                 // POST /turnos  ← valida disponibilidad
-router.patch('/:id/cancelar', ctrl.cancelarTurno); // PATCH /turnos/:id/cancelar ← regla 1 hora
+const turnosController = instance()
 
-module.exports = router;
+const router = express.Router()
+
+router.route('/')
+    .get((req, res) => turnosController.obtenerTurnos(req, res))
+    .post((req, res) => turnosController.crearTurno(req, res))
+
+router.route('/:id')
+    .get((req, res) => turnosController.obtenerTurnoPorId(req, res))
+
+router.route('/:id/cancelar')
+    .patch((req, res) => turnosController.cancelarTurno(req, res))
