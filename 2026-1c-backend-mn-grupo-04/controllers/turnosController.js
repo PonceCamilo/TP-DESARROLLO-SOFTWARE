@@ -1,27 +1,39 @@
-const service = require('../services/turnosService');
+const {instance} = require("../services/turnosService");
 
-const listarTurnosController = (req, res) => {
-    try {
-        res.json(service.listarTurnosService());
-    } catch (e) { res.status(500).json({ message : e.message}); } //TODO: manejar mejor el error, tal vez pasar a usar promesas
-};
+class TurnosController {
+    constructor({ turnosService = instance() } = {} ) {
+        this.turnosService = turnosService
+    }
 
-const obtenerTurnoIdController = (req, res) => {
-    try {
-        res.json(service.obtenerPorId(req.params.id));
-    } catch (e) { res.status(500).json({ message : e.message}); }
-};
+    obtenerTurnos(req, res){
+        return this.turnosService
+            .obtenerTurnos()
+            .then(turnos => res.status(200).json(turnos));
+    }
 
-const crearTurnoController = (req, res) => {
-    try {
-        res.status(201).json(service.crearTurnoService(req.body));
-    } catch (e) { res.status(500).json({ message : e.message}); }
-};
+    obtenerTurnoPorId(req, res) {
+        return this.turnosService
+            .obtenerTurnoPorId(req.params.code)
+            .then(turno => res.status(200).json(turno));
+    }
 
-const cancelarTurnoController = (req, res) => {
-    try {
-        res.json(service.cancelarTurnoService(req.params.id));
-    } catch (e) { res.status(500).json({ message : e.message}); }
-};
+    crearTurno(req, res) {
+        return this.turnosService
+            .crearTurno(req.body)
+            .then(turno => res.status(201).json(turno));
+    }
 
-module.exports = { listarTurnosController, obtenerTurnoIdController, crearTurnoController, cancelarTurnoController };
+    cancelarTurno(req, res) {
+        return this.turnosService
+            .cancelarTurno(req.params.code)
+            .then(turno => res.status(200).json(turno));
+    }
+
+    static instance() {
+        this._instance ||= new this();
+
+        return this._instance;
+    }
+}
+
+module.exports = TurnosController
