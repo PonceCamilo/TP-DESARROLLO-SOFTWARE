@@ -1,16 +1,8 @@
-import express from "express";
+import express from "express"
+import router from "./routes/routes.js"
 
-const app = express();
-app.use(express.json());
+const app = express()
+app.use(express.json())
+app.use(router)
 
-app.get("/healthcheck", (req, res) => {
-    res.json({
-        status: "200",
-        message: "Health-check confirmado",
-    })
-})
-
-const puerto = 3000
-app.listen(puerto, () => {
-    console.log("El servidor arranco correctamente en el puerto " + puerto)
-})
+export default app
