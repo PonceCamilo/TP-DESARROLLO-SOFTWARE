@@ -1,7 +1,7 @@
-const {instance} = require("../services/turnosService");
+import { TurnosService } from "../services/turnosService.js";
 
-class TurnosController {
-    constructor({ turnosService = instance() } = {} ) {
+export class TurnosController {
+    constructor({ turnosService = TurnosService.instance() } = {} ) {
         this.turnosService = turnosService
     }
 

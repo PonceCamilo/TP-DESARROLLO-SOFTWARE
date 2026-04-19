@@ -1,4 +1,4 @@
-class TurnoError extends Error {
+export class TurnoError extends Error {
     constructor(status, message) {
         super(message);
         this.status = status;
@@ -6,7 +6,7 @@ class TurnoError extends Error {
     }
 }
 
-class TurnoNotFoundError extends TurnoError {
+export class TurnoNotFoundError extends TurnoError {
     constructor(IdTurno) {
         super(404, `Turno con código ${IdTurno} no encontrado`);
     }

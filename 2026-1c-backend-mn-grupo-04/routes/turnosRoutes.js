@@ -1,9 +1,9 @@
-const express = require('express')
-const {instance} = require("../controllers/turnosController")
+import { Router } from "express";
+import { TurnosController } from "../controllers/turnosController.js";
 
-const turnosController = instance()
+const turnosController = TurnosController.instance()
 
-const router = express.Router()
+const router = Router()
 
 router.route('/')
     .get((req, res) => turnosController.obtenerTurnos(req, res))
@@ -14,3 +14,5 @@ router.route('/:id')
 
 router.route('/:id/cancelar')
     .patch((req, res) => turnosController.cancelarTurno(req, res))
+
+export default router
