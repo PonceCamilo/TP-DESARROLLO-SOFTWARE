@@ -1,7 +1,9 @@
-const express = require('express');
-const router = express.Router();
+import { Router } from 'express';
+
+const router = Router();
 
 router.get('/', (req, res) => res.send('Listado de pacientes: '))
 router.post('/', (req, res) => res.send('Paciente creado'))
 router.delete;
-module.exports = router;
+
+export default router;

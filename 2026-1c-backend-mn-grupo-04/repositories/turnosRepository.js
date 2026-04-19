@@ -1,7 +1,7 @@
-const {Turno} = require("../models/turno");
+import { Turno } from '../models/turno.js'
 
 
-class TurnosRepository {
+export class TurnosRepository {
 
     constructor() {
         this.turnos = [];
@@ -54,5 +54,3 @@ class TurnosRepository {
 function asincronico(callback) {
     setTimeout(callback, 300);
 }
-
-module.exports = TurnosRepository;

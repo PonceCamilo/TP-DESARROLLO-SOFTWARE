@@ -1,9 +1,9 @@
-const {TurnoNotFoundError} = require("../errors/turnoErrors");
-const {instance} = require("../repositories/turnosRepository")
+import { TurnoNotFoundError } from "../errors/turnoErrors";
+import { TurnosRepository } from "../repositories/turnosRepository.js";
 
-class TurnosService{
+export class TurnosService{
 
-    constructor({ turnosRepository = instance() } = {} ){
+    constructor({ turnosRepository = TurnosRepository.instance() } = {} ){
         this.turnosRepository = turnosRepository
     }
 
@@ -55,5 +55,3 @@ class TurnosService{
         return this._instance
     }
 }
-
-module.exports = TurnosService
