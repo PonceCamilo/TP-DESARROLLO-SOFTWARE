@@ -15,7 +15,7 @@ export class DisponibilidadesService {
     async obtenerDisponibilidadesPorMedicoId(medicoId){
         const id = Number(medicoId)
         const disponibilidades = await this.disponibilidadesRepository.obtenerDisponibilidadesPorMedicoId(id)
-        if (!disponibilidades) throw new MedicoNotFoundError(id)
+        if (!disponibilidades.length === 0) throw new MedicoNotFoundError(id)
         return disponibilidades
     }
 
@@ -43,13 +43,13 @@ export class DisponibilidadesService {
         if (data.diaSemana && !Object.values(DiaSemana).includes(data.diaSemana)) {
             throw new DiaSemanaNotFoundError()
         }
-        const modificado = this.disponibilidadesRepository.modificarDisponibilidad(id, data);
+        const modificado = await this.disponibilidadesRepository.modificarDisponibilidad(id, data);
         if (!modificado) throw new DisponibilidadNotFoundError(id)
         return modificado;
     }
 
     async eliminarDisponibilidad(id){
-        const eliminado = this.disponibilidadesRepository.eliminarDisponibilidad(id);
+        const eliminado = await this.disponibilidadesRepository.eliminarDisponibilidad(id);
         if (!eliminado) throw new DisponibilidadNotFoundError(id)
         return eliminado
     }
