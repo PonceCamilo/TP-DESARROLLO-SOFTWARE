@@ -1,5 +1,5 @@
-import { EstadoTurno } from "../enums/estadoTurno.js"
-import { TurnosRepository } from "../repositories/turnosRepository.js"
+import { EstadoTurno } from "./enums/estadoTurno.js"
+import { TurnosRepository } from "./repositories/turnosRepository.js"
 
 export async function cargarMuestrasTurnos() {
 	const turnosRepository = TurnosRepository.instance()
