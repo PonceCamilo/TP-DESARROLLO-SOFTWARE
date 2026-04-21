@@ -1,5 +1,5 @@
 import { DisponibilidadesRepository } from "../repositories/disponibilidadesRepository.js"
-import {DisponibilidadNotFoundError, MedicoNotFoundError, DisponibilidadMissingFieldsError, DiaSemanaNotFoundError, HorariosError} from "../errors/disponibilidadesErrors.js"
+import { DisponibilidadNotFoundError, MedicoNotFoundError, DisponibilidadMissingFieldsError, DiaSemanaNotFoundError, HorariosError } from "../errors/disponibilidadesErrors.js"
 import { DiaSemana } from "../enums/diaSemana.js"
 
 export class DisponibilidadesService {
