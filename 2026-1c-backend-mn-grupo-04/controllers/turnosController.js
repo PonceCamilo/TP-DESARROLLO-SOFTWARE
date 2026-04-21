@@ -1,17 +1,16 @@
 import { TurnosService } from "../services/turnosService.js";
 
-const conManejoDeErrores = (handler) => async (...args) => {
-    try {
-        return await handler(...args)
-    } catch (error) {
-        const next = args[2]
+const conManejoDeErrores = (handler) => (...args) => {
+        return handler(...args)
+            .catch (error => {
+                const next = args[2]
 
-        if (typeof next === "function") {
-            return next(error)
-        }
+                if (typeof next === "function") {
+                    return next(error)
+                }
 
-        throw error
-    }
+                throw error
+            })
 }
 
 export class TurnosController {
@@ -24,24 +23,28 @@ export class TurnosController {
         this.cancelarTurno = conManejoDeErrores(this.cancelarTurno.bind(this))
     }
 
-    async obtenerTurnos(_req, res){
-        const turnos = await this.turnosService.obtenerTurnos()
-        return res.status(200).json(turnos)
+    obtenerTurnos(_req, res){
+        return this.turnosService.obtenerTurnos().then(turnos => {
+            return res.status(200).json(turnos)
+        })
     }
 
-    async obtenerTurnoPorId(req, res) {
-        const turno = await this.turnosService.obtenerTurnoPorId(req.params.id)
-        return res.status(200).json(turno)
+    obtenerTurnoPorId(req, res) {
+        return this.turnosService.obtenerTurnoPorId(req.params.id).then(turno => {
+            return res.status(200).json(turno)
+        })
     }
 
-    async crearTurno(req, res) {
-        const turno = await this.turnosService.crearTurno(req.body)
-        return res.status(201).json(turno)
+    crearTurno(req, res) {
+        return this.turnosService.crearTurno(req.body).then(turno => {
+            return res.status(201).json(turno)
+        })
     }
 
-    async cancelarTurno(req, res) {
-        const turno = await this.turnosService.cancelarTurno(req.params.id)
-        return res.status(200).json(turno)
+    cancelarTurno(req, res) {
+        return this.turnosService.cancelarTurno(req.params.id).then(turno => {
+            return res.status(200).json(turno)
+        })
     }
 
     static instance() {
