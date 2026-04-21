@@ -45,8 +45,8 @@ export class DisponibilidadesRepository {
 
     modificarDisponibilidad(id, data){
         return new Promise((resolve) => {
-            asincronico(() => {
-                const disponibilidad = this.obtenerDisponibilidadPorId(id)
+            asincronico( async() => {
+                const disponibilidad = await this.obtenerDisponibilidadPorId(id)
                 if (!disponibilidad) return null
                 if (data.diaSemana) disponibilidad.diaSemana = data.diaSemana
                 if (data.horaDesde) disponibilidad.horaDesde = data.horaDesde
