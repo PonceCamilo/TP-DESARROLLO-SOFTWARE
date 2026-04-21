@@ -8,47 +8,51 @@ export class TurnosService{
         this.turnosRepository = turnosRepository
     }
 
-    async obtenerTurnos() {
+    obtenerTurnos() {
         return this.turnosRepository.obtenerTurnos()
     }
 
-    async obtenerTurnoPorId(idTurno) {
+    obtenerTurnoPorId(idTurno) {
         const id = Number(idTurno)
-        const turno = await this.turnosRepository.obtenerTurnoPorId(id)
+        return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
+            if (!turno) throw new TurnoNotFoundError(id)
 
-        if (!turno) throw new TurnoNotFoundError(id)
+            return turno
+        })
 
-        return turno
     };
 
-    async crearTurno(data) {
-        const turnos = await this.turnosRepository.obtenerTurnos()
-        const conflicto = turnos.find((t) =>
-            t.medico.idMedico === data.medico.idMedico
-            && t.fecha === data.fecha
-            && t.hora === data.hora
-        )
+    crearTurno(data) {
+        return this.turnosRepository.obtenerTurnos().then(turnos => {
+            const conflicto = turnos.find((t) =>
+                t.medico.idMedico === data.medico.idMedico
+                && t.fecha === data.fecha
+                && t.hora === data.hora
+            )
 
-        if (conflicto) {
-            throw new TurnoSinDisponibilidadError()
-        }
+            if (conflicto) {
+                throw new TurnoSinDisponibilidadError()
+            }
 
-        return this.turnosRepository.crearTurno(data)
+            return this.turnosRepository.crearTurno(data)
+        })
+
     }
 
     async cancelarTurno(idTurno) {
         const id = Number(idTurno)
-        const turno = await this.turnosRepository.obtenerTurnoPorId(id)
+        return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
+            if (!turno) {
+                throw new TurnoNotFoundError(id)
+            }
 
-        if (!turno) {
-            throw new TurnoNotFoundError(id)
-        }
+            if (![EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO].includes(turno.estado)) {
+                throw new TurnoNoCancelableError(turno.estado)
+            }
 
-        if (![EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO].includes(turno.estado)) {
-            throw new TurnoNoCancelableError(turno.estado)
-        }
+            return this.turnosRepository.cancelarTurno(id)
+        })
 
-        return this.turnosRepository.cancelarTurno(id)
     }
 
     static instance() {

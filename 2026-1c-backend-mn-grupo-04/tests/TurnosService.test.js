@@ -33,7 +33,7 @@ describe("TurnosService", () => {
         "Sede Avellaneda",                        // sede
         "Consulta Cardiológica",                  // practica
         "ocupado",                                // estado
-        null,                                     // historialEstados
+        "CONFIRMADO",                                     // historialEstados
         18500                                     // costo
     );
 
@@ -45,7 +45,7 @@ describe("TurnosService", () => {
         "Sede Centro",                            // sede
         "Radiografía de Tórax",                   // practica
         "disponible",                             // estado
-        null,                                     // historialEstados
+        "CONFIRMADO",                                     // historialEstados
         22000                                     // costo
     );
 
@@ -57,7 +57,7 @@ describe("TurnosService", () => {
         "Sede Belgrano",                          // sede
         "Consulta Odontológica",                  // practica
         "cancelado",                              // estado
-        null,                                     // historialEstados
+        "CONFIRMADO",                                     // historialEstados
         15000                                     // costo
     );
 
