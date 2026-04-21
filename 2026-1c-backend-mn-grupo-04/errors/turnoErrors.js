@@ -1,4 +1,4 @@
-class TurnoError extends Error {
+export class TurnoError extends Error {
     constructor(status, message) {
         super(message);
         this.status = status;
