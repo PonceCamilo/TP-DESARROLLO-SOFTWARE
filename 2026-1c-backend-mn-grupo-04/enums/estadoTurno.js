@@ -1,4 +1,4 @@
-export const EstadoTurno = object.freeze({
+export const EstadoTurno = Object.freeze({
     DISPONIBLE: 'DISPONIBLE',
     RESERVADO: 'RESERVADO',
     CONFIRMADO: 'CONFIRMADO',

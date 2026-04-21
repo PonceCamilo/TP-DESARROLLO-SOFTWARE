@@ -1,4 +1,5 @@
-import { TurnoNotFoundError } from "../errors/turnoErrors";
+import { EstadoTurno } from "../enums/estadoTurno.js";
+import { TurnoNoCancelableError, TurnoNotFoundError, TurnoSinDisponibilidadError } from "../errors/turnoErrors.js";
 import { TurnosRepository } from "../repositories/turnosRepository.js";
 
 export class TurnosService{
@@ -7,46 +8,47 @@ export class TurnosService{
         this.turnosRepository = turnosRepository
     }
 
-    obtenerTurnos() {
+    async obtenerTurnos() {
         return this.turnosRepository.obtenerTurnos()
     }
 
-    obtenerTurnoPorId(idTurno) {
-        const turno = this.turnosRepository.obtenerTurnoPorId(Number(idTurno))
-        if (!turno) throw new TurnoNotFoundError()
+    async obtenerTurnoPorId(idTurno) {
+        const id = Number(idTurno)
+        const turno = await this.turnosRepository.obtenerTurnoPorId(id)
+
+        if (!turno) throw new TurnoNotFoundError(id)
+
         return turno
     };
 
-    crearTurno(data) {
-        return this.turnosRepository.obtenerTurnos().then(turnos => {
-            const conflicto = turnos.find(t =>
-                t.medico.idMedico === data.medico.idMedico &&
-                t.fechaHora === data.fechaHora
-            )
+    async crearTurno(data) {
+        const turnos = await this.turnosRepository.obtenerTurnos()
+        const conflicto = turnos.find((t) =>
+            t.medico.idMedico === data.medico.idMedico
+            && t.fecha === data.fecha
+            && t.hora === data.hora
+        )
 
-            if (conflicto) {
-                throw new Error(`El médico no tiene disponibilidad en esa fecha y hora.`)
-            }
+        if (conflicto) {
+            throw new TurnoSinDisponibilidadError()
+        }
 
-            return this.turnosRepository.crearTurno(data)
-        })
+        return this.turnosRepository.crearTurno(data)
     }
 
-    cancelarTurno(idTurno) {
-        return this.turnosRepository.obtenerTurnoPorId(idTurno).then((turno) => {
-            if (!turno) {
-                throw new TurnoNotFoundError()
-            }
+    async cancelarTurno(idTurno) {
+        const id = Number(idTurno)
+        const turno = await this.turnosRepository.obtenerTurnoPorId(id)
 
-            const ahora = new Date();
-            const unaHoraEnMs = 60 * 60 * 1000
+        if (!turno) {
+            throw new TurnoNotFoundError(id)
+        }
 
-            if (turno.fechaHora - ahora > unaHoraEnMs) {
-                throw new Error('No se puede cancelar un turno con mas de una hora de anticipación');
-            }
+        if (![EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO].includes(turno.estado)) {
+            throw new TurnoNoCancelableError(turno.estado)
+        }
 
-            return this.turnosRepository.cancelarTurno(idTurno)
-        });
+        return this.turnosRepository.cancelarTurno(id)
     }
 
     static instance() {
