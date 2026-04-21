@@ -19,7 +19,6 @@ export class TurnosService{
 
             return turno
         })
-
     };
 
     crearTurno(data) {
@@ -36,7 +35,6 @@ export class TurnosService{
 
             return this.turnosRepository.crearTurno(data)
         })
-
     }
 
     async cancelarTurno(idTurno) {
@@ -52,7 +50,6 @@ export class TurnosService{
 
             return this.turnosRepository.cancelarTurno(id)
         })
-
     }
 
     static instance() {
