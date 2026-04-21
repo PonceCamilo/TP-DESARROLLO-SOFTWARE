@@ -1,7 +1,8 @@
-const {Turno} = require("../models/turno");
+import { EstadoTurno } from '../enums/estadoTurno.js'
+import { Turno } from '../models/turno.js'
 
 
-class TurnosRepository {
+export class TurnosRepository {
 
     constructor() {
         this.turnos = [];
@@ -27,7 +28,18 @@ class TurnosRepository {
     crearTurno (data) {
         return new Promise((resolve) => {
             asincronico(() => {
-                const nuevoTurno = new Turno({...data, idTurno: this.sigId++})
+                const nuevoTurno = new Turno(
+                    this.sigId++,
+                    data.medico,
+                    data.paciente,
+                    data.fecha,
+                    data.hora,
+                    data.sede,
+                    data.practica,
+                    data.estado,
+                    data.historialEstados,
+                    data.costo
+                )
                 this.turnos.push(nuevoTurno);
                 resolve(nuevoTurno);
             })
@@ -38,7 +50,8 @@ class TurnosRepository {
         return new Promise((resolve) => {
             asincronico(() => {
                 const turno = this.turnos.find(turno => turno.idTurno === idTurno)
-                turno.estado = 'CANCELADO'
+                turno.estado = EstadoTurno.CANCELADO
+                turno.historialEstados = [...turno.historialEstados, EstadoTurno.CANCELADO]
                 resolve(turno)
             })
         })
@@ -54,5 +67,3 @@ class TurnosRepository {
 function asincronico(callback) {
     setTimeout(callback, 300);
 }
-
-module.exports = TurnosRepository;
