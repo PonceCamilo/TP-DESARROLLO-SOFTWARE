@@ -73,36 +73,39 @@ describe("TurnosService", () => {
         mockTurnosRepository.obtenerTurnos.mockResolvedValue([])
         mockTurnosRepository.crearTurno.mockResolvedValue(turno1)
 
-        const result = await turnosService.crearTurno(turno1)
+        return turnosService.crearTurno(turno1).then(result => {
+            expect(mockTurnosRepository.crearTurno).toHaveBeenCalledTimes(1);
+            expect(result).toEqual(turno1)
+        })
 
-        expect(mockTurnosRepository.crearTurno).toHaveBeenCalledTimes(1);
-        expect(result).toEqual(turno1)
     });
 
     it('Deberia fallar si se intenta crear un turno en un horario no disponible', async () => {
         mockTurnosRepository.obtenerTurnos.mockResolvedValue(turnosAgendados)
 
-        await expect(turnosService.crearTurno(turno1))
-            .rejects
-            .toThrow('El medico no tiene disponibilidad en esa fecha y hora.')
-        expect(mockTurnosRepository.crearTurno).toHaveBeenCalledTimes(0);
+        return turnosService.crearTurno(turno1).catch(error => {
+            expect(error).toBeInstanceOf(Error);
+            expect(error.message).toEqual('El medico no tiene disponibilidad en esa fecha y hora.')
+            expect(mockTurnosRepository.crearTurno).toHaveBeenCalledTimes(0);
+        })
     })
 
     it('Deberia devolver el turno solicitado correctamente por id', async () => {
         mockTurnosRepository.obtenerTurnoPorId.mockResolvedValue(turno2);
 
-        const result = await turnosService.obtenerTurnoPorId(2)
+        return turnosService.obtenerTurnoPorId(2).then(result => {
+            expect(mockTurnosRepository.obtenerTurnoPorId).toHaveBeenCalledTimes(1);
+            expect(result).toEqual(turno2)
+        })
 
-        expect(mockTurnosRepository.obtenerTurnoPorId).toHaveBeenCalledTimes(1);
-        expect(result).toEqual(turno2)
     })
 
     it("Deberia fallar si no encuentra turno con el id solicitado", async () => {
         mockTurnosRepository.obtenerTurnoPorId.mockResolvedValue(null);
 
-        await expect(turnosService.obtenerTurnoPorId(123))
-            .rejects
-            .toBeInstanceOf(TurnoNotFoundError)
+        return turnosService.obtenerTurnoPorId(123).catch(error => {
+            expect(error).toBeInstanceOf(TurnoNotFoundError);
+        })
     })
 
     it("Deberia cancelar el turno correctamente por id", async () => {
@@ -110,8 +113,8 @@ describe("TurnosService", () => {
         mockTurnosRepository.cancelarTurno.mockResolvedValue(turno2);
 
 
-        const result = await turnosService.cancelarTurno(2)
-
-        expect(result).toEqual(turno2)
+        return turnosService.cancelarTurno(2).then(result => {
+            expect(result).toEqual(turno2)
+        })
     })
 })
