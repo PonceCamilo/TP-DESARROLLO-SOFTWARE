@@ -1,4 +1,4 @@
-export const DiaSemana = object.freeze/*evita q se modifique el estado*/({
+export const DiaSemana = Object.freeze/*evita q se modifique el estado*/({
     LUNES: 'LUNES',
     MARTES: 'MARTES',
     MIERCOLES: 'MIERCOLES',

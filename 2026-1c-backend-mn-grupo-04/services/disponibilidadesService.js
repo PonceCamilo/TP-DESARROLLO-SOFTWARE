@@ -1,5 +1,5 @@
 import { DisponibilidadesRepository } from "../repositories/disponibilidadesRepository.js"
-//import disponibilidadesErrors from "../errors/disponibilidadesErrors.js"
+import {DisponibilidadNotFoundError, MedicoNotFoundError, DisponibilidadMissingFieldsError, DiaSemanaNotFoundError, HorariosError} from "../errors/disponibilidadesErrors.js"
 import { DiaSemana } from "../enums/diaSemana.js"
 
 export class DisponibilidadesService {
@@ -15,7 +15,7 @@ export class DisponibilidadesService {
     async obtenerDisponibilidadesPorMedicoId(medicoId){
         const id = Number(medicoId)
         const disponibilidades = await this.disponibilidadesRepository.obtenerDisponibilidadesPorMedicoId(id)
-        if (!disponibilidades.length === 0) throw new MedicoNotFoundError(id)
+        if (disponibilidades.length === 0) throw new MedicoNotFoundError(id)
         return disponibilidades
     }
 
@@ -28,7 +28,7 @@ export class DisponibilidadesService {
 
     async crearDisponibilidad(data){
         if (!data.medicoId || !data.diaSemana || !data.horaDesde || !data.horaHasta) {
-            throw new DisponibilidadMissingFieldsError()
+            throw new DisponibilidadMissingFieldsError(data)
         }
         if (!Object.values(DiaSemana).includes(data.diaSemana)) {
             throw new DiaSemanaNotFoundError()
@@ -43,13 +43,13 @@ export class DisponibilidadesService {
         if (data.diaSemana && !Object.values(DiaSemana).includes(data.diaSemana)) {
             throw new DiaSemanaNotFoundError()
         }
-        const modificado = await this.disponibilidadesRepository.modificarDisponibilidad(id, data);
+        const modificado = await this.disponibilidadesRepository.modificarDisponibilidad(Number(id), data);
         if (!modificado) throw new DisponibilidadNotFoundError(id)
         return modificado;
     }
 
     async eliminarDisponibilidad(id){
-        const eliminado = await this.disponibilidadesRepository.eliminarDisponibilidad(id);
+        const eliminado = await this.disponibilidadesRepository.eliminarDisponibilidad(Number(id));
         if (!eliminado) throw new DisponibilidadNotFoundError(id)
         return eliminado
     }

@@ -1,6 +1,6 @@
 import express from "express"
 import healthRouter from "./healthRoutes.js"
-import disponibilidadesRoutes from "disponibilidadesRoutes.js"
+import disponibilidadesRoutes from "./disponibilidadesRoutes.js"
 
 const router = express.Router()
 
