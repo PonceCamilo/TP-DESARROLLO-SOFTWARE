@@ -6,13 +6,13 @@ const turnosController = TurnosController.instance()
 const router = Router()
 
 router.route('/')
-    .get((req, res) => turnosController.obtenerTurnos(req, res))
-    .post((req, res) => turnosController.crearTurno(req, res))
+    .get((req, res, next) => turnosController.obtenerTurnos(req, res, next))
+    .post((req, res, next) => turnosController.crearTurno(req, res, next))
 
 router.route('/:id')
-    .get((req, res) => turnosController.obtenerTurnoPorId(req, res))
+    .get((req, res, next) => turnosController.obtenerTurnoPorId(req, res, next))
 
 router.route('/:id/cancelar')
-    .patch((req, res) => turnosController.cancelarTurno(req, res))
+    .patch((req, res, next) => turnosController.cancelarTurno(req, res, next))
 
 export default router
