@@ -3,8 +3,8 @@ import { DisponibilidadHoraria } from "../models/DisponibilidadHoraria.js"
 export class DisponibilidadesRepository {
 
     constructor() {
-        this.disponibilidades = [{"id":0, "medicoId": 13, "diaSemana": "LUNES", "horaDesde": "14:00", "horaHasta": "20:00"}];
-        this.sigId = 1;
+        this.disponibilidades = [{"id":0, "medicoId": 13, "diaSemana": "LUNES", "horaDesde": "14:00", "horaHasta": "20:00"}]
+        this.sigId = 1
     }
 
     obtenerDisponibilidades(){
@@ -45,14 +45,15 @@ export class DisponibilidadesRepository {
 
     modificarDisponibilidad(id, data){
         return new Promise((resolve) => {
-            asincronico( async() => {
-                const disponibilidad = await this.obtenerDisponibilidadPorId(id)
-                if (!disponibilidad) resolve(null)
-                if (data.medicoId) disponibilidad.medicoId = data.medicoId
-                if (data.diaSemana) disponibilidad.diaSemana = data.diaSemana
-                if (data.horaDesde) disponibilidad.horaDesde = data.horaDesde
-                if (data.horaHasta) disponibilidad.horaHasta = data.horaHasta
-                resolve(disponibilidad)
+            asincronico(() => {
+                this.obtenerDisponibilidadPorId(id).then(disponibilidad => {
+                    if (!disponibilidad) resolve(null)
+                    if (data.medicoId) disponibilidad.medicoId = data.medicoId
+                    if (data.diaSemana) disponibilidad.diaSemana = data.diaSemana
+                    if (data.horaDesde) disponibilidad.horaDesde = data.horaDesde
+                    if (data.horaHasta) disponibilidad.horaHasta = data.horaHasta
+                    resolve(disponibilidad)
+                })
             })
         })
     }
@@ -78,5 +79,5 @@ export class DisponibilidadesRepository {
 }
 
 function asincronico(callback) {
-    setTimeout(callback, 300);
+    setTimeout(callback, 300)
 }

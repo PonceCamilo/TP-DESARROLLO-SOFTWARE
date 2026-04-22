@@ -37,8 +37,8 @@ export class DisponibilidadesController {
     }
 
     static instance() {
-        this._instance ||= new this();
-        return this._instance;
+        this._instance ||= new this()
+        return this._instance
     }
 }
 

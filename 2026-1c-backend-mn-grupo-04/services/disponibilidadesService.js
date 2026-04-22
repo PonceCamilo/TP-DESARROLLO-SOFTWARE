@@ -8,55 +8,61 @@ export class DisponibilidadesService {
         this.disponibilidadesRepository = disponibilidadesRepository
     }
 
-    async obtenerDisponibilidades(){
+    obtenerDisponibilidades(){
         return this.disponibilidadesRepository.obtenerDisponibilidades()
     }
 
-    async obtenerDisponibilidadesPorMedicoId(medicoId){
+    obtenerDisponibilidadesPorMedicoId(medicoId){
         const id = Number(medicoId)
-        const disponibilidades = await this.disponibilidadesRepository.obtenerDisponibilidadesPorMedicoId(id)
-        if (disponibilidades.length === 0) throw new MedicoNotFoundError(id)
-        return disponibilidades
+        return this.disponibilidadesRepository.obtenerDisponibilidadesPorMedicoId(id)
+            .then(disponibilidades => {
+                if (disponibilidades.length === 0) throw new MedicoNotFoundError(id)
+                return disponibilidades
+            })
     }
 
-    async obtenerDisponibilidadPorId(idDisponibilidad){
+    obtenerDisponibilidadPorId(idDisponibilidad){
         const id = Number(idDisponibilidad)
-        const disponibilidad = await this.disponibilidadesRepository.obtenerDisponibilidadPorId(id)
-        if (!disponibilidad) throw new DisponibilidadNotFoundError(id)
-        return disponibilidad
+        return this.disponibilidadesRepository.obtenerDisponibilidadPorId(id)
+            .then(disponibilidad => {
+                if (!disponibilidad) throw new DisponibilidadNotFoundError(id)
+                return disponibilidad
+            })
     }
 
-    async crearDisponibilidad(data){
+    crearDisponibilidad(data){
         if (!data.medicoId || !data.diaSemana || !data.horaDesde || !data.horaHasta) {
-            throw new DisponibilidadMissingFieldsError(data)
+            return Promise.reject(new DisponibilidadMissingFieldsError(data))
         }
         if (!Object.values(DiaSemana).includes(data.diaSemana)) {
-            throw new DiaSemanaNotFoundError()
+            return Promise.reject(new DiaSemanaNotFoundError())
         }
         if (data.horaDesde >= data.horaHasta) {
-            throw new HorariosError()
-        } //posible errores: (que sea un horario imposible, que se solapen 2 disponibilidades)
+            return Promise.reject(new HorariosError())
+        }
         return this.disponibilidadesRepository.crearDisponibilidad(data)
     }
 
-    async modificarDisponibilidad(id, data){
+    modificarDisponibilidad(id, data){
         if (data.diaSemana && !Object.values(DiaSemana).includes(data.diaSemana)) {
-            throw new DiaSemanaNotFoundError()
+            return Promise.reject(new DiaSemanaNotFoundError())
         }
-        const modificado = await this.disponibilidadesRepository.modificarDisponibilidad(Number(id), data);
-        if (!modificado) throw new DisponibilidadNotFoundError(id)
-        return modificado;
+        return this.disponibilidadesRepository.modificarDisponibilidad(Number(id), data).then(modificada => {
+            if (!modificada) throw new DisponibilidadNotFoundError(id)
+            return modificada
+        })
     }
 
-    async eliminarDisponibilidad(id){
-        const eliminado = await this.disponibilidadesRepository.eliminarDisponibilidad(Number(id));
-        if (!eliminado) throw new DisponibilidadNotFoundError(id)
-        return eliminado
+    eliminarDisponibilidad(id){
+        return this.disponibilidadesRepository.eliminarDisponibilidad(Number(id)).then(eliminada => {
+            if (!eliminada) throw new DisponibilidadNotFoundError(id)
+            return eliminada
+        })
     }
 
     static instance() {
-        this._instance ||= new this();
+        this._instance ||= new this()
 
-        return this._instance;
+        return this._instance
     }
 }
