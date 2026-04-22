@@ -10,7 +10,6 @@ export class Medico{
         this.especialidades = especialidades
         this.practicas = practicas
         this.sedes = sedes
-        this.disponibilidades = disponibilidades
     }
     definirDisponibilidad(disponibilidad, DisponibilidadHoraria){
 

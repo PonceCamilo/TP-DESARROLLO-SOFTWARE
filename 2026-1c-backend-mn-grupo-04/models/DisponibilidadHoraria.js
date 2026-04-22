@@ -1,11 +1,7 @@
-import {DiaSemana} from "../enums/diaSemana";
-
 export class DisponibilidadHoraria{
-    constructor(diaSemana, horaDesde, horaHasta) {
-        if(!Object.values(DiaSemana).includes(diaSemana)){
-            throw new Error(`Día inválido: ${diaSemana}`)
-        }
-
+    constructor({id, medicoId, diaSemana, horaDesde, horaHasta}) {
+        this.id = id
+        this.medicoId = medicoId
         this.diaSemana = diaSemana
         this.horaDesde = horaDesde
         this.horaHasta = horaHasta
