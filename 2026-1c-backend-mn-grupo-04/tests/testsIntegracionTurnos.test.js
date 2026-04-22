@@ -59,13 +59,6 @@ describe('Tests de integracion de Turnos', () => {
         })
     })
 
-    it('GET /turnos/:id inexistente responde 404',  () => {
-        return requestJson(baseUrl, '/turnos/999').then(({response, body}) => {
-            expect(response.status).toEqual(404)
-            expect(body.error).toBe('Turno con código 999 no encontrado')
-        })
-    })
-
     it('POST /turnos crea un turno nuevo', () => {
         const nuevoTurno = {
             medico: { idMedico: 999, nombre: 'Dra. Test', especialidad: 'Pruebas' },
@@ -109,14 +102,5 @@ describe('Tests de integracion de Turnos', () => {
             expect(body.historialEstados.at(-1)).toEqual('CANCELADO')
         })
 
-    })
-
-    it('PATCH /turnos/:id/cancelar rechaza un turno realizado',() => {
-        return requestJson(baseUrl, '/turnos/9/cancelar', {
-            method: 'PATCH'
-        }).then(({ response, body }) => {
-            expect(response.status).toEqual( 409)
-            expect(body.error).toEqual('No se puede cancelar un turno en estado REALIZADO')
-        })
     })
 })

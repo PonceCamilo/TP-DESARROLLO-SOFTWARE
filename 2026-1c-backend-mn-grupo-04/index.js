@@ -8,7 +8,6 @@ export function cargarMuestrasTurnos() {
             return turnosActuales
         }
 
-
 // ─── ARRAY PRINCIPAL ──────────────────────────────────────────────────────────
 
    const muestras = [
