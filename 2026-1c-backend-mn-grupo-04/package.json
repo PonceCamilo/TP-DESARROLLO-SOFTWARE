@@ -18,13 +18,19 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "node --test",
-    "test:watch": "node --test --watch",
-    "start": "node server.js"
+    "test": "jest",
+    "test:watch": "jest --watch"
   },
   "dependencies": {
     "express": "^5.2.1",
     "node": "^24.15.0",
     "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@jest/globals": "^30.3.0",
+    "jest": "^30.3.0",
+    "@babel/core": "^7.29.0",
+    "@babel/preset-env": "^7.29.2",
+    "babel-jest": "^30.3.0"
   }
 }

@@ -1,32 +1,31 @@
 import { cargarMuestrasTurnos } from '../../index.js';
 import { TurnosRepository } from '../../repositories/turnosRepository.js';
 
-export async function crearRepositorioTurnosConMuestras() {
+export function crearRepositorioTurnosConMuestras() {
     const instanciaOriginal = TurnosRepository.instance;
     const turnosRepository = new TurnosRepository();
 
     TurnosRepository.instance = () => turnosRepository;
-
-    try {
-        await cargarMuestrasTurnos();
-        return {
-            turnosRepository,
-            restaurar: () => {
-                TurnosRepository.instance = instanciaOriginal;
-            }
-        };
-    } catch (error) {
+     return cargarMuestrasTurnos().then(() => {
+         return {
+             turnosRepository,
+             restaurar: () => {
+                 TurnosRepository.instance = instanciaOriginal;
+             }
+         };
+     }).catch ((error) => {
         TurnosRepository.instance = instanciaOriginal;
         throw error;
-    }
+    })
 }
 
-export async function resetearRepositorioSingletonConMuestras() {
+export function resetearRepositorioSingletonConMuestras() {
     const turnosRepository = TurnosRepository.instance();
 
     turnosRepository.turnos = [];
     turnosRepository.sigId = 1;
-    await cargarMuestrasTurnos();
+    return cargarMuestrasTurnos().then(() => {
+        return turnosRepository;
+    })
 
-    return turnosRepository;
 }

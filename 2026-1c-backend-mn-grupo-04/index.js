@@ -1,23 +1,22 @@
 import { EstadoTurno } from "./enums/estadoTurno.js"
 import { TurnosRepository } from "./repositories/turnosRepository.js"
 
-export async function cargarMuestrasTurnos() {
+export function cargarMuestrasTurnos() {
 	const turnosRepository = TurnosRepository.instance()
-	const turnosActuales = await turnosRepository.obtenerTurnos()
+	return turnosRepository.obtenerTurnos().then(turnosActuales => {
+        if (turnosActuales.length > 0) {
+            return turnosActuales
+        }
 
-	if (turnosActuales.length > 0) {
-		return turnosActuales
-	}
 
 // ─── ARRAY PRINCIPAL ──────────────────────────────────────────────────────────
 
-    const muestras = [
+   const muestras = [
         // --- DISPONIBLE ---
         {
             medico: { idMedico: 103, nombre: "Dra. Paula Diaz", especialidad: "Dermatologia" },
             paciente: null,
-            fecha: "2025-04-28",
-            hora: "16:00",
+            fechaHora: "2025-04-28T16:00:00",
             sede: "Sede Sur",
             practica: "Consulta dermatologica",
             estado: EstadoTurno.DISPONIBLE,
@@ -27,8 +26,7 @@ export async function cargarMuestrasTurnos() {
         {
             medico: { idMedico: 102, nombre: "Dr. Martin Ruiz", especialidad: "Clinica Medica" },
             paciente: null,
-            fecha: "2025-04-29",
-            hora: "09:30",
+            fechaHora: "2025-04-29T09:30:00",
             sede: "Sede Centro",
             practica: "Laboratorio de rutina",
             estado: EstadoTurno.DISPONIBLE,
@@ -38,8 +36,7 @@ export async function cargarMuestrasTurnos() {
         {
             medico: { idMedico: 104, nombre: "Dr. Carlos Vega", especialidad: "Traumatologia" },
             paciente: null,
-            fecha: "2025-04-30",
-            hora: "15:00",
+            fechaHora: "2025-04-30T15:00:00",
             sede: "Sede Norte",
             practica: "Consulta traumatologica",
             estado: EstadoTurno.DISPONIBLE,
@@ -51,8 +48,7 @@ export async function cargarMuestrasTurnos() {
         {
             medico: { idMedico: 102, nombre: "Dr. Martin Ruiz", especialidad: "Clinica Medica" },
             paciente: { idPaciente: 202, nombre: "Maria Lopez", obraSocial: "Swiss Medical" },
-            fecha: "2025-04-24",
-            hora: "10:00",
+            fechaHora: "2025-04-24T10:00:00",
             sede: "Sede Norte",
             practica: "Control general",
             estado: EstadoTurno.RESERVADO,
@@ -62,8 +58,7 @@ export async function cargarMuestrasTurnos() {
         {
             medico: { idMedico: 101, nombre: "Dra. Ana Gomez", especialidad: "Cardiologia" },
             paciente: { idPaciente: 206, nombre: "Andres Molina", obraSocial: "Galeno" },
-            fecha: "2025-04-25",
-            hora: "11:30",
+            fechaHora: "2025-04-25T11:30:00",
             sede: "Sede Centro",
             practica: "Electrocardiograma",
             estado: EstadoTurno.RESERVADO,
@@ -73,8 +68,7 @@ export async function cargarMuestrasTurnos() {
         {
             medico: { idMedico: 105, nombre: "Dra. Valeria Torres", especialidad: "Ginecologia" },
             paciente: { idPaciente: 207, nombre: "Lucia Mendez", obraSocial: "Swiss Medical" },
-            fecha: "2025-04-26",
-            hora: "08:30",
+            fechaHora: "2025-04-26T08:30:00",
             sede: "Sede Sur",
             practica: "Control ginecologico anual",
             estado: EstadoTurno.RESERVADO,
@@ -86,8 +80,7 @@ export async function cargarMuestrasTurnos() {
         {
             medico: { idMedico: 101, nombre: "Dra. Ana Gomez", especialidad: "Cardiologia" },
             paciente: { idPaciente: 201, nombre: "Juan Perez", obraSocial: "OSDE" },
-            fecha: "2025-04-22",
-            hora: "09:00",
+            fechaHora: "2025-04-22T09:00:00",
             sede: "Sede Centro",
             practica: "Consulta cardiologica",
             estado: EstadoTurno.CONFIRMADO,
@@ -97,8 +90,7 @@ export async function cargarMuestrasTurnos() {
         {
             medico: { idMedico: 104, nombre: "Dr. Carlos Vega", especialidad: "Traumatologia" },
             paciente: { idPaciente: 205, nombre: "Sofia Herrera", obraSocial: "OSDE" },
-            fecha: "2025-04-23",
-            hora: "14:30",
+            fechaHora: "2025-04-23T14:30:00",
             sede: "Sede Norte",
             practica: "Radiografia de rodilla",
             estado: EstadoTurno.CONFIRMADO,
@@ -110,8 +102,7 @@ export async function cargarMuestrasTurnos() {
         {
             medico: { idMedico: 102, nombre: "Dr. Martin Ruiz", especialidad: "Clinica Medica" },
             paciente: { idPaciente: 204, nombre: "Carla Romero", obraSocial: "IOMA" },
-            fecha: "2025-04-15",
-            hora: "08:00",
+            fechaHora: "2025-04-15T08:00:00",
             sede: "Sede Norte",
             practica: "Control general",
             estado: EstadoTurno.REALIZADO,
@@ -121,8 +112,7 @@ export async function cargarMuestrasTurnos() {
         {
             medico: { idMedico: 101, nombre: "Dra. Ana Gomez", especialidad: "Cardiologia" },
             paciente: { idPaciente: 201, nombre: "Juan Perez", obraSocial: "OSDE" },
-            fecha: "2025-04-10",
-            hora: "11:00",
+            fechaHora: "2025-04-10T11:00:00",
             sede: "Sede Centro",
             practica: "Holter 24hs",
             estado: EstadoTurno.REALIZADO,
@@ -134,8 +124,7 @@ export async function cargarMuestrasTurnos() {
         {
             medico: { idMedico: 103, nombre: "Dra. Paula Diaz", especialidad: "Dermatologia" },
             paciente: { idPaciente: 203, nombre: "Lucas Fernandez", obraSocial: "Galeno" },
-            fecha: "2025-04-21",
-            hora: "13:00",
+            fechaHora: "2025-04-21T13:00:00",
             sede: "Sede Sur",
             practica: "Extraccion de lunar",
             estado: EstadoTurno.CANCELADO,
@@ -145,8 +134,7 @@ export async function cargarMuestrasTurnos() {
         {
             medico: { idMedico: 105, nombre: "Dra. Valeria Torres", especialidad: "Ginecologia" },
             paciente: { idPaciente: 204, nombre: "Carla Romero", obraSocial: "IOMA" },
-            fecha: "2025-04-20",
-            hora: "10:00",
+            fechaHora: "2025-04-20T10:00:00",
             sede: "Sede Centro",
             practica: "Ecografia pelvica",
             estado: EstadoTurno.CANCELADO,
@@ -155,10 +143,11 @@ export async function cargarMuestrasTurnos() {
         },
     ]
 
-	for (const turno of muestras) {
-		await turnosRepository.crearTurno(turno)
-	}
+    const promesasTurnos = muestras.map(turno => turnosRepository.crearTurno(turno))
 
-	return turnosRepository.obtenerTurnos()
+	return Promise.all(promesasTurnos).then(() => {
+	    return turnosRepository.obtenerTurnos()
+        })
+    })
 }
 
