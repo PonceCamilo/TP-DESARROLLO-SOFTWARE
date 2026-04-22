@@ -1,4 +1,3 @@
-import { DisponibilidadesRepository } from "../repositories/disponibilidadesRepository.js"
 import { DisponibilidadesService } from "../services/disponibilidadesService.js"
 import { DisponibilidadHoraria } from "../models/DisponibilidadHoraria.js"
 import { DisponibilidadNotFoundError, MedicoNotFoundError, DiaSemanaNotFoundError } from "../errors/disponibilidadesErrors.js"
