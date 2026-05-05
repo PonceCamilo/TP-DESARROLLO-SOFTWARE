@@ -36,9 +36,3 @@ export class EstadoTurnoNoDisponible extends TurnoError {
     }
 }
 
-export class EstadoRequeridoError extends TurnoError {
-    constructor() {
-        super(400, "El estado es requerido para modificar el turno")
-    }
-}
-
