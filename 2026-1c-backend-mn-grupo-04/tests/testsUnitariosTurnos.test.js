@@ -15,7 +15,7 @@ describe("TurnosService", () => {
             obtenerTurnos: jest.fn(),
             obtenerTurnoPorId: jest.fn(),
             crearTurno: jest.fn(),
-            cancelarTurno: jest.fn(),
+            modificarEstadoTurno: jest.fn(),
             instance: jest.fn()
         }
 
@@ -109,10 +109,9 @@ describe("TurnosService", () => {
 
     it("Cancela el turno correctamente por id", () => {
         mockTurnosRepository.obtenerTurnoPorId.mockResolvedValue(turno2);
-        mockTurnosRepository.cancelarTurno.mockResolvedValue(turno2);
+        mockTurnosRepository.modificarEstadoTurno.mockResolvedValue(turno2);
 
-
-        return turnosService.cancelarTurno(2).then(result => {
+        return turnosService.modificarEstadoTurno(2, 'CANCELADO').then(result => {
             expect(result).toEqual(turno2)
         })
     })

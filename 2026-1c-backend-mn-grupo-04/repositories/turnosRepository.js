@@ -1,4 +1,3 @@
-import { EstadoTurno } from '../enums/estadoTurno.js'
 import { Turno } from '../models/turno.js'
 
 
@@ -11,48 +10,40 @@ export class TurnosRepository {
 
     obtenerTurnos(){
         return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.turnos)
-            })
+            resolve(this.turnos)
         })
     }
 
     obtenerTurnoPorId(idTurno){
         return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.turnos.find(turno => turno.idTurno === idTurno))
-            })
+            resolve(this.turnos.find(turno => turno.idTurno === idTurno))
         })
     }
 
     crearTurno (data) {
         return new Promise((resolve) => {
-            asincronico(() => {
-                const nuevoTurno = new Turno(
-                    this.sigId++,
-                    data.medico,
-                    data.paciente,
-                    data.fechaHora,
-                    data.sede,
-                    data.practica,
-                    data.estado,
-                    data.historialEstados,
-                    data.costo
-                )
-                this.turnos.push(nuevoTurno);
-                resolve(nuevoTurno);
-            })
+            const nuevoTurno = new Turno(
+                this.sigId++,
+                data.medico,
+                data.paciente,
+                data.fechaHora,
+                data.sede,
+                data.practica,
+                data.estado,
+                data.historialEstados,
+                data.costo
+            )
+            this.turnos.push(nuevoTurno);
+            resolve(nuevoTurno);
         })
     };
 
-    cancelarTurno(idTurno) {
+    modificarEstadoTurno(idTurno, estado) {
         return new Promise((resolve) => {
-            asincronico(() => {
-                const turno = this.turnos.find(turno => turno.idTurno === idTurno)
-                turno.estado = EstadoTurno.CANCELADO
-                turno.historialEstados = [...turno.historialEstados, EstadoTurno.CANCELADO]
-                resolve(turno)
-            })
+            const turno = this.turnos.find(turno => turno.idTurno === idTurno)
+            turno.estado = estado
+            turno.historialEstados = [...turno.historialEstados, estado]
+            resolve(turno)
         })
     }
 
@@ -61,8 +52,4 @@ export class TurnosRepository {
 
         return this._instance;
     }
-}
-
-function asincronico(callback) {
-    setTimeout(callback, 300);
 }

@@ -1,7 +1,22 @@
 import app from '../app.js'
 import { resetearRepositorioSingletonConMuestras } from './helpers/turnosTestSetup.js'
 
-const cerrarServidor = (server) => new Promise((resolve) => server.close(resolve))
+const cerrarServidor = (server) => {
+    // Si no hay servidor, resolvemos inmediatamente (evita errores si beforeEach falló)
+    if (!server) return Promise.resolve()
+
+    return new Promise((resolve, reject) => {
+        try {
+            server.close((err) => {
+                if (err) return reject(err)
+                resolve()
+            })
+        } catch (err) {
+            // Por seguridad, si close lanza, no queremos que el afterEach falle
+            resolve()
+        }
+    })
+}
 
 const requestJson = (baseUrl, path, options = {}) => {
     const headers = { ...(options.headers ?? {}) }
@@ -37,7 +52,7 @@ describe('Tests de integracion de Turnos', () => {
     })
 
     afterEach(() => {
-        return cerrarServidor(server).then(response => {})
+        return cerrarServidor(server)
     })
 
     it('GET /turnos devuelve los turnos cargados', () => {
@@ -92,15 +107,15 @@ describe('Tests de integracion de Turnos', () => {
         })
     })
 
-    it('PATCH /turnos/:id/cancelar cancela un turno reservado', () => {
-        return requestJson(baseUrl, '/turnos/4/cancelar', {
-            method: 'PATCH'
+    it('PATCH /turnos/:id/ cancela un turno reservado', () => {
+        return requestJson(baseUrl, '/turnos/4', {
+            method: 'PATCH',
+            body: JSON.stringify({ estado: 'CANCELADO' })
         }).then(({ response, body }) => {
             expect(response.status).toEqual(200)
             expect(body.idTurno).toEqual(4)
             expect(body.estado).toEqual('CANCELADO')
             expect(body.historialEstados.at(-1)).toEqual('CANCELADO')
         })
-
     })
 })
