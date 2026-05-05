@@ -11,8 +11,6 @@ router.route('/')
 
 router.route('/:id')
     .get((req, res, next) => turnosController.obtenerTurnoPorId(req, res, next))
-
-router.route('/:id/cancelar')
-    .patch((req, res, next) => turnosController.cancelarTurno(req, res, next))
+    .patch((req, res, next) => turnosController.modificarEstadoTurno(req, res, next))
 
 export default router

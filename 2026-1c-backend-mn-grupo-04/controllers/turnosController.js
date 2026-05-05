@@ -23,8 +23,8 @@ export class TurnosController {
         })
     }
 
-    cancelarTurno(req, res) {
-        return this.turnosService.cancelarTurno(req.params.id).then(turno => {
+    modificarEstadoTurno(req, res) {
+        return this.turnosService.modificarEstadoTurno(req.params.id, req.body?.estado).then(turno => {
             return res.status(200).json(turno)
         })
     }
