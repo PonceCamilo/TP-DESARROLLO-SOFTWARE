@@ -1,9 +1,12 @@
 import { DisponibilidadesService } from "../services/disponibilidadesService.js"
+import { DisponibilidadesValidator } from "../validators/disponibilidadesValidator.js"
 
 export class DisponibilidadesController {
 
-    constructor({ disponibilidadesService = DisponibilidadesService.instance() } = {} ) {
+    constructor({ disponibilidadesService = DisponibilidadesService.instance(),
+                disponibilidadesValidator = DisponibilidadesValidator.instance()} = {} ) {
         this.disponibilidadesService = disponibilidadesService
+        this.disponibilidadesValidator = disponibilidadesValidator
     }
 
     obtenerDisponibilidades(req, res){
@@ -22,6 +25,8 @@ export class DisponibilidadesController {
     }
 
     crearDisponibilidad(req, res){
+        this.disponibilidadesValidator.camposCreacion(req.body)
+        this.disponibilidadesValidator.diaDeSemana(req.body)
         return this.disponibilidadesService.crearDisponibilidad(req.body)
             .then(disponibilidad => res.status(201).json(disponibilidad))
     }
