@@ -1,5 +1,5 @@
 import { DisponibilidadesRepository } from "../repositories/disponibilidadesRepository.js"
-import { DisponibilidadNotFoundError, MedicoNotFoundError, DisponibilidadMissingFieldsError, DiaSemanaNotFoundError, HorariosError } from "../errors/disponibilidadesErrors.js"
+import { DisponibilidadNotFoundError, DisponibilidadDeMedicoNotFoundError, DisponibilidadMissingFieldsError, DiaSemanaNotFoundError, HorariosError } from "../errors/disponibilidadesErrors.js"
 import { DiaSemana } from "../enums/diaSemana.js"
 
 export class DisponibilidadesService {
@@ -16,7 +16,7 @@ export class DisponibilidadesService {
         const id = Number(medicoId)
         return this.disponibilidadesRepository.obtenerDisponibilidadesPorMedicoId(id)
             .then(disponibilidades => {
-                if (disponibilidades.length === 0) throw new MedicoNotFoundError(id)
+                if (disponibilidades.length === 0) throw new DisponibilidadDeMedicoNotFoundError(id)
                 return disponibilidades
             })
     }

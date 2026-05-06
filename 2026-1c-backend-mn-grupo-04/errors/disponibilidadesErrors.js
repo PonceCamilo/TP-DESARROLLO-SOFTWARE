@@ -6,9 +6,9 @@ export class DisponibilidadError extends Error {
     }
 }
 
-export class MedicoNotFoundError extends DisponibilidadError {
+export class DisponibilidadDeMedicoNotFoundError extends DisponibilidadError {
     constructor(id) {
-        super(404, `Medico con id ${id} no encontrado`);
+        super(404, `Medico con id ${id} no cuenta con disponibilidades en este momento`);
     }
 }
 

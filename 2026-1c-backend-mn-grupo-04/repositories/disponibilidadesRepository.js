@@ -9,26 +9,26 @@ export class DisponibilidadesRepository {
 
     obtenerDisponibilidades(){
         return new Promise((resolve) => {
-            asincronico(() => { resolve(this.disponibilidades) })
+            resolve(this.disponibilidades)
         })
     }
 
     obtenerDisponibilidadesPorMedicoId(medicoId){
         return new Promise((resolve) => {
-            asincronico(() => { resolve(this.disponibilidades.filter((disponibilidad) => disponibilidad.medicoId === medicoId)) })
+            resolve(this.disponibilidades.filter((disponibilidad) => disponibilidad.medicoId === medicoId))
         })
     }
 
     obtenerDisponibilidadPorId(id){
         return new Promise((resolve) => {
-            asincronico(() => { resolve(this.disponibilidades.find((disponibilidad) => disponibilidad.id === id)) })
+            resolve(this.disponibilidades.find((disponibilidad) => disponibilidad.id === id))
         })
     }
 
     crearDisponibilidad(data){
 
         return new Promise((resolve) => {
-            asincronico(() => {
+
                 const nueva = new DisponibilidadHoraria({
                     id: this.sigId++,
                     medicoId: data.medicoId,
@@ -38,14 +38,12 @@ export class DisponibilidadesRepository {
                 },)
                 this.disponibilidades.push(nueva)
                 resolve(nueva)
-            })
 
         })
     }
 
     modificarDisponibilidad(id, data){
         return new Promise((resolve) => {
-            asincronico(() => {
                 this.obtenerDisponibilidadPorId(id).then(disponibilidad => {
                     if (!disponibilidad) resolve(null)
                     if (data.medicoId) disponibilidad.medicoId = data.medicoId
@@ -54,13 +52,12 @@ export class DisponibilidadesRepository {
                     if (data.horaHasta) disponibilidad.horaHasta = data.horaHasta
                     resolve(disponibilidad)
                 })
-            })
         })
     }
 
     eliminarDisponibilidad(id){
         return new Promise((resolve) => {
-            asincronico(() => {
+
                 const disponibilidadIndex = this.disponibilidades.findIndex(disponibilidad => disponibilidad.id === id)
 
                 if (disponibilidadIndex === -1) {
@@ -68,7 +65,6 @@ export class DisponibilidadesRepository {
                 } else {
                     resolve(this.disponibilidades.splice(disponibilidadIndex, 1)[0])
                 }
-            })
         })
     }
     static instance() {
@@ -76,8 +72,4 @@ export class DisponibilidadesRepository {
 
         return this._instance;
     }
-}
-
-function asincronico(callback) {
-    setTimeout(callback, 300)
 }
