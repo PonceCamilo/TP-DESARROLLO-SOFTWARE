@@ -42,6 +42,7 @@ export class DisponibilidadesRepository {
         })
     }
 
+
     modificarDisponibilidad(id, data){
         return new Promise((resolve) => {
                 this.obtenerDisponibilidadPorId(id).then(disponibilidad => {
