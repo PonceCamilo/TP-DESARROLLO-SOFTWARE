@@ -37,3 +37,12 @@ export class HorariosError extends DisponibilidadError {
     }
 }
 
+
+export class SuperposicionDeDisponibilidadesError extends DisponibilidadError {
+    constructor(conflicto) {
+        super(
+            400,
+            `La nueva disponibilidad choca con otra existente: Día: ${conflicto.diaSemana}, Desde: ${conflicto.horaDesde}, Hasta: ${conflicto.horaHasta}`
+        )
+    }
+}

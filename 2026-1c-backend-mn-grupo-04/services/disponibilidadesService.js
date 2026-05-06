@@ -5,7 +5,7 @@ import {DisponibilidadesValidator} from "../validators/disponibilidadesValidator
 export class DisponibilidadesService {
 
     constructor({ disponibilidadesRepository = DisponibilidadesRepository.instance(),
-                disponibilidadesValidator = DisponibilidadesValidator.instance()} = {} ){
+                disponibilidadesValidator = DisponibilidadesValidator.instance() }= {} ){
         this.disponibilidadesRepository = disponibilidadesRepository
         this.disponibilidadesValidator = disponibilidadesValidator
     }
@@ -34,7 +34,9 @@ export class DisponibilidadesService {
 
     crearDisponibilidad(data){
         this.disponibilidadesValidator.hora(data)
-        return this.disponibilidadesRepository.crearDisponibilidad(data)
+
+        return this.disponibilidadesValidator.superposicion(data).then(() =>
+            this.disponibilidadesRepository.crearDisponibilidad(data))
     }
 
     modificarDisponibilidad(id, data){

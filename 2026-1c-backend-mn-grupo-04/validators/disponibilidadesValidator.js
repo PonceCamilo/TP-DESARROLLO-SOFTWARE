@@ -1,7 +1,13 @@
-import { DisponibilidadMissingFieldsError, DiaSemanaNotFoundError, HorariosError } from "../errors/disponibilidadesErrors.js"
+import { DisponibilidadMissingFieldsError, DiaSemanaNotFoundError, HorariosError, SuperposicionDeDisponibilidadesError } from "../errors/disponibilidadesErrors.js"
 import { DiaSemana } from "../enums/diaSemana.js"
+import { DisponibilidadesRepository } from "../repositories/disponibilidadesRepository.js"
 
 export class DisponibilidadesValidator {
+
+    constructor({ disponibilidadesRepository = DisponibilidadesRepository.instance() } = {} ){
+        this.disponibilidadesRepository = disponibilidadesRepository
+    }
+
     camposCreacion(data) {
         if (!data.medicoId || !data.diaSemana || !data.horaDesde || !data.horaHasta)
             throw new DisponibilidadMissingFieldsError(data)
@@ -16,6 +22,25 @@ export class DisponibilidadesValidator {
         if (data.horaDesde >= data.horaHasta)
             throw new HorariosError()
     }
+
+    seSuperponen = (nueva, existente) => {
+        return nueva.diaSemana === existente.diaSemana &&
+            nueva.horaDesde < existente.horaHasta &&
+            nueva.horaHasta > existente.horaDesde
+    }
+
+    hayConflicto = (nueva, disponibilidades) => {
+        return disponibilidades.find(existente => this.seSuperponen(nueva, existente))
+    }
+
+
+    superposicion(data){
+        return this.disponibilidadesRepository.obtenerDisponibilidadesPorMedicoId(data.medicoId).then(disponibilidades => {
+            const conflicto = this.hayConflicto(data, disponibilidades)
+            if (conflicto) throw new SuperposicionDeDisponibilidadesError(conflicto)
+        })
+    }
+
 
     static instance() {
         this._instance ||= new this()
