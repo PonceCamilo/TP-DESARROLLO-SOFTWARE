@@ -107,7 +107,7 @@ describe('Tests de integracion de Turnos', () => {
         })
     })
 
-    it('PATCH /turnos/:id/ cancela un turno reservado', () => {
+    it('PATCH /turnos/:id cancela un turno reservado', () => {
         return requestJson(baseUrl, '/turnos/4', {
             method: 'PATCH',
             body: JSON.stringify({ estado: 'CANCELADO' })

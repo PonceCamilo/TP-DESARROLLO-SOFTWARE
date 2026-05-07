@@ -1,6 +1,6 @@
 import { DisponibilidadesService } from "../services/disponibilidadesService.js"
 import { DisponibilidadHoraria } from "../models/DisponibilidadHoraria.js"
-import { DisponibilidadNotFoundError, MedicoNotFoundError, DiaSemanaNotFoundError } from "../errors/disponibilidadesErrors.js"
+import { DisponibilidadNotFoundError, DisponibilidadDeMedicoNotFoundError, DiaSemanaNotFoundError } from "../errors/disponibilidadesErrors.js"
 
 jest.mock("../repositories/disponibilidadesRepository.js")
 
@@ -66,11 +66,11 @@ describe("DisponibilidadesService", () => {
 
 
     it("Devuelve disponibilidades por medico", async () => {
-        mockDisponibilidadesRepository.obtenerDisponibilidadesPorMedicoId.mockResolvedValue(disponibilidad1)
+        mockDisponibilidadesRepository.obtenerDisponibilidadesPorMedicoId.mockResolvedValue([disponibilidad1])
 
         return disponibilidadesService.obtenerDisponibilidadesPorMedicoId(10).then(result => {
             expect(mockDisponibilidadesRepository.obtenerDisponibilidadesPorMedicoId).toHaveBeenCalledTimes(1);
-            expect(result).toEqual(disponibilidad1)
+            expect(result).toEqual([disponibilidad1])
         })
     })
 
@@ -78,7 +78,7 @@ describe("DisponibilidadesService", () => {
         mockDisponibilidadesRepository.obtenerDisponibilidadesPorMedicoId.mockResolvedValue([])
 
         return disponibilidadesService.obtenerDisponibilidadesPorMedicoId(11).catch(error => {
-            expect(error).toBeInstanceOf(MedicoNotFoundError)
+            expect(error).toBeInstanceOf(DisponibilidadDeMedicoNotFoundError)
         })
     })
 
