@@ -35,12 +35,12 @@ export class DisponibilidadesValidator {
 
 
     superposicion(data){
-        return this.disponibilidadesRepository.obtenerDisponibilidadesPorMedicoId(data.medicoId).then(disponibilidades => {
-            const conflicto = this.hayConflicto(data, disponibilidades)
+        return Promise.resolve(this.disponibilidadesRepository.obtenerDisponibilidadesPorMedicoId(data.medicoId)).then(disponibilidades => {
+            const listaDisponibilidades = Array.isArray(disponibilidades) ? disponibilidades : []
+            const conflicto = this.hayConflicto(data, listaDisponibilidades)
             if (conflicto) throw new SuperposicionDeDisponibilidadesError(conflicto)
         })
     }
-
 
     static instance() {
         this._instance ||= new this()

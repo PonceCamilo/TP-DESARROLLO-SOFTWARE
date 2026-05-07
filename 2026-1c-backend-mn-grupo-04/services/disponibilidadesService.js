@@ -5,9 +5,11 @@ import {DisponibilidadesValidator} from "../validators/disponibilidadesValidator
 export class DisponibilidadesService {
 
     constructor({ disponibilidadesRepository = DisponibilidadesRepository.instance(),
-                disponibilidadesValidator = DisponibilidadesValidator.instance() }= {} ){
+                disponibilidadesValidator }= {} ){
         this.disponibilidadesRepository = disponibilidadesRepository
-        this.disponibilidadesValidator = disponibilidadesValidator
+        this.disponibilidadesValidator = disponibilidadesValidator ?? new DisponibilidadesValidator({
+            disponibilidadesRepository: this.disponibilidadesRepository
+        })
     }
 
     obtenerDisponibilidades(){
@@ -33,18 +35,23 @@ export class DisponibilidadesService {
     }
 
     crearDisponibilidad(data){
-        this.disponibilidadesValidator.hora(data)
-
-        return this.disponibilidadesValidator.superposicion(data).then(() =>
-            this.disponibilidadesRepository.crearDisponibilidad(data))
+        return Promise.resolve()
+            .then(() => {
+                this.disponibilidadesValidator.diaDeSemana(data)
+                this.disponibilidadesValidator.hora(data)
+                return this.disponibilidadesValidator.superposicion(data)
+            })
+            .then(() => this.disponibilidadesRepository.crearDisponibilidad(data))
     }
 
     modificarDisponibilidad(id, data){
-        this.disponibilidadesValidator.diaDeSemana(data)
-        return this.disponibilidadesRepository.modificarDisponibilidad(Number(id), data).then(modificada => {
-            if (!modificada) throw new DisponibilidadNotFoundError(id)
-            return modificada
-        })
+        return Promise.resolve()
+            .then(() => this.disponibilidadesValidator.diaDeSemana(data))
+            .then(() => this.disponibilidadesRepository.modificarDisponibilidad(Number(id), data))
+            .then(modificada => {
+                if (!modificada) throw new DisponibilidadNotFoundError(id)
+                return modificada
+            })
     }
 
     eliminarDisponibilidad(id){
