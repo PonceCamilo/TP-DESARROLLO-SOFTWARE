@@ -27,6 +27,7 @@ export class DisponibilidadesController {
     crearDisponibilidad(req, res){
         this.disponibilidadesValidator.camposCreacion(req.body)
         this.disponibilidadesValidator.diaDeSemana(req.body)
+
         return this.disponibilidadesService.crearDisponibilidad(req.body)
             .then(disponibilidad => res.status(201).json(disponibilidad))
     }
@@ -46,6 +47,3 @@ export class DisponibilidadesController {
         return this._instance
     }
 }
-
-
-
