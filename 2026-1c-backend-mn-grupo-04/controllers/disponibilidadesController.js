@@ -33,6 +33,8 @@ export class DisponibilidadesController {
     }
 
     modificarDisponibilidad(req, res){
+        this.disponibilidadesValidator.diaDeSemana(data)
+
         return this.disponibilidadesService.modificarDisponibilidad(req.params.id,req.body)
             .then(disponibilidad => res.status(200).json(disponibilidad))
     }
