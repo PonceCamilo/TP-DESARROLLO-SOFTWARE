@@ -5,11 +5,11 @@ export class Turno{
         this.idTurno = idTurno
         this.medico = medico
         this.paciente = paciente
-        this.fechaHora = new Date(fechaHora)
+        this.fechaHora = fechaHora
         this.sede = sede
         this.practica = practica
         this.estado = estado
-        this.historialEstados = historialEstados
+        this.historialEstados = []
         this.costo = costo
     }
 }

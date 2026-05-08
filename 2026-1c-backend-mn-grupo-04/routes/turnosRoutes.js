@@ -7,7 +7,8 @@ const router = Router()
 
 router.route('/')
     .get((req, res, next) => turnosController.obtenerTurnos(req, res, next))
-    .post((req, res, next) => turnosController.crearTurno(req, res, next))
+    .post((req, res, next) => turnosController.reservarTurno(req, res, next))
+    // cancelar turno
 
 router.route('/:id')
     .get((req, res, next) => turnosController.obtenerTurnoPorId(req, res, next))

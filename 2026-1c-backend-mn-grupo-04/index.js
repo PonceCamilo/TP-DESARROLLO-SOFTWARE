@@ -142,11 +142,10 @@ export function cargarMuestrasTurnos() {
         },
     ]
 
-    const promesasTurnos = muestras.map(turno => turnosRepository.crearTurno(turno))
+    const promesasTurnos = muestras.map(turno => turnosRepository.reservarTurno(turno))
 
 	return Promise.all(promesasTurnos).then(() => {
 	    return turnosRepository.obtenerTurnos()
         })
     })
 }
-

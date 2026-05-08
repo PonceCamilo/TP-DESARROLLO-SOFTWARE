@@ -33,7 +33,6 @@ export class DisponibilidadesValidator {
         return disponibilidades.find(existente => this.seSuperponen(nueva, existente))
     }
 
-
     superposicion(data){
         return Promise.resolve(this.disponibilidadesRepository.obtenerDisponibilidadesPorMedicoId(data.medicoId)).then(disponibilidades => {
             const listaDisponibilidades = Array.isArray(disponibilidades) ? disponibilidades : []

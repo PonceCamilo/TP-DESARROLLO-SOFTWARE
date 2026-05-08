@@ -1,8 +1,12 @@
 import { TurnosService } from "../services/turnosService.js";
+import {TurnosValidator} from "../validators/turnosValidator.js";
 
 export class TurnosController {
-    constructor() {
-        this.turnosService = TurnosService.instance()
+
+    constructor({ turnosService = TurnosService.instance(),
+                  turnosValidator = TurnosValidator.instance()} = {} )  {
+        this.turnosService = turnosService
+        this.turnosValidator = turnosValidator
     }
 
     obtenerTurnos(_req, res){
@@ -17,14 +21,21 @@ export class TurnosController {
         })
     }
 
-    crearTurno(req, res) {
-        return this.turnosService.crearTurno(req.body).then(turno => {
+    reservarTurno(req, res) {
+        this.turnosValidator.validarDisponibilidadTurno(req.body.estado)
+        this.turnosValidator.validarFechaHora(req.body.fechaHora)
+        this.turnosValidator.validarTurno(req.body)
+
+
+        return this.turnosService.reservarTurno(req.body).then(turno => {
             return res.status(201).json(turno)
         })
     }
 
     modificarEstadoTurno(req, res) {
-        return this.turnosService.modificarEstadoTurno(req.params.id, req.body?.estado).then(turno => {
+        this.turnosValidator.existenciaEstadoTurno(req.body.estado)
+
+        return this.turnosService.modificarEstadoTurno(req.params.id, req.body).then(turno => {
             return res.status(200).json(turno)
         })
     }

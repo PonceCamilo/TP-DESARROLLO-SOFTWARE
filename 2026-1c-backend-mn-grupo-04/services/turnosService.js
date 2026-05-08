@@ -1,24 +1,13 @@
-import { EstadoTurno } from "../enums/estadoTurno.js";
-import {
-    EstadoTurnoNoDisponible,
-    TurnoNoCancelableError,
-    TurnoNotFoundError,
-    TurnoSinDisponibilidadError,
-    TurnoTransicionInvalidaError
-} from "../errors/turnoErrors.js";
+import {TurnosValidator} from "../validators/turnosValidator.js";
 import { TurnosRepository } from "../repositories/turnosRepository.js";
-
-const ORDEN_TRANSICION = [
-    EstadoTurno.DISPONIBLE,
-    EstadoTurno.RESERVADO,
-    EstadoTurno.CONFIRMADO,
-    EstadoTurno.REALIZADO
-]
+import {EstadoTurno} from "../enums/estadoTurno.js";
 
 export class TurnosService{
 
-    constructor({ turnosRepository = TurnosRepository.instance() } = {} ){
+    constructor({ turnosRepository = TurnosRepository.instance(),
+                  turnosValidator = TurnosValidator.instance() }= {} ){
         this.turnosRepository = turnosRepository
+        this.turnosValidator = turnosValidator
     }
 
     obtenerTurnos() {
@@ -28,65 +17,48 @@ export class TurnosService{
     obtenerTurnoPorId(idTurno) {
         const id = Number(idTurno)
         return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
-            this.validarExistenciaTurno(turno)
+            this.turnosValidator.existenciaTurno(turno)
 
             return turno
         })
     };
 
-    crearTurno(data) {
+    reservarTurno(data) {
         return this.turnosRepository.obtenerTurnos().then(turnos => {
-            this.validarConflictoTurnos(turnos, data)
+            this.turnosValidator.conflictoTurnos(turnos, data)
 
-            return this.turnosRepository.crearTurno(data)
+            return this.turnosRepository.reservarTurno(data)
         })
     }
 
-    modificarEstadoTurno(idTurno, estado) {
+    modificarEstadoTurno(idTurno, cambioEstadoTurno) {
         const id = Number(idTurno)
 
         return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
-            this.validarExistenciaTurno(turno, id)
-            this.validarExistenciaEstadoTurno(estado)
-            this.validarTransicionEstado(turno.estado, estado)
+            this.turnosValidator.existenciaTurno(turno, id)
+            this.turnosValidator.existenciaEstadoTurno(cambioEstadoTurno.estado)
+            if(estado === EstadoTurno.CANCELADO){
+                this.cancelarTurno(turno, cambioEstadoTurno)
+            }
+            if(estado === EstadoTurno.CONFIRMADO){
+                this.confirmarTurno(turno, cambioEstadoTurno)
+            }
+            //this.turnosValidator.transicionEstado(turno.estado, estado)
 
             return this.turnosRepository.modificarEstadoTurno(id, estado)
         })
     }
 
-    validarExistenciaTurno(turno, idTurno){
-        if (!turno) throw new TurnoNotFoundError(idTurno)
+    cancelarTurno(turno, cambioEstadoTurno) {
+        this.turnosValidator.turnoCancelable(turno)
+
+        return this.turnosRepository.modificarEstadoTurno(id, EstadoTurno.CANCELADO, cambioEstadoTurno)
     }
 
-    validarExistenciaEstadoTurno(estado){
-        if (!Object.values(EstadoTurno).includes(estado)) throw new EstadoTurnoNoDisponible(estado)
-    }
+    confirmarTurno(turno, cambioEstadoTurno) {
+        this.turnosValidator.turnoConfirmable(turno)
 
-    validarTransicionEstado(estadoActual, estadoDestino) {
-        const indiceActual = ORDEN_TRANSICION.indexOf(estadoActual)
-        const estadoSiguiente = indiceActual >= 0 ? ORDEN_TRANSICION[indiceActual + 1] : undefined
-        const esTransicionSecuencial = estadoSiguiente === estadoDestino
-        const esCancelacionValida =
-            estadoDestino === EstadoTurno.CANCELADO
-            && [EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO].includes(estadoActual)
-
-        if (!esTransicionSecuencial && !esCancelacionValida) {
-            if (estadoDestino === EstadoTurno.CANCELADO) {
-                throw new TurnoNoCancelableError(estadoActual)
-            }
-
-            throw new TurnoTransicionInvalidaError(estadoActual, estadoDestino)
-        }
-    }
-
-    validarConflictoTurnos(turnos, data) {
-        const conflicto = turnos.find((t) =>
-            t.medico.idMedico === data.medico.idMedico
-            && t.fecha === data.fecha
-            && t.hora === data.hora
-        )
-
-        if (conflicto) throw new TurnoSinDisponibilidadError()
+        return this.turnosRepository.modificarEstadoTurno(id, EstadoTurno.CONFIRMADO, cambioEstadoTurno)
     }
 
     static instance() {

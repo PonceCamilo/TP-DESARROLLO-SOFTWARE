@@ -1,6 +1,5 @@
 import { Turno } from '../models/turno.js'
 
-
 export class TurnosRepository {
 
     constructor() {
@@ -20,7 +19,7 @@ export class TurnosRepository {
         })
     }
 
-    crearTurno (data) {
+    reservarTurno (data) {
         return new Promise((resolve) => {
             const nuevoTurno = new Turno(
                 this.sigId++,
@@ -36,13 +35,13 @@ export class TurnosRepository {
             this.turnos.push(nuevoTurno);
             resolve(nuevoTurno);
         })
-    };
+    }
 
-    modificarEstadoTurno(idTurno, estado) {
+    modificarEstadoTurno(idTurno, estado, cambioEstadoTurno) {
         return new Promise((resolve) => {
             const turno = this.turnos.find(turno => turno.idTurno === idTurno)
             turno.estado = estado
-            turno.historialEstados = [...turno.historialEstados, estado]
+            turno.historialEstados = [...turno.historialEstados, cambioEstadoTurno]
             resolve(turno)
         })
     }

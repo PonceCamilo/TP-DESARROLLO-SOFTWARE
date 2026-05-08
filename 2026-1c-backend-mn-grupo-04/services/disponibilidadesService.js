@@ -2,14 +2,14 @@ import { DisponibilidadesRepository } from "../repositories/disponibilidadesRepo
 import { DisponibilidadNotFoundError, DisponibilidadDeMedicoNotFoundError } from "../errors/disponibilidadesErrors.js"
 import {DisponibilidadesValidator} from "../validators/disponibilidadesValidator.js"
 
+
+
 export class DisponibilidadesService {
 
     constructor({ disponibilidadesRepository = DisponibilidadesRepository.instance(),
-                disponibilidadesValidator }= {} ){
+                disponibilidadesValidator = DisponibilidadesValidator.instance() }= {} ){
         this.disponibilidadesRepository = disponibilidadesRepository
-        this.disponibilidadesValidator = disponibilidadesValidator ?? new DisponibilidadesValidator({
-            disponibilidadesRepository: this.disponibilidadesRepository
-        })
+        this.disponibilidadesValidator = disponibilidadesValidator
     }
 
     obtenerDisponibilidades(){
