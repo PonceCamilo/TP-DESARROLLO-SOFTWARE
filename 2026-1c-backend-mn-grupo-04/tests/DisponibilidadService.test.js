@@ -8,6 +8,7 @@ describe("DisponibilidadesService", () => {
 
     let disponibilidadesService
     let mockDisponibilidadesRepository
+    let mockDisponibilidadesValidator
 
     beforeEach(() => {
         jest.clearAllMocks()
@@ -22,10 +23,17 @@ describe("DisponibilidadesService", () => {
             instance: jest.fn()
         }
 
+        mockDisponibilidadesValidator = {
+            hora: jest.fn(),
+            diaDeSemana: jest.fn(),
+            superposicion: jest.fn().mockResolvedValue()
+        }
+
         mockDisponibilidadesRepository.instance.mockReturnValue(mockDisponibilidadesRepository)
 
         disponibilidadesService = new DisponibilidadesService({
-            disponibilidadesRepository: mockDisponibilidadesRepository
+            disponibilidadesRepository: mockDisponibilidadesRepository,
+            disponibilidadesValidator: mockDisponibilidadesValidator
         })
     })
 

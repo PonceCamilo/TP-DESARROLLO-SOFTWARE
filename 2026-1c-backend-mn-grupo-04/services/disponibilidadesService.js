@@ -35,23 +35,18 @@ export class DisponibilidadesService {
     }
 
     crearDisponibilidad(data){
-        return Promise.resolve()
-            .then(() => {
-                this.disponibilidadesValidator.diaDeSemana(data)
-                this.disponibilidadesValidator.hora(data)
-                return this.disponibilidadesValidator.superposicion(data)
-            })
-            .then(() => this.disponibilidadesRepository.crearDisponibilidad(data))
+        this.disponibilidadesValidator.hora(data)
+
+        return this.disponibilidadesValidator.superposicion(data).then(() =>
+            this.disponibilidadesRepository.crearDisponibilidad(data))
     }
 
     modificarDisponibilidad(id, data){
-        return Promise.resolve()
-            .then(() => this.disponibilidadesValidator.diaDeSemana(data))
-            .then(() => this.disponibilidadesRepository.modificarDisponibilidad(Number(id), data))
-            .then(modificada => {
-                if (!modificada) throw new DisponibilidadNotFoundError(id)
-                return modificada
-            })
+        this.disponibilidadesValidator.diaDeSemana(data)
+        return this.disponibilidadesRepository.modificarDisponibilidad(Number(id), data).then(modificada => {
+            if (!modificada) throw new DisponibilidadNotFoundError(id)
+            return modificada
+        })
     }
 
     eliminarDisponibilidad(id){
