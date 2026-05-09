@@ -14,7 +14,7 @@ export class TurnoNotFoundError extends TurnoError {
 
 export class TurnoNoCancelableError extends TurnoError {
     constructor(estado) {
-        super(409, `No se puede cancelar un turno en estado ${estado}`);
+        super(409, `No se puede cancelar un turno en estado ${estado}`); // test de cancelar un turno reservado
     }
 }
 

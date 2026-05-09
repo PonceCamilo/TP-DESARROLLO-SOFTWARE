@@ -6,7 +6,9 @@ import {
     TurnoSinDisponibilidadError,
     FechaHoraInvalidaError,
     TurnoNoDisponibleError,
-    ParametrosInvalidosError
+    ParametrosInvalidosError,
+    TurnoNoCancelableTimeError,
+    TurnoNoConfirmableError
 } from "../errors/turnoErrors.js";
 import {EstadoTurno} from "../enums/estadoTurno.js";
 import {TurnosRepository} from "../repositories/turnosRepository.js";
@@ -51,8 +53,8 @@ export class TurnosValidator {
     conflictoTurnos(turnos, data) {
         const conflicto = turnos.find((t) =>
             t.medico.idMedico === data.medico.idMedico
-            && t.fecha === data.fecha
-            && t.hora === data.hora
+            && t.fechaHora === data.fechaHora
+            //&& t.hora === data.hora
         )
 
         if (conflicto) throw new TurnoSinDisponibilidadError()
@@ -67,24 +69,27 @@ export class TurnosValidator {
     }
 
     validarDisponibilidadTurno(estado) {
-        if (!estado === EstadoTurno.DISPONIBLE) {
+        if (estado !== EstadoTurno.DISPONIBLE) {
             throw new TurnoNoDisponibleError(estado)
         }
     }
 
     validarTurno(turno) {
-        if (turno.medico == null || turno.paciente == null || turno.fechaHora == null || turno.sede == null || turno.practica == null || turno.costo > 0 ) {
+        if (turno.medico == null || turno.paciente == null || turno.fechaHora == null || turno.sede == null || turno.practica == null || turno.costo <= 0 ) {
             throw new ParametrosInvalidosError()
         }
 
     }
 
     turnoCancelable(turno) {
-        if(turno.estado !== EstadoTurno.RESERVADO || turno.estado !== EstadoTurno.CONFIRMADO || turno.estado !== EstadoTurno.REALIZADO) {
+        if(turno.estado !== EstadoTurno.RESERVADO && turno.estado !== EstadoTurno.CONFIRMADO && turno.estado !== EstadoTurno.REALIZADO) {
             throw new TurnoNoCancelableError(turno.estado)
         }
         const hoy = new Date();
-        if(hoy.getTime() - turno.fechaHora.getTime() < (1000 * 60 * 60)) {
+
+        const fechaTurno = new Date(turno.fechaHora);
+
+        if(fechaTurno.getTime() - hoy.getTime() < (1000 * 60 * 60)) {
             throw new TurnoNoCancelableTimeError()
         }
     }
