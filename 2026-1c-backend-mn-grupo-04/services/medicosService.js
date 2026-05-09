@@ -1,10 +1,13 @@
 import {MedicosRepository} from "../repositories/medicosRepository.js";
 import {MedicoNotFoundError} from "../errors/medicosErrors.js";
-//import {MedicosValidator} from "../validators/medicosValidator.js";
+import {DisponibilidadesValidator} from "../validators/disponibilidadesValidator.js";
+import {MedicosValidator} from "../validators/medicosValidator.js";
 
 export class MedicosService {
 
-    constructor({ medicosRepository = MedicosRepository.instance() } = {} ) {
+    constructor({ medicosRepository = MedicosRepository.instance(),
+                    medicosValidator = MedicosValidator.instance()} = {} ) {
+        this.medicosValidator = medicosValidator
         this.medicosRepository = medicosRepository
     }
 
@@ -22,14 +25,22 @@ export class MedicosService {
     }
 
     crearMedico(data){
-        return this.medicosRepository.crearMedico(data)
+        this.medicosValidator.matricula(data)
+        return this.medicosValidator.matriculaUnica(data)
+            .then(() => this.medicosValidator.usuarioUnico(data))
+            .then(() => this.medicosRepository.crearMedico(data))
     }
 
+
     modificarMedico(id, data){
-        return this.medicosRepository.modificarMedico(Number(id), data).then(modificado => {
-            if (!modificado) throw new MedicoNotFoundError(id)
-            return modificado
-        })
+        this.medicosValidator.matricula(data)
+        return this.medicosValidator.matriculaUnica(data)
+            .then(() => this.medicosValidator.usuarioUnico(data))
+            .then(() => this.medicosRepository.modificarMedico(Number(id), data))
+            .then(modificado => {
+                    if (!modificado) throw new MedicoNotFoundError(id)
+                    return modificado
+            })
     }
 
     eliminarMedico(id){

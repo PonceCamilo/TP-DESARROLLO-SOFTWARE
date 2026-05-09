@@ -6,7 +6,6 @@ export class Medico{
         this.nombre = nombre
         this.especialidades = []
         this.practicas = []
-        this.sedes = sedes
-        this.disponibilidades = []
+        this.sedes = []
     }
 }

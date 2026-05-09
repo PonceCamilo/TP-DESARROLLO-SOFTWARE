@@ -1,10 +1,12 @@
 import {MedicosService} from "../services/medicosService.js";
-//import {MedicosValidator} from "../validators/medicosValidator.js";
+import {MedicosValidator} from "../validators/medicosValidator.js";
 
 export class MedicosController {
 
-    constructor({ medicosService = MedicosService.instance() } = {} ) {
+    constructor({ medicosService = MedicosService.instance(),
+                medicosValidator = MedicosValidator.instance() } = {} ) {
         this.medicosService = medicosService
+        this.medicosValidator = medicosValidator
     }
 
     obtenerMedicos(req, res){
@@ -18,7 +20,7 @@ export class MedicosController {
     }
 
     crearMedico(req, res){
-        //this.medicosValidator.camposCreacion(req.body)
+        this.medicosValidator.camposCreacion(req.body)
 
         return this.medicosService.crearMedico(req.body)
             .then(medico => res.status(201).json(medico))
