@@ -7,8 +7,8 @@ export class TurnoError extends Error {
 }
 
 export class TurnoNotFoundError extends TurnoError {
-    constructor(IdTurno) {
-        super(404, `Turno con código ${IdTurno} no encontrado`);
+    constructor(idTurno) {
+        super(404, `Turno con código ${idTurno} no encontrado`);
     }
 }
 
@@ -27,12 +27,6 @@ export class TurnoNoCancelableTimeError extends TurnoError {
 export class TurnoNoConfirmableError extends TurnoError {
     constructor(estado) {
         super(409, `No se puede confirmar un turno en estado ${estado}`);
-    }
-}
-
-export class TurnoTransicionInvalidaError extends TurnoError {
-    constructor(estadoActual, estadoDestino) {
-        super(409, `No se puede pasar de ${estadoActual} a ${estadoDestino}`);
     }
 }
 
@@ -57,6 +51,12 @@ export class FechaHoraInvalidaError extends TurnoError {
 export class TurnoNoDisponibleError extends TurnoError {
     constructor(estado){
         super(409, "no es posible reservar un turno con el estado " + estado);
+    }
+}
+
+export class TurnoNoReservadoError extends TurnoError {
+    constructor(estado){
+        super(409, 'no es posible realizar un turno con el estado ' + estado);
     }
 }
 
