@@ -1,5 +1,3 @@
-import {DisponibilidadHoraria} from "./DisponibilidadHoraria";
-
 export class Practica{
     constructor(id, nombre, tipo, duracion, costo) {
         this.id = id;

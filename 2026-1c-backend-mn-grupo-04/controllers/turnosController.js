@@ -16,26 +16,41 @@ export class TurnosController {
     }
 
     obtenerTurnoPorId(req, res) {
+        this.turnosValidator.validarExistenciaTurno(req.params.id)
+
         return this.turnosService.obtenerTurnoPorId(req.params.id).then(turno => {
+
             return res.status(200).json(turno)
         })
     }
 
-    reservarTurno(req, res) {
-        this.turnosValidator.validarDisponibilidadTurno(req.body.estado)
+    generarTurnosParaMedico(req, res) {
+        return this.turnosService.generarTurnosParaMedico(req.body.servicio, req.body.medico).then(slots => {
+            return res.status(200).json(slots)
+        })
+    }
+
+    crearNuevoTurno(req, res){
         this.turnosValidator.validarFechaHora(req.body.fechaHora)
-        this.turnosValidator.validarTurno(req.body)
 
-
-        return this.turnosService.reservarTurno(req.body).then(turno => {
+        return this.turnosService.crearNuevoTurno(req.body).then(turno => {
             return res.status(201).json(turno)
         })
     }
 
-    modificarEstadoTurno(req, res) {
-        this.turnosValidator.existenciaEstadoTurno(req.body.estado)
+    reservarTurno(req, res) {
+        this.turnosValidator.validarExistenciaTurno(req.params.id)
 
-        return this.turnosService.modificarEstadoTurno(req.params.id, req.body).then(turno => {
+        return this.turnosService.reservarTurno(req.params.id, req.body.paciente, req.body.costo).then(turno => {
+            return res.status(200).json(turno)
+        })
+    }
+
+    modificarEstadoTurno(req, res) {
+        this.turnosValidator.validarExistenciaEstadoTurno(req.body.estado)
+        this.turnosValidator.validarExistenciaTurno(req.params.id)
+
+        return this.turnosService.modificarEstadoTurno(req.params.id, req.body.estado).then(turno => {
             return res.status(200).json(turno)
         })
     }

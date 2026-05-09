@@ -2,23 +2,16 @@ import {
     EstadoTurnoNoDisponible,
     TurnoNoCancelableError,
     TurnoNotFoundError,
-    TurnoTransicionInvalidaError,
     TurnoSinDisponibilidadError,
     FechaHoraInvalidaError,
     TurnoNoDisponibleError,
     ParametrosInvalidosError,
+    TurnoNoConfirmableError,
     TurnoNoCancelableTimeError,
-    TurnoNoConfirmableError
+    TurnoNoReservadoError,
 } from "../errors/turnoErrors.js";
 import {EstadoTurno} from "../enums/estadoTurno.js";
 import {TurnosRepository} from "../repositories/turnosRepository.js";
-
-const ORDEN_TRANSICION = [
-    EstadoTurno.DISPONIBLE,
-    EstadoTurno.RESERVADO,
-    EstadoTurno.CONFIRMADO,
-    EstadoTurno.REALIZADO
-]
 
 export class TurnosValidator {
 
@@ -26,31 +19,15 @@ export class TurnosValidator {
         this.turnosRepository = turnosRepository;
     }
 
-    existenciaTurno(turno, idTurno){
-        if (!turno) throw new TurnoNotFoundError(idTurno)
+    validarExistenciaTurno(idTurno) {
+        if (this.turnosRepository.obtenerTurnoPorId(idTurno) == null) throw new TurnoNotFoundError()
     }
 
-    existenciaEstadoTurno(estado){
+    validarExistenciaEstadoTurno(estado){
         if (!Object.values(EstadoTurno).includes(estado)) throw new EstadoTurnoNoDisponible(estado)
     }
 
-    // transicionEstado(estadoActual, estadoDestino) {
-    //     const indiceActual = ORDEN_TRANSICION.indexOf(estadoActual)
-    //     const estadoSiguiente = indiceActual >= 0 ? ORDEN_TRANSICION[indiceActual + 1] : undefined
-    //     const esTransicionSecuencial = estadoSiguiente === estadoDestino
-    //     const esCancelacionValida =
-    //         estadoDestino === EstadoTurno.CANCELADO
-    //         && [EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO].includes(estadoActual)
-    //
-    //     if (!esTransicionSecuencial && !esCancelacionValida) {
-    //         if (estadoDestino === EstadoTurno.CANCELADO) {
-    //             throw new TurnoNoCancelableError(estadoActual)
-    //         }
-    //
-    //         throw new TurnoTransicionInvalidaError(estadoActual, estadoDestino)
-    //     }
-    // }
-    conflictoTurnos(turnos, data) {
+    validarConflictoTurnos(turnos, data) {
         const conflicto = turnos.find((t) =>
             t.medico.idMedico === data.medico.idMedico
             && t.fechaHora === data.fechaHora
@@ -61,28 +38,22 @@ export class TurnosValidator {
     }
 
     validarFechaHora(fechaHora) {
+        const fechaHoraLLegada = new Date(fechaHora);
         const fechaHoraHoy = new Date();
 
-        if (fechaHora < fechaHoraHoy) {
+        if ((isNaN(fechaHoraLLegada.getTime())) || fechaHoraLLegada < fechaHoraHoy) {
             throw new FechaHoraInvalidaError(fechaHora)
         }
     }
 
-    validarDisponibilidadTurno(estado) {
-        if (estado !== EstadoTurno.DISPONIBLE) {
-            throw new TurnoNoDisponibleError(estado)
-        }
-    }
-
     validarTurno(turno) {
-        if (turno.medico == null || turno.paciente == null || turno.fechaHora == null || turno.sede == null || turno.practica == null || turno.costo <= 0 ) {
+        if (turno.medico == null || turno.paciente == null || turno.fechaHora == null || turno.sede == null || turno.practica == null || turno.costo < 0) {
             throw new ParametrosInvalidosError()
         }
-
     }
 
-    turnoCancelable(turno) {
-        if(turno.estado !== EstadoTurno.RESERVADO && turno.estado !== EstadoTurno.CONFIRMADO && turno.estado !== EstadoTurno.REALIZADO) {
+    validarTurnoCancelable(turno) {
+        if(turno.estado !== EstadoTurno.RESERVADO && turno.estado !== EstadoTurno.CONFIRMADO) {
             throw new TurnoNoCancelableError(turno.estado)
         }
         const hoy = new Date();
@@ -94,9 +65,21 @@ export class TurnosValidator {
         }
     }
 
-    turnoConfirmable(turno) {
-        if(turno.estado != EstadoTurno.CONFIRMADO) {
-            throw new TurnoNoConfirmableError(turno.estado)
+    validarDisponibilidadTurno(estadoTurno) {
+        if (estadoTurno !== EstadoTurno.DISPONIBLE) {
+            throw new TurnoNoDisponibleError(estadoTurno)
+        }
+    }
+
+    validarTurnoConfirmable(estadoTurno) {
+        if(estadoTurno !== EstadoTurno.RESERVADO) {
+            throw new TurnoNoConfirmableError(estadoTurno)
+        }
+    }
+
+    validarTurnoRealizable(estadoTurno){
+        if(estadoTurno !== EstadoTurno.CONFIRMADO){
+            throw new TurnoNoReservadoError(estadoTurno)
         }
     }
 

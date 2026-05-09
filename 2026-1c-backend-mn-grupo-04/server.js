@@ -1,15 +1,19 @@
+import 'dotenv/config'
 import app from "./app.js"
 import { cargarMuestrasTurnos } from "./index.js"
+import connectDB from "./database.js"
 
 const PORT = 3000;
 const HOST = 'localhost';
 
 function iniciarServidor() {
-    return cargarMuestrasTurnos().then(() => {
-        app.listen(PORT, HOST, () => {
-            console.log("El servidor arranco correctamente en el puerto " + PORT)
+    return connectDB()
+        .then(() => cargarMuestrasTurnos())
+        .then(() => {
+            app.listen(PORT, HOST, () => {
+                console.log("El servidor arranco correctamente en el puerto " + PORT)
+            })
         })
-    })
 }
 
 iniciarServidor().catch((error) => {
