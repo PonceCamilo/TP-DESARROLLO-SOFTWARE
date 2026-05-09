@@ -1,17 +1,12 @@
-import {DisponibilidadHoraria} from "./DisponibilidadHoraria";
-
-
 export class Medico{
-    constructor(idMedico, usuario, matricula, nombre, especialidades, practicas, sedes, disponibilidades) {
+    constructor(idMedico, usuario, matricula, nombre, especialidades, practica, sedes, disponibilidades) {
         this.idMedico = idMedico
         this.usuario = usuario
         this.matricula = matricula
         this.nombre = nombre
         this.especialidades = especialidades
-        this.practicas = practicas
+        this.practica = practica
         this.sedes = sedes
-    }
-    definirDisponibilidad(disponibilidad, DisponibilidadHoraria){
-
+        this.disponibilidades = disponibilidades
     }
 }

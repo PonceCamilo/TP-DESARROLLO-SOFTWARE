@@ -1,8 +1,12 @@
 import { TurnosService } from "../services/turnosService.js";
+import {TurnosValidator} from "../validators/turnosValidator.js";
 
 export class TurnosController {
-    constructor() {
-        this.turnosService = TurnosService.instance()
+
+    constructor({ turnosService = TurnosService.instance(),
+                  turnosValidator = TurnosValidator.instance()} = {} )  {
+        this.turnosService = turnosService
+        this.turnosValidator = turnosValidator
     }
 
     obtenerTurnos(_req, res){
@@ -12,19 +16,41 @@ export class TurnosController {
     }
 
     obtenerTurnoPorId(req, res) {
+        this.turnosValidator.validarExistenciaTurno(req.params.id)
+
         return this.turnosService.obtenerTurnoPorId(req.params.id).then(turno => {
+
             return res.status(200).json(turno)
         })
     }
 
-    crearTurno(req, res) {
-        return this.turnosService.crearTurno(req.body).then(turno => {
+    generarTurnosParaMedico(req, res) {
+        return this.turnosService.generarTurnosParaMedico(req.body.servicio, req.body.medico).then(slots => {
+            return res.status(200).json(slots)
+        })
+    }
+
+    crearNuevoTurno(req, res){
+        this.turnosValidator.validarFechaHora(req.body.fechaHora)
+
+        return this.turnosService.crearNuevoTurno(req.body).then(turno => {
             return res.status(201).json(turno)
         })
     }
 
-    cancelarTurno(req, res) {
-        return this.turnosService.cancelarTurno(req.params.id).then(turno => {
+    reservarTurno(req, res) {
+        this.turnosValidator.validarExistenciaTurno(req.params.id)
+
+        return this.turnosService.reservarTurno(req.params.id, req.body.paciente, req.body.costo).then(turno => {
+            return res.status(200).json(turno)
+        })
+    }
+
+    modificarEstadoTurno(req, res) {
+        this.turnosValidator.validarExistenciaEstadoTurno(req.body.estado)
+        this.turnosValidator.validarExistenciaTurno(req.params.id)
+
+        return this.turnosService.modificarEstadoTurno(req.params.id, req.body.estado).then(turno => {
             return res.status(200).json(turno)
         })
     }

@@ -1,59 +1,71 @@
-import { EstadoTurno } from '../enums/estadoTurno.js'
 import { Turno } from '../models/turno.js'
-
+import {EstadoTurno} from "../enums/estadoTurno.js";
 
 export class TurnosRepository {
 
-    constructor() {
+    constructor(){
         this.turnos = [];
         this.sigId = 1;
     }
 
     obtenerTurnos(){
         return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.turnos)
-            })
+            resolve(this.turnos)
         })
     }
 
     obtenerTurnoPorId(idTurno){
         return new Promise((resolve) => {
-            asincronico(() => {
-                resolve(this.turnos.find(turno => turno.idTurno === idTurno))
-            })
+            resolve(this.turnos.find(turno => turno.idTurno === idTurno))
         })
     }
 
-    crearTurno (data) {
+    obtenerTurnosPorIdMedico(idMedico){
         return new Promise((resolve) => {
-            asincronico(() => {
-                const nuevoTurno = new Turno(
-                    this.sigId++,
-                    data.medico,
-                    data.paciente,
-                    data.fechaHora,
-                    data.sede,
-                    data.practica,
-                    data.estado,
-                    data.historialEstados,
-                    data.costo
-                )
-                this.turnos.push(nuevoTurno);
-                resolve(nuevoTurno);
-            })
+            resolve(this.turnos.filter(turno => turno.medico === idMedico))
         })
-    };
+    }
 
-    cancelarTurno(idTurno) {
+    crearNuevoTurno(data){
         return new Promise((resolve) => {
-            asincronico(() => {
-                const turno = this.turnos.find(turno => turno.idTurno === idTurno)
-                turno.estado = EstadoTurno.CANCELADO
-                turno.historialEstados = [...turno.historialEstados, EstadoTurno.CANCELADO]
-                resolve(turno)
-            })
+            const nuevoTurno = new Turno(
+                this.sigId++,
+                data.medico,
+                data.fechaHora,
+                data.sede,
+                data.especialidad,
+                data.practica,
+            )
+            this.turnos.push(nuevoTurno);
+            resolve(nuevoTurno);
         })
+    }
+
+    reservarTurno(idTurno, paciente, costo){
+        return new Promise((resolve) => {
+            const turno = this.turnos.find(turno => turno.idTurno === idTurno)
+            turno.paciente = paciente
+            turno.estado = EstadoTurno.RESERVADO
+            turno.historialEstados = [...turno.historialEstados, EstadoTurno.RESERVADO]
+            turno.costo = costo
+            resolve(turno)
+        })
+    }
+
+    modificarEstadoTurno(idTurno, estado) {
+        return new Promise((resolve) => {
+            const turno = this.turnos.find(turno => turno.idTurno === idTurno)
+            turno.estado = estado
+            turno.historialEstados = [...turno.historialEstados, estado]
+            resolve(turno)
+        })
+    }
+
+    eliminarTurno(idTurno) {
+        return new Promise((resolve) => {
+            this.turnos = this.turnos.filter(turno => turno.idTurno !== idTurno);
+            resolve(this.turnos);
+        });
     }
 
     static instance() {
@@ -61,8 +73,4 @@ export class TurnosRepository {
 
         return this._instance;
     }
-}
-
-function asincronico(callback) {
-    setTimeout(callback, 300);
 }

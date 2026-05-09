@@ -1,11 +1,16 @@
-import { EstadoTurno } from "../enums/estadoTurno.js";
-import { TurnoNoCancelableError, TurnoNotFoundError, TurnoSinDisponibilidadError } from "../errors/turnoErrors.js";
+import {TurnosValidator} from "../validators/turnosValidator.js";
 import { TurnosRepository } from "../repositories/turnosRepository.js";
+import {EstadoTurno} from "../enums/estadoTurno.js";
+import {Agenda} from "../models/agenda.js";
 
 export class TurnosService{
 
-    constructor({ turnosRepository = TurnosRepository.instance() } = {} ){
+    constructor({ turnosRepository = TurnosRepository.instance(),
+                    turnosValidator = TurnosValidator.instance(),
+                    agenda = Agenda.instance() } = {}) {
         this.turnosRepository = turnosRepository
+        this.turnosValidator = turnosValidator
+        this.agenda = agenda
     }
 
     obtenerTurnos() {
@@ -15,41 +20,64 @@ export class TurnosService{
     obtenerTurnoPorId(idTurno) {
         const id = Number(idTurno)
         return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
-            if (!turno) throw new TurnoNotFoundError(id)
 
             return turno
         })
-    };
+    }
 
-    crearTurno(data) {
+    generarTurnosParaMedico(servicio, medico) {
+        return this.agenda.generarTurnosParaMedico(servicio, medico)
+    }
+
+    crearNuevoTurno(data) {
         return this.turnosRepository.obtenerTurnos().then(turnos => {
-            const conflicto = turnos.find((t) =>
-                t.medico.idMedico === data.medico.idMedico
-                && t.fecha === data.fecha
-                && t.hora === data.hora
-            )
+            this.turnosValidator.validarConflictoTurnos(turnos, data)
 
-            if (conflicto) {
-                throw new TurnoSinDisponibilidadError()
-            }
-
-            return this.turnosRepository.crearTurno(data)
+            return this.turnosRepository.crearNuevoTurno(data)
         })
     }
 
-    async cancelarTurno(idTurno) {
+    reservarTurno(idTurno, paciente, costo){
         const id = Number(idTurno)
         return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
-            if (!turno) {
-                throw new TurnoNotFoundError(id)
-            }
+            this.turnosValidator.validarDisponibilidadTurno(turno.estado)
 
-            if (![EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO].includes(turno.estado)) {
-                throw new TurnoNoCancelableError(turno.estado)
-            }
-
-            return this.turnosRepository.cancelarTurno(id)
+            return this.turnosRepository.reservarTurno(id, paciente, costo)
         })
+    }
+
+    modificarEstadoTurno(idTurno, cambioEstadoTurno) {
+        const id = Number(idTurno)
+
+        return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
+
+            switch(cambioEstadoTurno){
+                case EstadoTurno.CANCELADO:
+                    return this.cancelarTurno(turno)
+                case EstadoTurno.CONFIRMADO:
+                    return this.confirmarTurno(turno)
+                case EstadoTurno.REALIZADO:
+                    return this.realizarTurno(turno)
+            }
+        })
+    }
+
+    cancelarTurno(turno){
+        this.turnosValidator.validarTurnoCancelable(turno)
+
+        return this.turnosRepository.modificarEstadoTurno(turno.idTurno, EstadoTurno.CANCELADO)
+    }
+
+    confirmarTurno(turno){
+        this.turnosValidator.validarTurnoConfirmable(turno.estado)
+
+        return this.turnosRepository.modificarEstadoTurno(turno.idTurno, EstadoTurno.CONFIRMADO)
+    }
+
+    realizarTurno(turno){
+        this.turnosValidator.validarTurnoRealizable(turno.estado)
+
+        return this.turnosRepository.modificarEstadoTurno(turno.idTurno, EstadoTurno.REALIZADO)
     }
 
     static instance() {
