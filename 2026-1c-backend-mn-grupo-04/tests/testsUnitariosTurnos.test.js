@@ -14,7 +14,7 @@ describe("TurnosService", () => {
         mockTurnosRepository = {
             obtenerTurnos: jest.fn(),
             obtenerTurnoPorId: jest.fn(),
-            crearTurno: jest.fn(),
+            reservarTurno: jest.fn(),
             modificarEstadoTurno: jest.fn(),
             instance: jest.fn()
         }
@@ -28,7 +28,7 @@ describe("TurnosService", () => {
         1,                                     // idTurno
         "Dra. Laura Fernández",                   // medico
         "Tomás Álvarez",                          // paciente
-        "2026-04-22T10:00:00-03:00",    // fechaHora
+        "2026-12-22T10:00:00-03:00",    // fechaHora
         "Sede Avellaneda",                        // sede
         "Consulta Cardiológica",                  // practica
         "RESERVADO",                                // estado
@@ -40,7 +40,7 @@ describe("TurnosService", () => {
         2,                                     // idTurno
         "Dr. Martín Pérez",                       // medico
         "Lucía Gómez",                            // paciente
-        "2026-04-23T15:30:00-03:00",    // fechaHora
+        "2026-12-23T15:30:00-03:00",    // fechaHora
         "Sede Centro",                            // sede
         "Radiografía de Tórax",                   // practica
         "CONFIRMADO",                             // estado
@@ -52,7 +52,7 @@ describe("TurnosService", () => {
         3,                                     // idTurno
         "Dra. Sofía Rossi",                       // medico
         "Julián Martínez",                        // paciente
-        "2026-04-25T09:15:00-03:00",    // fechaHora
+        "2026-12-25T09:15:00-03:00",    // fechaHora
         "Sede Belgrano",                          // sede
         "Consulta Odontológica",                  // practica
         "CANCELADO",                              // estado
@@ -111,7 +111,7 @@ describe("TurnosService", () => {
         mockTurnosRepository.obtenerTurnoPorId.mockResolvedValue(turno2);
         mockTurnosRepository.modificarEstadoTurno.mockResolvedValue(turno2);
 
-        return turnosService.modificarEstadoTurno(2, 'CANCELADO').then(result => {
+        return turnosService.modificarEstadoTurno(2, { estado: 'CANCELADO'}).then(result => {
             expect(result).toEqual(turno2)
         })
     })

@@ -47,7 +47,7 @@ export function cargarMuestrasTurnos() {
         {
             medico: { idMedico: 102, nombre: "Dr. Martin Ruiz", especialidad: "Clinica Medica" },
             paciente: { idPaciente: 202, nombre: "Maria Lopez", obraSocial: "Swiss Medical" },
-            fechaHora: "2025-04-24T10:00:00",
+            fechaHora: "2027-04-24T10:00:00",
             sede: "Sede Norte",
             practica: "Control general",
             estado: EstadoTurno.RESERVADO,

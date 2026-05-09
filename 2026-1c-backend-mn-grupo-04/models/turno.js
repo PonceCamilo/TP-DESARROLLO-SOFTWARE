@@ -9,7 +9,7 @@ export class Turno{
         this.sede = sede
         this.practica = practica
         this.estado = estado
-        this.historialEstados = []
+        this.historialEstados = historialEstados || []
         this.costo = costo
     }
 }

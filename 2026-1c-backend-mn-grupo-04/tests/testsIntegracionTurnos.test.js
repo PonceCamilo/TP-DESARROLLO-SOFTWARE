@@ -78,13 +78,13 @@ describe('Tests de integracion de Turnos', () => {
         const nuevoTurno = {
             medico: { idMedico: 999, nombre: 'Dra. Test', especialidad: 'Pruebas' },
             paciente: { idPaciente: 999, nombre: 'Paciente Test', obraSocial: 'Particular' },
-            fecha: '2025-06-01',
+            fecha: '2027-06-01',
             hora: '10:30',
-            fechaHora: '2025-06-01T10:30:00',
+            fechaHora: '2027-06-01T10:30:00',
             sede: 'Sede Test',
             practica: 'Consulta de prueba',
-            estado: 'RESERVADO',
-            historialEstados: ['RESERVADO'],
+            estado: 'DISPONIBLE',
+            historialEstados: ['DISPONIBLE'],
             costo: 12345
         }
 
@@ -115,7 +115,7 @@ describe('Tests de integracion de Turnos', () => {
             expect(response.status).toEqual(200)
             expect(body.idTurno).toEqual(4)
             expect(body.estado).toEqual('CANCELADO')
-            expect(body.historialEstados.at(-1)).toEqual('CANCELADO')
+            expect(body.historialEstados.at(-1).estado).toEqual('CANCELADO')
         })
     })
 })

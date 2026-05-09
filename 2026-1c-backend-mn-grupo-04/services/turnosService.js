@@ -37,28 +37,27 @@ export class TurnosService{
         return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
             this.turnosValidator.existenciaTurno(turno, id)
             this.turnosValidator.existenciaEstadoTurno(cambioEstadoTurno.estado)
-            if(estado === EstadoTurno.CANCELADO){
-                this.cancelarTurno(turno, cambioEstadoTurno)
+            if(cambioEstadoTurno.estado === EstadoTurno.CANCELADO){
+                return this.cancelarTurno(turno, cambioEstadoTurno)
             }
-            if(estado === EstadoTurno.CONFIRMADO){
-                this.confirmarTurno(turno, cambioEstadoTurno)
+            if(cambioEstadoTurno.estado === EstadoTurno.CONFIRMADO){
+                return this.confirmarTurno(turno, cambioEstadoTurno)
             }
             //this.turnosValidator.transicionEstado(turno.estado, estado)
 
-            return this.turnosRepository.modificarEstadoTurno(id, estado)
         })
     }
 
     cancelarTurno(turno, cambioEstadoTurno) {
         this.turnosValidator.turnoCancelable(turno)
 
-        return this.turnosRepository.modificarEstadoTurno(id, EstadoTurno.CANCELADO, cambioEstadoTurno)
+        return this.turnosRepository.modificarEstadoTurno(turno.idTurno, EstadoTurno.CANCELADO, cambioEstadoTurno)
     }
 
     confirmarTurno(turno, cambioEstadoTurno) {
         this.turnosValidator.turnoConfirmable(turno)
 
-        return this.turnosRepository.modificarEstadoTurno(id, EstadoTurno.CONFIRMADO, cambioEstadoTurno)
+        return this.turnosRepository.modificarEstadoTurno(turno.idTurno, EstadoTurno.CONFIRMADO, cambioEstadoTurno)
     }
 
     static instance() {
