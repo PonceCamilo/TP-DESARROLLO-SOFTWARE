@@ -25,6 +25,24 @@ export class MedicosRepository {
         })
     }
 
+    obtenerPorUsuario(usuario){
+
+        return Promise.resolve(
+            this.medicos.find(
+                medico => medico.usuario === usuario
+            )
+        )
+    }
+
+    obtenerPorMatricula(matricula){
+
+        return Promise.resolve(
+            this.medicos.find(
+                medico => medico.matricula === matricula
+            )
+        )
+    }
+
     obtenerMedicoPorId(idMedico) {
         return new Promise((resolve, reject) => {
             const medico = this.medicos.find(m => m.idMedico === idMedico)

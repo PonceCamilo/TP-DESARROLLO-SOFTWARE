@@ -7,7 +7,7 @@ import {DisponibilidadesValidator} from "../validators/disponibilidadesValidator
 export class DisponibilidadesService {
 
     constructor({ disponibilidadesRepository = DisponibilidadesRepository.instance(),
-                disponibilidadesValidator = DisponibilidadesValidator.instance() }= {} ){
+                disponibilidadesValidator = DisponibilidadesValidator.instance()}= {}, ){
         this.disponibilidadesRepository = disponibilidadesRepository
         this.disponibilidadesValidator = disponibilidadesValidator
     }
