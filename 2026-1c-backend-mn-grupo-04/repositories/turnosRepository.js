@@ -8,8 +8,15 @@ export class TurnosRepository {
         this.sigId = 1;
     }
 
-    obtenerTurnos(){
+    obtenerTurnos(filtros){
         return new Promise((resolve) => {
+            //en esta promesa filtrar con el motor de la db
+            //return Turno.find(filtros)
+            //si filtros es un objeto vacio no aplica filtros y devuelve todos
+
+            if(filtros.estado) {
+                resolve(this.turnos.map(t => t.estado === filtros.estado))
+            }
             resolve(this.turnos)
         })
     }
