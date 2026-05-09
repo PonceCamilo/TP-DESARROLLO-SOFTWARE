@@ -1,11 +1,15 @@
 import { DisponibilidadesRepository } from "../repositories/disponibilidadesRepository.js"
-import { DisponibilidadNotFoundError, MedicoNotFoundError, DisponibilidadMissingFieldsError, DiaSemanaNotFoundError, HorariosError } from "../errors/disponibilidadesErrors.js"
-import { DiaSemana } from "../enums/diaSemana.js"
+import { DisponibilidadNotFoundError, DisponibilidadDeMedicoNotFoundError } from "../errors/disponibilidadesErrors.js"
+import {DisponibilidadesValidator} from "../validators/disponibilidadesValidator.js"
+
+
 
 export class DisponibilidadesService {
 
-    constructor({ disponibilidadesRepository = DisponibilidadesRepository.instance() } = {} ){
+    constructor({ disponibilidadesRepository = DisponibilidadesRepository.instance(),
+                disponibilidadesValidator = DisponibilidadesValidator.instance() }= {} ){
         this.disponibilidadesRepository = disponibilidadesRepository
+        this.disponibilidadesValidator = disponibilidadesValidator
     }
 
     obtenerDisponibilidades(){
@@ -16,7 +20,7 @@ export class DisponibilidadesService {
         const id = Number(medicoId)
         return this.disponibilidadesRepository.obtenerDisponibilidadesPorMedicoId(id)
             .then(disponibilidades => {
-                if (disponibilidades.length === 0) throw new MedicoNotFoundError(id)
+                if (disponibilidades.length === 0) throw new DisponibilidadDeMedicoNotFoundError(id)
                 return disponibilidades
             })
     }
@@ -31,22 +35,14 @@ export class DisponibilidadesService {
     }
 
     crearDisponibilidad(data){
-        if (!data.medicoId || !data.diaSemana || !data.horaDesde || !data.horaHasta) {
-            return Promise.reject(new DisponibilidadMissingFieldsError(data))
-        }
-        if (!Object.values(DiaSemana).includes(data.diaSemana)) {
-            return Promise.reject(new DiaSemanaNotFoundError())
-        }
-        if (data.horaDesde >= data.horaHasta) {
-            return Promise.reject(new HorariosError())
-        }
-        return this.disponibilidadesRepository.crearDisponibilidad(data)
+        this.disponibilidadesValidator.hora(data)
+
+        return this.disponibilidadesValidator.superposicion(data).then(() =>
+            this.disponibilidadesRepository.crearDisponibilidad(data))
     }
 
     modificarDisponibilidad(id, data){
-        if (data.diaSemana && !Object.values(DiaSemana).includes(data.diaSemana)) {
-            return Promise.reject(new DiaSemanaNotFoundError())
-        }
+        this.disponibilidadesValidator.diaDeSemana(data)
         return this.disponibilidadesRepository.modificarDisponibilidad(Number(id), data).then(modificada => {
             if (!modificada) throw new DisponibilidadNotFoundError(id)
             return modificada
