@@ -9,8 +9,8 @@ export class TurnosController {
         this.turnosValidator = turnosValidator
     }
 
-    obtenerTurnos(_req, res){
-        return this.turnosService.obtenerTurnos().then(turnos => {
+    obtenerTurnos(req, res){
+        return this.turnosService.obtenerTurnos(req.params).then(turnos => {
             return res.status(200).json(turnos)
         })
     }

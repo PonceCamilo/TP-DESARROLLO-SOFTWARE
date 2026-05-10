@@ -2,6 +2,7 @@ import {TurnosValidator} from "../validators/turnosValidator.js";
 import { TurnosRepository } from "../repositories/turnosRepository.js";
 import {EstadoTurno} from "../enums/estadoTurno.js";
 import {Agenda} from "../models/agenda.js";
+import {NivelDeCobertura} from "../enums/nivelDeCobertura.js";
 
 export class TurnosService{
 
@@ -14,6 +15,15 @@ export class TurnosService{
     }
 
     obtenerTurnos(filtros) {
+        const { idPaciente, ...filtros } = filtros
+
+        if (idPaciente) {
+            return this.pacientesService.obtenerPorId(idPaciente).then((paciente) => {
+                return this.turnosRepository.obtenerTurnos(filtros).then(turnos => {
+                    return this.turnosConPrecioSegunPaciente(paciente, turnos)
+                })
+            })
+        }
         return this.turnosRepository.obtenerTurnos(filtros)
     }
 
@@ -78,6 +88,37 @@ export class TurnosService{
         this.turnosValidator.validarTurnoRealizable(turno.estado)
 
         return this.turnosRepository.modificarEstadoTurno(turno.idTurno, EstadoTurno.REALIZADO)
+    }
+
+    turnosConPrecioSegunPaciente(paciente, turnos) {
+        const plan = paciente.plan
+
+        return turnos.map(turno => {
+            const nivelCobertura = turno.especialidad ?
+                plan.obtenerCoberturaEspecialidad(turno.especialidad) :
+                plan.obtenerCoberturaPractica(turno.practica)
+
+            const costo = turno.especialidad ? turno.especialidad.costo : turno.practica.costo
+
+            turno.nivelCobertura = nivelCobertura
+
+            switch (nivelCobertura) {
+                case NivelDeCobertura.TOTAL: {
+                    turno.costo = 0
+                }
+                break;
+                case nivelCobertura.PARCIAL: {
+                    turno.costo = costo * 0.5
+                }
+                break;
+                case NivelDeCobertura.NO_CUBIERTA : {
+                    turno.costo = costo
+                }
+                break;
+            }
+
+            return turno
+        })
     }
 
     static instance() {
