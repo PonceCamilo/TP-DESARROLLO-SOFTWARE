@@ -81,8 +81,7 @@ describe("TurnosService", () => {
 
     it('Crea un turno correctamente y devuelve el turno con el id asignado', () => {
         mockTurnosRepository.obtenerTurnos.mockResolvedValue([])
-        mockTurnosRepository.crearNuevoTurno.mockResolvedValue(turno1)  // ✅ CORRECTO
-
+        mockTurnosRepository.crearNuevoTurno.mockResolvedValue(turno1)
         return turnosService.crearNuevoTurno(turno1).then(result => {
             expect(mockTurnosRepository.crearNuevoTurno).toHaveBeenCalledTimes(1);
             expect(result).toEqual(turno1)
@@ -121,7 +120,7 @@ describe("TurnosService", () => {
         mockTurnosRepository.obtenerTurnoPorId.mockResolvedValue(turno2);
         mockTurnosRepository.modificarEstadoTurno.mockResolvedValue(turno2);
 
-        return turnosService.modificarEstadoTurno(2, 'CANCELADO').then(result => {
+        return turnosService.modificarEstadoTurno(2, {estado : EstadoTurno.CANCELADO}).then(result => {
             expect(result).toEqual(turno2)
         })
     })

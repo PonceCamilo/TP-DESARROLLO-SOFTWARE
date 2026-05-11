@@ -16,7 +16,7 @@ router.route('/:id')
 router.route('/disponibles')
     .get((req, res, next) => turnosController.generarTurnosParaMedico(req, res, next))
 
-router.route('/:id/reservar')
-    .patch((req, res, next) => turnosController.reservarTurno(req, res, next))
+//router.route('/:id/reservar')
+//    .patch((req, res, next) => turnosController.reservarTurno(req, res, next))
 
 export default router

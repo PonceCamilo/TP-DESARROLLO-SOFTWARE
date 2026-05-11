@@ -105,7 +105,7 @@ describe('Tests de integracion de Turnos', () => {
         })
     })
 
-    it('PATCH /turnos/:id cancela un turno reservado', () => {
+    it('PATCH /:id cancela un turno reservado', () => {
         return requestJson(baseUrl, '/turnos/4', {
             method: 'PATCH',
             body: JSON.stringify({ estado: EstadoTurno.CANCELADO })
@@ -113,16 +113,20 @@ describe('Tests de integracion de Turnos', () => {
             expect(response.status).toEqual(200)
             expect(body.idTurno).toEqual(4)
             expect(body.estado).toEqual(EstadoTurno.CANCELADO)
-            expect(body.historialEstados).toEqual([EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CANCELADO])
+            expect(body.historialEstados).toEqual([{estado: EstadoTurno.DISPONIBLE}, {estado: EstadoTurno.RESERVADO}, { estado: EstadoTurno.CANCELADO
+            }])
         })
     })
 
-    it('PATCH /:id/reservar reserva un turno', () => {
-        return requestJson(baseUrl, '/turnos/3/reservar', {
+    it('PATCH /:id reserva un turno', () => {
+        return requestJson(baseUrl, '/turnos/3', {
             method: 'PATCH',
             body: JSON.stringify({
-                paciente: { idPaciente: 999, nombre: 'Paciente Test', obraSocial: 'Test OS' },
-                costo: 12345
+                estado: EstadoTurno.RESERVADO,
+                turno : {
+                    paciente: { idPaciente: 999, nombre: 'Paciente Test', obraSocial: 'Test OS' },
+                    costo: 12345
+                }
             })
         }).then(({ response, body }) => {
             expect(response.status).toEqual(200)

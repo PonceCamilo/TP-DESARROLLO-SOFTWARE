@@ -8,7 +8,8 @@ import {
     ParametrosInvalidosError,
     TurnoNoConfirmableError,
     TurnoNoCancelableTimeError,
-    TurnoNoReservadoError,
+    TurnoNoReservableError,
+    TurnoNoRealizableError
 } from "../errors/turnoErrors.js";
 import {EstadoTurno} from "../enums/estadoTurno.js";
 import {TurnosRepository} from "../repositories/turnosRepository.js";
@@ -79,7 +80,13 @@ export class TurnosValidator {
 
     validarTurnoRealizable(estadoTurno){
         if(estadoTurno !== EstadoTurno.CONFIRMADO){
-            throw new TurnoNoReservadoError(estadoTurno)
+            throw new TurnoNoRealizableError(estadoTurno)
+        }
+    }
+
+    validarTurnoReservable(estadoTurno) {
+        if(estadoTurno !== EstadoTurno.DISPONIBLE){
+            throw new TurnoNoReservableError(estadoTurno)
         }
     }
 

@@ -41,25 +41,34 @@ export class TurnosRepository {
         })
     }
 
-    reservarTurno(idTurno, paciente, costo){
-        return new Promise((resolve) => {
-            const turno = this.turnos.find(turno => turno.idTurno === idTurno)
-            turno.paciente = paciente
-            turno.estado = EstadoTurno.RESERVADO
-            turno.historialEstados = [...turno.historialEstados, EstadoTurno.RESERVADO]
-            turno.costo = costo
-            resolve(turno)
-        })
-    }
+    //reservarTurno(idTurno, paciente, costo){
+    //    return new Promise((resolve) => {
+    //        const turno = this.turnos.find(turno => turno.idTurno === idTurno)
+    //        turno.paciente = paciente
+    //        turno.estado = EstadoTurno.RESERVADO
+    //        turno.historialEstados = [...turno.historialEstados, EstadoTurno.RESERVADO]
+    //        turno.costo = costo
+    //        resolve(turno)
+    //    })
+    //}
 
-    modificarEstadoTurno(idTurno, estado) {
+    modificarEstadoTurno(turno, cambioEstadoTurno) {
         return new Promise((resolve) => {
-            const turno = this.turnos.find(turno => turno.idTurno === idTurno)
-            turno.estado = estado
-            turno.historialEstados = [...turno.historialEstados, estado]
-            resolve(turno)
+            const turnoACambiar = this.turnos.find(t => t.idTurno === turno.idTurno)
+            turnoACambiar.estado = cambioEstadoTurno.estado
+            turnoACambiar.historialEstados = [...turnoACambiar.historialEstados, cambioEstadoTurno]
+
+            if(cambioEstadoTurno.estado !== EstadoTurno.RESERVADO){
+                return resolve(turnoACambiar)
+            }
+
+            turnoACambiar.paciente = turno.paciente  //RESERVAR TURNO
+            turnoACambiar.costo = turno.costo //RESERVAR TURNO
+
+            return resolve(turnoACambiar)
         })
     }
+    actualizarTurno(idTurno, camposTurnoAActualizar){}
 
     eliminarTurno(idTurno) {
         return new Promise((resolve) => {

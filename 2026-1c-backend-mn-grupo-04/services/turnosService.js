@@ -51,33 +51,45 @@ export class TurnosService{
 
         return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
 
-            switch(cambioEstadoTurno){
+            switch(cambioEstadoTurno.estado){
                 case EstadoTurno.CANCELADO:
-                    return this.cancelarTurno(turno)
+                    return this.cancelarTurno(turno, cambioEstadoTurno)
                 case EstadoTurno.CONFIRMADO:
-                    return this.confirmarTurno(turno)
+                    return this.confirmarTurno(turno, cambioEstadoTurno)
                 case EstadoTurno.REALIZADO:
-                    return this.realizarTurno(turno)
+                    return this.realizarTurno(turno, cambioEstadoTurno)
+                case EstadoTurno.RESERVADO:
+                    return this.reservarTurno(turno, cambioEstadoTurno)
             }
+            const turnoAActulizar = {
+                idTurno: id,
+                estado: cambioEstadoTurno.estado,
+                paciente: cambioEstadoTurno.paciente,
+                costo: cambioEstadoTurno.costo,
+            }
+            return this.turnosRepository.modificarEstadoTurno(turnoAActulizar)
         })
     }
 
-    cancelarTurno(turno){
+    cancelarTurno(turno, cambioEstadoTurno){
         this.turnosValidator.validarTurnoCancelable(turno)
 
-        return this.turnosRepository.modificarEstadoTurno(turno.idTurno, EstadoTurno.CANCELADO)
+        return this.turnosRepository.modificarEstadoTurno(turno, cambioEstadoTurno)
     }
-
-    confirmarTurno(turno){
+    confirmarTurno(turno, cambioEstadoTurno){
         this.turnosValidator.validarTurnoConfirmable(turno.estado)
 
-        return this.turnosRepository.modificarEstadoTurno(turno.idTurno, EstadoTurno.CONFIRMADO)
+        return this.turnosRepository.modificarEstadoTurno(turno, cambioEstadoTurno)
     }
-
-    realizarTurno(turno){
+    realizarTurno(turno, cambioEstadoTurno){
         this.turnosValidator.validarTurnoRealizable(turno.estado)
 
-        return this.turnosRepository.modificarEstadoTurno(turno.idTurno, EstadoTurno.REALIZADO)
+        return this.turnosRepository.modificarEstadoTurno(turno, cambioEstadoTurno)
+    }
+    reservarTurno(turno, cambioEstadoTurno){
+        this.turnosValidator.validarTurnoReservable(turno.idTurno)
+
+        return this.turnosRepository.modificarEstadoTurno(turno, cambioEstadoTurno)
     }
 
     static instance() {
