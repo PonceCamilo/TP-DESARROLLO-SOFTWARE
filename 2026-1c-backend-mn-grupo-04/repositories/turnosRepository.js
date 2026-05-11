@@ -40,23 +40,11 @@ export class TurnosRepository {
         }
     }
 
-    crearNuevoTurno(data){
+    guardarTurno(data){
         // Preguntamos si llego un id en data, si esta es un update, si no es un nuevo turno
         const query = data.idTurno ? { _id: data.idTurno } : { _id: new this.model()._id }
         if(data.fechaHora) data.fechaHora = new Date(data.fechaHora)
 
-        // return new Promise((resolve) => {
-        //     const nuevoTurno = new Turno(
-        //         this.sigId++,
-        //         data.medico,
-        //         data.fechaHora,
-        //         data.sede,
-        //         data.especialidad,
-        //         data.practica,
-        //     )
-        //     this.turnos.push(nuevoTurno);
-        //     resolve(nuevoTurno);
-        // })
         return this.model.findOneAndUpdate(
             query,
             data,
