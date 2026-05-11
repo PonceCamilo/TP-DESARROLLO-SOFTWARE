@@ -13,15 +13,28 @@ export class TurnosService{
         this.agenda = agenda
     }
 
+    toDTO(turno) {
+        return {
+            idTurno: turno._id,
+            medico: turno.medico,
+            fechaHora: turno.fechaHora,
+            estado: turno.estado,
+            paciente: turno.paciente,
+            costo: turno.costo,
+            historialEstados: turno.historialEstados,
+            sede: turno.sede
+        }
+    }
+
     obtenerTurnos() {
-        return this.turnosRepository.obtenerTurnos()
+        return this.turnosRepository.obtenerTurnos().then(turnos => {
+            return turnos.map(turno => this.toDTO(turno))
+        })
     }
 
     obtenerTurnoPorId(idTurno) {
-        const id = Number(idTurno)
-        return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
-
-            return turno
+        return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
+            return this.toDTO(turno)
         })
     }
 
@@ -30,35 +43,37 @@ export class TurnosService{
     }
 
     crearNuevoTurno(data) {
-        return this.turnosRepository.obtenerTurnos().then(turnos => {
+        return this.turnosRepository.obtenerTurnos({}).then(turnos => {
             this.turnosValidator.validarConflictoTurnos(turnos, data)
 
-            return this.turnosRepository.crearNuevoTurno(data)
+            return this.turnosRepository.crearNuevoTurno(data).then(turno => {
+                return this.toDTO(turno)
+            })
         })
     }
 
     reservarTurno(idTurno, paciente, costo){
-        const id = Number(idTurno)
-        return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
-            this.turnosValidator.validarDisponibilidadTurno(turno.estado)
-
-            return this.turnosRepository.reservarTurno(id, paciente, costo)
-        })
+        return this.modificarEstadoTurno(idTurno, {paciente, costo, estado: EstadoTurno.RESERVADO})
     }
 
-    modificarEstadoTurno(idTurno, cambioEstadoTurno) {
-        const id = Number(idTurno)
+    modificarEstadoTurno(idTurno, data) {
+        //const id = Number(idTurno)
 
-        return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
-
-            switch(cambioEstadoTurno){
-                case EstadoTurno.CANCELADO:
-                    return this.cancelarTurno(turno)
-                case EstadoTurno.CONFIRMADO:
-                    return this.confirmarTurno(turno)
-                case EstadoTurno.REALIZADO:
-                    return this.realizarTurno(turno)
-            }
+        return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
+            data.historialEstados = [...turno.historialEstados, data.estado]
+        //
+        //     switch(cambioEstadoTurno){
+        //         case EstadoTurno.CANCELADO:
+        //             return this.cancelarTurno(turno)
+        //         case EstadoTurno.CONFIRMADO:
+        //             return this.confirmarTurno(turno)
+        //         case EstadoTurno.REALIZADO:
+        //             return this.realizarTurno(turno)
+        //     }
+        // })
+            return this.turnosRepository.crearNuevoTurno({idTurno, ...data}).then(turno => {
+                return this.toDTO(turno)
+            })
         })
     }
 
