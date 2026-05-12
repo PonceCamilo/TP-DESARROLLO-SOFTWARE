@@ -1,5 +1,6 @@
 import app from '../app.js'
 import { resetearRepositorioSingletonConMuestras } from './helpers/turnosTestSetup.js'
+import {EstadoTurno} from "../enums/estadoTurno.js";
 
 const cerrarServidor = (server) => {
     // Si no hay servidor, resolvemos inmediatamente (evita errores si beforeEach falló)
@@ -61,7 +62,8 @@ describe('Tests de integracion de Turnos', () => {
             expect(Array.isArray(body)).toBe(true)
             expect(body.length).toBe(12)
             expect(body[0].idTurno).toBe(1)
-            expect(body[0].estado).toBe('DISPONIBLE')
+            expect(body[0].estado).toBe(EstadoTurno.DISPONIBLE)
+            expect(body[0].historialEstados).toEqual([EstadoTurno.DISPONIBLE])
         })
     })
 
@@ -69,23 +71,18 @@ describe('Tests de integracion de Turnos', () => {
         return requestJson(baseUrl, '/turnos/4').then(({response, body}) => {
             expect(response.status).toEqual(200)
             expect(body.idTurno).toEqual(4)
-            expect(body.estado).toBe( 'RESERVADO')
-            expect(body.historialEstados).toEqual( ['RESERVADO'])
+            expect(body.estado).toBe( EstadoTurno.RESERVADO)
+            expect(body.historialEstados).toEqual( [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO] )
         })
     })
 
     it('POST /turnos crea un turno nuevo', () => {
         const nuevoTurno = {
-            medico: { idMedico: 999, nombre: 'Dra. Test', especialidad: 'Pruebas' },
-            paciente: { idPaciente: 999, nombre: 'Paciente Test', obraSocial: 'Particular' },
-            fecha: '2025-06-01',
-            hora: '10:30',
-            fechaHora: '2025-06-01T10:30:00',
+            medico: { idMedico: 900, nombre: 'Dra. Test', especialidad: 'Pruebas' },
+            fechaHora: '2045-06-01T10:30:00',
             sede: 'Sede Test',
-            practica: 'Consulta de prueba',
-            estado: 'RESERVADO',
-            historialEstados: ['RESERVADO'],
-            costo: 12345
+            especialidad: "Ginecologia",
+            practica: "Ecografia pelvica"
         }
 
         let bodyBeforeLength;
@@ -99,7 +96,8 @@ describe('Tests de integracion de Turnos', () => {
         }).then(({ response, body }) => {
             expect(response.status).toBe(201)
             expect(body.idTurno).toBe(13)
-            expect(body.medico.idMedico).toBe(999)
+            expect(body.medico.idMedico).toBe(900)
+            expect(body.paciente).toBe(null)
 
             return requestJson(baseUrl, '/turnos')
         }).then(after => {
@@ -110,12 +108,29 @@ describe('Tests de integracion de Turnos', () => {
     it('PATCH /turnos/:id cancela un turno reservado', () => {
         return requestJson(baseUrl, '/turnos/4', {
             method: 'PATCH',
-            body: JSON.stringify({ estado: 'CANCELADO' })
+            body: JSON.stringify({ estado: EstadoTurno.CANCELADO })
         }).then(({ response, body }) => {
             expect(response.status).toEqual(200)
             expect(body.idTurno).toEqual(4)
-            expect(body.estado).toEqual('CANCELADO')
-            expect(body.historialEstados.at(-1)).toEqual('CANCELADO')
+            expect(body.estado).toEqual(EstadoTurno.CANCELADO)
+            expect(body.historialEstados).toEqual([EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CANCELADO])
+        })
+    })
+
+    it('PATCH /:id/reservar reserva un turno', () => {
+        return requestJson(baseUrl, '/turnos/3/reservar', {
+            method: 'PATCH',
+            body: JSON.stringify({
+                paciente: { idPaciente: 999, nombre: 'Paciente Test', obraSocial: 'Test OS' },
+                costo: 12345
+            })
+        }).then(({ response, body }) => {
+            expect(response.status).toEqual(200)
+            expect(body.idTurno).toEqual(3)
+            expect(body.estado).toEqual(EstadoTurno.RESERVADO)
+            expect(body.historialEstados).toEqual([EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO])
+            expect(body.paciente.idPaciente).toEqual(999)
+            expect(body.costo).toEqual(12345)
         })
     })
 })
