@@ -1,4 +1,4 @@
-import { DisponibilidadesRepository } from "../repositories/disponibilidadesMongoRepository.js"
+import { DisponibilidadesRepository } from "../repositories/disponibilidadesRepository.js"
 
 import { DisponibilidadNotFoundError, DisponibilidadDeMedicoNotFoundError } from "../errors/disponibilidadesErrors.js"
 

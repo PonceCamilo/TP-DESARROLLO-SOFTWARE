@@ -1,4 +1,4 @@
-import {MedicosService} from "../services/medicosMongoService.js";
+import {MedicosService} from "../services/medicosService.js";
 import {MedicosValidator} from "../validators/medicosValidator.js";
 
 export class MedicosController {

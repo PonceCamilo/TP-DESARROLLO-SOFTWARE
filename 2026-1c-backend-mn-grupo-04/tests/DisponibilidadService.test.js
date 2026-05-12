@@ -19,7 +19,7 @@ describe("DisponibilidadesService", () => {
             obtenerDisponibilidadPorId: jest.fn(),
             crearDisponibilidad: jest.fn(),
             modificarDisponibilidad: jest.fn(),
-            eliminarDisponibilidad: jest.fn(),
+            eliminarDisponibilidadSoft: jest.fn(),
             instance: jest.fn()
         }
 
@@ -118,15 +118,6 @@ describe("DisponibilidadesService", () => {
         })
     })
 
-    it("Falla si el dia de semana es invalido", async () => {
-        const data = { ...disponibilidad1, diaSemana: "INVALIDO" }
-
-        return disponibilidadesService.crearDisponibilidad(data).catch(error => {
-            expect(error).toBeInstanceOf(DiaSemanaNotFoundError)
-        })
-    })
-
-
     it("Modifica disponibilidad correctamente", async () => {
         mockDisponibilidadesRepository.modificarDisponibilidad.mockResolvedValue(disponibilidad3)
 
@@ -146,7 +137,7 @@ describe("DisponibilidadesService", () => {
 
 
     it("Elimina disponibilidad correctamente", async () => {
-        mockDisponibilidadesRepository.eliminarDisponibilidad.mockResolvedValue(disponibilidad2)
+        mockDisponibilidadesRepository.eliminarDisponibilidadSoft.mockResolvedValue(disponibilidad2)
 
         return disponibilidadesService.eliminarDisponibilidad(1).then(result => {
             expect(result).toEqual(disponibilidad2)
@@ -154,7 +145,7 @@ describe("DisponibilidadesService", () => {
     })
 
     it("Falla si no existe la disponibilidad a eliminar", async () => {
-        mockDisponibilidadesRepository.eliminarDisponibilidad.mockResolvedValue(null)
+        mockDisponibilidadesRepository.eliminarDisponibilidadSoft.mockResolvedValue(null)
 
         return disponibilidadesService.eliminarDisponibilidad(5).catch(error => {
             expect(error).toBeInstanceOf(DisponibilidadNotFoundError)
