@@ -34,5 +34,8 @@
     "@jest/globals": "^30.3.0",
     "babel-jest": "^30.3.0",
     "jest": "^30.3.0"
-  }
+  },
+  "bundleDependencies": [
+    "mongoose"
+  ]
 }

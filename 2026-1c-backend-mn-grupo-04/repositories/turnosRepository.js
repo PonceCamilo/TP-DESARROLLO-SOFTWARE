@@ -1,8 +1,9 @@
 import { Turno } from '../models/turno.js'
+import {EstadoTurno} from "../enums/estadoTurno.js";
 
 export class TurnosRepository {
 
-    constructor() {
+    constructor(){
         this.turnos = [];
         this.sigId = 1;
     }
@@ -19,31 +20,52 @@ export class TurnosRepository {
         })
     }
 
-    reservarTurno (data) {
+    obtenerTurnosPorIdMedico(idMedico){
+        return new Promise((resolve) => {
+            resolve(this.turnos.filter(turno => turno.medico === idMedico))
+        })
+    }
+
+    crearNuevoTurno(data){
         return new Promise((resolve) => {
             const nuevoTurno = new Turno(
                 this.sigId++,
                 data.medico,
-                data.paciente,
                 data.fechaHora,
                 data.sede,
+                data.especialidad,
                 data.practica,
-                data.estado,
-                data.historialEstados,
-                data.costo
             )
             this.turnos.push(nuevoTurno);
             resolve(nuevoTurno);
         })
     }
 
-    modificarEstadoTurno(idTurno, estado, cambioEstadoTurno) {
+    reservarTurno(idTurno, paciente, costo){
+        return new Promise((resolve) => {
+            const turno = this.turnos.find(turno => turno.idTurno === idTurno)
+            turno.paciente = paciente
+            turno.estado = EstadoTurno.RESERVADO
+            turno.historialEstados = [...turno.historialEstados, EstadoTurno.RESERVADO]
+            turno.costo = costo
+            resolve(turno)
+        })
+    }
+
+    modificarEstadoTurno(idTurno, estado) {
         return new Promise((resolve) => {
             const turno = this.turnos.find(turno => turno.idTurno === idTurno)
             turno.estado = estado
-            turno.historialEstados = [...turno.historialEstados, cambioEstadoTurno]
+            turno.historialEstados = [...turno.historialEstados, estado]
             resolve(turno)
         })
+    }
+
+    eliminarTurno(idTurno) {
+        return new Promise((resolve) => {
+            this.turnos = this.turnos.filter(turno => turno.idTurno !== idTurno);
+            resolve(this.turnos);
+        });
     }
 
     static instance() {
