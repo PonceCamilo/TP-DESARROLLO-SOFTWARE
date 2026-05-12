@@ -15,6 +15,10 @@ export class UsuariosRepository {
         return nuevoUsuario.save()
     }
 
+    obtenerPorNombreUsuario(nombreUsuario) {
+        return this.model.findOne({ nombreUsuario })
+    }
+
     obtenerNotificacionesNoLeidas(nombreUsuario) {
 
         return this.model.find({nombreUsuario, 'notificaciones.leida': false})

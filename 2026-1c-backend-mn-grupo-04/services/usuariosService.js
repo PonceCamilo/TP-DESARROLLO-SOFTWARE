@@ -19,7 +19,8 @@ export class UsuariosService {
     }
 
 
-    crearUsuario(user,data) {
+    crearUsuario(data) {
+        this.usuariosValidator.usuarioUnico(data.nombreUsuario)
 
         return this.usuariosRepository.crearUsuario(data).then(nuevo => {
             return this.toDTO(nuevo)
