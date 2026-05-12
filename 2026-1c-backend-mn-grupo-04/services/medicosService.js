@@ -1,4 +1,4 @@
-import { MedicosRepository } from "../repositories/medicosMongoRepository.js"
+import { MedicosRepository } from "../repositories/medicosRepository.js"
 
 import { MedicoNotFoundError } from "../errors/medicosErrors.js"
 

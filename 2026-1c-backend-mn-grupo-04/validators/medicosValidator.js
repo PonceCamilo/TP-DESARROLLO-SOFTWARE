@@ -1,5 +1,5 @@
 import { MedicoMissingFieldsError, MatriculaInvalidaError, UsuarioDuplicadoError, MatriculaDuplicadaError } from "../errors/medicosErrors.js"
-import {MedicosRepository} from "../repositories/medicosMongoRepository.js";
+import {MedicosRepository} from "../repositories/medicosRepository.js";
 
 export class MedicosValidator {
 
