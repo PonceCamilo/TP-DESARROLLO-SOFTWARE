@@ -14,6 +14,18 @@ export class TurnosService{
         this.agenda = agenda
     }
 
+    toDTO(turno) {
+        return {
+            idTurno: turno._id,
+            medico: turno.medico,
+            fechaHora: turno.fechaHora,
+            estado: turno.estado,
+            paciente: turno.paciente,
+            costo: turno.costo,
+            historialEstados: turno.historialEstados,
+            sede: turno.sede
+        }
+
     obtenerTurnos(filtros) {
         const { idPaciente, ...filtros } = filtros
 
@@ -27,68 +39,89 @@ export class TurnosService{
         return this.turnosRepository.obtenerTurnos(filtros)
     }
 
-    obtenerTurnoPorId(idTurno) {
-        const id = Number(idTurno)
-        return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
+    obtenerTurnos() {
+        return this.turnosRepository.obtenerTurnos().then(turnos => {
+            return turnos.map(turno => this.toDTO(turno))
+        })
+    }
 
-            return turno
+    obtenerTurnoPorId(idTurno) {
+        return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
+            return this.toDTO(turno)
         })
     }
 
     generarTurnosParaMedico(servicio, medico) {
-        return this.agenda.generarTurnosParaMedico(servicio, medico)
+        const nuevosTurnos = this.agenda.generarTurnosParaMedico(servicio, medico)
+
+        const promesasNuevosTurnos = nuevosTurnos.map(turno => {
+            return this.turnosRepository.guardarTurno(turno)
+        })
+
+        return Promise.all(promesasNuevosTurnos).then(turnos => {
+            return turnos.map(turno => this.toDTO(turno))
+        })
     }
 
     crearNuevoTurno(data) {
-        return this.turnosRepository.obtenerTurnos().then(turnos => {
+        return this.turnosRepository.obtenerTurnos({}).then(turnos => {
             this.turnosValidator.validarConflictoTurnos(turnos, data)
 
-            return this.turnosRepository.crearNuevoTurno(data)
+            return this.turnosRepository.guardarTurno(data).then(turno => {
+                return this.toDTO(turno)
+            })
         })
     }
 
-    reservarTurno(idTurno, paciente, costo){
-        const id = Number(idTurno)
-        return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
-            this.turnosValidator.validarDisponibilidadTurno(turno.estado)
+    reservarTurno(turno,data){
+        this.turnosValidator.validarDisponibilidadTurno(turno.estado)
 
-            return this.turnosRepository.reservarTurno(id, paciente, costo)
+        return this.turnosRepository.guardarTurno(data).then(turno => {
+            return this.toDTO(turno)
         })
     }
 
-    modificarEstadoTurno(idTurno, cambioEstadoTurno) {
-        const id = Number(idTurno)
+    modificarEstadoTurno(idTurno, data) {
 
-        return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
-
-            switch(cambioEstadoTurno){
+        return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
+            data.historialEstados = [...turno.historialEstados, data.estado]
+            switch(data.estado){
                 case EstadoTurno.CANCELADO:
-                    return this.cancelarTurno(turno)
+                    return this.cancelarTurno(turno, data)
                 case EstadoTurno.CONFIRMADO:
-                    return this.confirmarTurno(turno)
+                    return this.confirmarTurno(turno, data)
                 case EstadoTurno.REALIZADO:
-                    return this.realizarTurno(turno)
+                    return this.realizarTurno(turno, data)
+                case EstadoTurno.RESERVADO:
+                    return this.reservarTurno(turno, data)
             }
         })
     }
 
-    cancelarTurno(turno){
+    cancelarTurno(turno, data){
         this.turnosValidator.validarTurnoCancelable(turno)
 
-        return this.turnosRepository.modificarEstadoTurno(turno.idTurno, EstadoTurno.CANCELADO)
+        return this.turnosRepository.guardarTurno(data).then(turno => {
+            return this.toDTO(turno)
+        })
     }
 
-    confirmarTurno(turno){
+    confirmarTurno(turno, data){
         this.turnosValidator.validarTurnoConfirmable(turno.estado)
 
-        return this.turnosRepository.modificarEstadoTurno(turno.idTurno, EstadoTurno.CONFIRMADO)
+        return this.turnosRepository.guardarTurno(data).then(turno => {
+            return this.toDTO(turno)
+        })
     }
 
-    realizarTurno(turno){
+    realizarTurno(turno, data){
         this.turnosValidator.validarTurnoRealizable(turno.estado)
 
-        return this.turnosRepository.modificarEstadoTurno(turno.idTurno, EstadoTurno.REALIZADO)
+        return this.turnosRepository.guardarTurno(data).then(turno => {
+            return this.toDTO(turno)
+        })
     }
+
 
     turnosConPrecioSegunPaciente(paciente, turnos) {
         const plan = paciente.plan
