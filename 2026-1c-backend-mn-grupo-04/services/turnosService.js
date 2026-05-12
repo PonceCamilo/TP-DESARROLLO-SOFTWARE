@@ -39,7 +39,15 @@ export class TurnosService{
     }
 
     generarTurnosParaMedico(servicio, medico) {
-        return this.agenda.generarTurnosParaMedico(servicio, medico)
+        const nuevosTurnos = this.agenda.generarTurnosParaMedico(servicio, medico)
+
+        const promesasNuevosTurnos = nuevosTurnos.map(turno => {
+            return this.turnosRepository.guardarTurno(turno)
+        })
+
+        return Promise.all(promesasNuevosTurnos).then(turnos => {
+            return turnos.map(turno => this.toDTO(turno))
+        })
     }
 
     crearNuevoTurno(data) {
