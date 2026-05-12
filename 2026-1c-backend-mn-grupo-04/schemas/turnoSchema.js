@@ -4,22 +4,33 @@ import { Schema } from "mongoose";
 
 const TurnoSchema = new Schema({
     medico: {
-        type:
-            {
-                idMedico: Number,
-                nombre: String
-            },
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Medico',
         required: true
     },
     fechaHora: {
         type: Date,
         required: true
     },
-    sede: String,
-    especialidad: String,
-    practica: String,
+    sede: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Sede',
+        required: true
+    },
+    especialidad: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Practica',
+        required: false
+    },
+    practica: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Practica',
+        required: false
+    },
     paciente: {
-        type: { idPaciente: Number, nombre: String, obraSocial: String }
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Paciente',
+        required: false
     },
     estado: {
         type: String,
@@ -29,11 +40,14 @@ const TurnoSchema = new Schema({
     costo: Number
 })
 
-// TurnoSchema.pre(/^find/, function(next) {
-//     this.populate('medico', '');
-//     this.populate('paciente', '');
-//     next();
-// });
+TurnoSchema.pre(/^find/, function(next) {
+    this.populate('medico', '');
+    this.populate('paciente', '');
+    this.populate('sede', '');
+    this.populate('especialidad', '');
+    this.populate('practica', '');
+    next();
+});
 
 TurnoSchema.loadClass(Turno)
 

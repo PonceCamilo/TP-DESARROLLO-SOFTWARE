@@ -30,6 +30,9 @@ export class TurnosService{
     obtenerTurnos(filtros) {
         const { idPaciente, ...filtros } = filtros
 
+        // si viene el idPaciente, se debe obtener el paciente y luego obtener los turnos
+        // con el paciente consigo su plan y su nivel de cobertura
+        //con eso calculo el precio del turno
         if (idPaciente) {
             return this.pacientesService.obtenerPorId(idPaciente).then((paciente) => {
                 return this.turnosRepository.obtenerTurnos(filtros).then(turnos => {
