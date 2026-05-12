@@ -1,80 +1,80 @@
 import { MedicosRepository } from "../repositories/medicosRepository.js"
 import { MedicoNotFoundError } from "../errors/medicosErrors.js"
 import { EspecialidadNotFoundError, PracticaNotFoundError } from "../errors/serviciosErrors.js"
-import { ServiciosValidator } from "../validators/serviciosValidator.js"
-import { Especialidad } from "../models/especialidad.js"
-import { Practica } from "../models/practica.js"
 
 export class ServiciosService {
-    constructor({ medicosRepository = MedicosRepository.instance(),
-                    serviciosValidator = ServiciosValidator.instance() } = {}) {
+    constructor({ medicosRepository = MedicosRepository.instance() } = {}) {
         this.medicosRepository = medicosRepository
-        this.serviciosValidator = serviciosValidator
-        this.sigIdEsp = 1
-        this.sigIdPra = 1
     }
 
     crearEspecialidad(medicoId, data) {
-        return this.medicosRepository.obtenerMedicoPorId(Number(medicoId))
+        return this.medicosRepository.obtenerMedicoPorId(medicoId)
             .then(medico => {
                 if (!medico) throw new MedicoNotFoundError(medicoId)
-                medico.agregarEspecialidad(new Especialidad(this.sigIdEsp++, data.nombre))
-                return medico
+                return this.medicosRepository.agregarEspecialidad(medicoId, {
+                    nombre: data.nombre,
+                    duracion: data.duracion,
+                    costo: data.costo
+                })
             })
+            .then(medico => medico.especialidades.at(-1))
     }
 
     modificarEspecialidad(medicoId, idEspecialidad, data) {
-        return this.medicosRepository.obtenerMedicoPorId(Number(medicoId))
+        return this.medicosRepository.obtenerMedicoPorId(medicoId)
             .then(medico => {
                 if (!medico) throw new MedicoNotFoundError(medicoId)
-                const modificada = medico.modificarEspecialidad(Number(idEspecialidad), data)
-                if (!modificada) throw new EspecialidadNotFoundError(idEspecialidad)
-                return modificada
+                const especialidad = medico.especialidades.id(idEspecialidad)
+                if (!especialidad) throw new EspecialidadNotFoundError(idEspecialidad)
+                return this.medicosRepository.modificarEspecialidad(medicoId, idEspecialidad, data)
+                    .then(medicoActualizado => medicoActualizado.especialidades.id(idEspecialidad))
             })
     }
 
     eliminarEspecialidad(medicoId, idEspecialidad) {
-        return this.medicosRepository.obtenerMedicoPorId(Number(medicoId))
+        return this.medicosRepository.obtenerMedicoPorId(medicoId)
             .then(medico => {
                 if (!medico) throw new MedicoNotFoundError(medicoId)
-                const eliminada = medico.eliminarEspecialidad(Number(idEspecialidad))
-                if (!eliminada) throw new EspecialidadNotFoundError(idEspecialidad)
-                return eliminada
+                const especialidad = medico.especialidades.id(idEspecialidad)
+                if (!especialidad) throw new EspecialidadNotFoundError(idEspecialidad)
+                return this.medicosRepository.eliminarEspecialidad(medicoId, idEspecialidad)
+                    .then(() => especialidad)
             })
     }
 
     crearPractica(medicoId, data) {
-        return this.medicosRepository.obtenerMedicoPorId(Number(medicoId))
+        return this.medicosRepository.obtenerMedicoPorId(medicoId)
             .then(medico => {
                 if (!medico) throw new MedicoNotFoundError(medicoId)
-                medico.agregarPractica(new Practica(
-                    this.sigIdPra++,
-                    data.nombre,
-                    data.tipo,
-                    data.duracion,
-                    data.costo
-                ))
-                return medico
+                return this.medicosRepository.agregarPractica(medicoId, {
+                    nombre: data.nombre,
+                    tipo: data.tipo,
+                    duracion: data.duracion,
+                    costo: data.costo
+                })
             })
+            .then(medico => medico.practicas.at(-1))
     }
 
     modificarPractica(medicoId, idPractica, data) {
-        return this.medicosRepository.obtenerMedicoPorId(Number(medicoId))
+        return this.medicosRepository.obtenerMedicoPorId(medicoId)
             .then(medico => {
                 if (!medico) throw new MedicoNotFoundError(medicoId)
-                const modificada = medico.modificarPractica(Number(idPractica), data)
-                if (!modificada) throw new PracticaNotFoundError(idPractica)
-                return modificada
+                const practica = medico.practicas.id(idPractica)
+                if (!practica) throw new PracticaNotFoundError(idPractica)
+                return this.medicosRepository.modificarPractica(medicoId, idPractica, data)
+                    .then(medicoActualizado => medicoActualizado.practicas.id(idPractica))
             })
     }
 
     eliminarPractica(medicoId, idPractica) {
-        return this.medicosRepository.obtenerMedicoPorId(Number(medicoId))
+        return this.medicosRepository.obtenerMedicoPorId(medicoId)
             .then(medico => {
                 if (!medico) throw new MedicoNotFoundError(medicoId)
-                const elimanada = medico.eliminarPractica(Number(idPractica))
-                if (!elimanada) throw new PracticaNotFoundError(idPractica)
-                return elimanada
+                const practica = medico.practicas.id(idPractica)
+                if (!practica) throw new PracticaNotFoundError(idPractica)
+                return this.medicosRepository.eliminarPractica(medicoId, idPractica)
+                    .then(() => practica)
             })
     }
 

@@ -1,92 +1,131 @@
-import { Medico } from '../models/medico.js'
+import { MedicoModel } from "../schemas/medicoSchema.js"
 
 export class MedicosRepository {
 
     constructor() {
-        this.medicos = []
-        this.sigId = 1
+
+        this.model = MedicoModel
     }
 
     crearMedico(data) {
-        return new Promise((resolve) => {
-            const nuevo = new Medico(
-                this.sigId++,
-                data.usuario,
-                data.matricula,
-                data.nombre,
-                data.especialidades || [],
-                data.practicas || [],
-                data.sedes || [],
-                data.disponibilidades || [],
-            )
 
-            this.medicos.push(nuevo)
-            resolve(nuevo)
-        })
+        const nuevoMedico =
+            new this.model(data)
+
+        return nuevoMedico.save()
     }
 
-    obtenerPorUsuario(usuario){
+    obtenerPorUsuario(usuario) {
 
-        return Promise.resolve(
-            this.medicos.find(
-                medico => medico.usuario === usuario
-            )
-        )
+        return this.model.findOne({ usuario })
     }
 
-    obtenerPorMatricula(matricula){
+    obtenerPorMatricula(matricula) {
 
-        return Promise.resolve(
-            this.medicos.find(
-                medico => medico.matricula === matricula
-            )
-        )
+        return this.model.findOne({ matricula })
     }
 
     obtenerMedicoPorId(idMedico) {
-        return new Promise((resolve, reject) => {
-            const medico = this.medicos.find(m => m.idMedico === idMedico)
 
-            resolve(medico)
-        })
+        return this.model.findById(idMedico)
     }
 
     obtenerMedicos() {
-      return new Promise((resolve) => {
-          resolve(this.medicos)
-      })
+
+        return this.model.find()
     }
 
     modificarMedico(idMedico, data) {
-      return new Promise((resolve, reject) => {
-          this.obtenerMedicoPorId(idMedico).then(medico => {
 
-          medico.usuario = data.usuario ?? medico.usuario
-          medico.matricula = data.matricula ?? medico.matricula
-          medico.nombre = data.nombre ?? medico.nombre
-          medico.especialidades = data.especialidades ?? medico.especialidades
-          medico.practicas = data.practicas ?? medico.practicas
-          medico.sedes = data.sedes ?? medico.sedes
-
-          resolve(medico)
-          })
-      })
+        return this.model.findByIdAndUpdate(
+            idMedico,
+            data,
+            { new: true }
+        )
     }
 
     eliminarMedico(idMedico) {
-      return new Promise((resolve, reject) => {
-          const IndexEliminado = this.medicos.findIndex(medico => medico.idMedico    === idMedico)
 
-          if (IndexEliminado === -1) {
-              resolve(null)
-          }else {
-              resolve(this.medicos.splice(IndexEliminado, 1)[0])
-          }
-      })
+        return this.model
+            .findByIdAndDelete(idMedico)
+    }
+
+    eliminarMedicoSoft(idMedico) {
+
+        return this.model.findByIdAndUpdate(
+            idMedico,
+            {
+                eliminado: true
+            },
+            {
+                new: true
+            }
+        )
+    }
+
+    agregarEspecialidad(idMedico, especialidad) {
+        return this.model.findByIdAndUpdate(
+            idMedico,
+            { $push: { especialidades: especialidad } },
+            { new: true }
+        )
+    }
+
+    modificarEspecialidad(idMedico, idEspecialidad, data) {
+        const campos = {}
+        if (data.nombre) campos['especialidades.$.nombre'] = data.nombre
+        if (data.duracion) campos['especialidades.$.duracion'] = data.duracion
+        if (data.costo) campos['especialidades.$.costo'] = data.costo
+
+        return this.model.findOneAndUpdate(
+            { _id: idMedico, 'especialidades._id': idEspecialidad },
+            { $set: campos },
+            { new: true }
+        )
+    }
+
+    eliminarEspecialidad(idMedico, idEspecialidad) {
+        return this.model.findByIdAndUpdate(
+            idMedico,
+            { $pull: { especialidades: { _id: idEspecialidad } } },
+            { new: true }
+        )
+    }
+
+    agregarPractica(idMedico, practica) {
+        return this.model.findByIdAndUpdate(
+            idMedico,
+            { $push: { practicas: practica } },
+            { new: true }
+        )
+    }
+
+    modificarPractica(idMedico, idPractica, data) {
+        const campos = {}
+        if (data.nombre) campos['practicas.$.nombre'] = data.nombre
+        if (data.tipo) campos['practicas.$.tipo'] = data.tipo
+        if (data.duracion) campos['practicas.$.duracion'] = data.duracion
+        if (data.costo) campos['practicas.$.costo'] = data.costo
+
+        return this.model.findOneAndUpdate(
+            { _id: idMedico, 'practicas._id': idPractica },
+            { $set: campos },
+            { new: true }
+        )
+    }
+
+    eliminarPractica(idMedico, idPractica) {
+        return this.model.findByIdAndUpdate(
+            idMedico,
+            { $pull: { practicas: { _id: idPractica } } },
+            { new: true }
+        )
     }
 
     static instance() {
+
         this._instance ||= new this()
+
         return this._instance
     }
 }
