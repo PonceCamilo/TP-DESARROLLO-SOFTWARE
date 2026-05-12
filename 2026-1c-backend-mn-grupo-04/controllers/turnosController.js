@@ -9,8 +9,8 @@ export class TurnosController {
         this.turnosValidator = turnosValidator
     }
 
-    obtenerTurnos(_req, res){
-        return this.turnosService.obtenerTurnos().then(turnos => {
+    obtenerTurnos(req, res){
+        return this.turnosService.obtenerTurnos(req.params).then(turnos => {
             return res.status(200).json(turnos)
         })
     }
@@ -50,7 +50,7 @@ export class TurnosController {
         this.turnosValidator.validarExistenciaEstadoTurno(req.body.estado)
         this.turnosValidator.validarExistenciaTurno(req.params.id)
 
-        return this.turnosService.modificarEstadoTurno(req.params.id, req.body.estado).then(turno => {
+        return this.turnosService.modificarEstadoTurno(req.params.id, req.body).then(turno => {
             return res.status(200).json(turno)
         })
     }
