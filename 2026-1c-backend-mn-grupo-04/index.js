@@ -3,17 +3,14 @@ import { TurnosRepository } from "./repositories/turnosRepository.js"
 
 export function cargarMuestrasTurnos() {
 	const turnosRepository = TurnosRepository.instance()
-	return turnosRepository.obtenerTurnos().then(turnosActuales => {
-        if (turnosActuales.length > 0) {
-            return turnosActuales
-        }
 
+	return turnosRepository.borrarTodo().then(() => {
+        console.log("------ turnos borrados, cargando nuevas muestras...")
 // ─── ARRAY PRINCIPAL ──────────────────────────────────────────────────────────
 
         const muestras = [
-            // --- DISPONIBLE ---
+            // --- DISPONIBLES ---
             {
-                idTurno: 1,
                 medico: { idMedico: 103, nombre: "Dra. Paula Diaz" },
                 paciente: null,
                 fechaHora: "2029-04-28T16:00:00",
@@ -25,7 +22,7 @@ export function cargarMuestrasTurnos() {
                 costo: null
             },
             {
-                idTurno: 2,
+                idTurno: "6a016d0c5c3b434da808c210",
                 medico: { idMedico: 102, nombre: "Dr. Martin Ruiz" },
                 paciente: null,
                 fechaHora: "2029-04-29T09:30:00",
@@ -37,7 +34,6 @@ export function cargarMuestrasTurnos() {
                 costo: null
             },
             {
-                idTurno: 3,
                 medico: { idMedico: 104, nombre: "Dr. Carlos Vega" },
                 paciente: null,
                 fechaHora: "2029-04-30T15:00:00",
@@ -48,10 +44,9 @@ export function cargarMuestrasTurnos() {
                 historialEstados: [EstadoTurno.DISPONIBLE],
                 costo: null
             },
-
-            // --- RESERVADO ---
+            // --- RESERVADOS ---
             {
-                idTurno: 4,
+                idTurno: '6a0165776f6d7b118e07c1ab',
                 medico: { idMedico: 102, nombre: "Dr. Martin Ruiz" },
                 paciente: { idPaciente: 202, nombre: "Maria Lopez", obraSocial: "Swiss Medical" },
                 fechaHora: "2029-04-24T10:00:00",
@@ -63,7 +58,6 @@ export function cargarMuestrasTurnos() {
                 costo: 10000
             },
             {
-                idTurno: 5,
                 medico: { idMedico: 101, nombre: "Dra. Ana Gomez" },
                 paciente: { idPaciente: 206, nombre: "Andres Molina", obraSocial: "Galeno" },
                 fechaHora: "2029-04-25T11:30:00",
@@ -75,7 +69,6 @@ export function cargarMuestrasTurnos() {
                 costo: 8000
             },
             {
-                idTurno: 6,
                 medico: { idMedico: 105, nombre: "Dra. Valeria Torres" },
                 paciente: { idPaciente: 207, nombre: "Lucia Mendez", obraSocial: "Swiss Medical" },
                 fechaHora: "2029-04-26T08:30:00",
@@ -86,10 +79,8 @@ export function cargarMuestrasTurnos() {
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO],
                 costo: 20000
             },
-
-            // --- CONFIRMADO ---
+            // --- CONFIRMADOS ---
             {
-                idTurno: 7,
                 medico: { idMedico: 101, nombre: "Dra. Ana Gomez" },
                 paciente: { idPaciente: 201, nombre: "Juan Perez", obraSocial: "OSDE" },
                 fechaHora: "2029-04-22T09:00:00",
@@ -101,7 +92,6 @@ export function cargarMuestrasTurnos() {
                 costo: 12000
             },
             {
-                idTurno: 8,
                 medico: { idMedico: 104, nombre: "Dr. Carlos Vega" },
                 paciente: { idPaciente: 205, nombre: "Sofia Herrera", obraSocial: "OSDE" },
                 fechaHora: "2029-04-23T14:30:00",
@@ -112,10 +102,8 @@ export function cargarMuestrasTurnos() {
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO],
                 costo: 15000
             },
-
-            // --- REALIZADO ---
+            // --- REALIZADOS ---
             {
-                idTurno: 9,
                 medico: { idMedico: 102, nombre: "Dr. Martin Ruiz" },
                 paciente: { idPaciente: 204, nombre: "Carla Romero", obraSocial: "IOMA" },
                 fechaHora: "2029-04-15T08:00:00",
@@ -127,7 +115,6 @@ export function cargarMuestrasTurnos() {
                 costo: 14000
             },
             {
-                idTurno: 10,
                 medico: { idMedico: 101, nombre: "Dra. Ana Gomez" },
                 paciente: { idPaciente: 201, nombre: "Juan Perez", obraSocial: "OSDE" },
                 fechaHora: "2029-04-10T11:00:00",
@@ -138,10 +125,9 @@ export function cargarMuestrasTurnos() {
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO, EstadoTurno.REALIZADO],
                 costo: 18000
             },
-
-            // --- CANCELADO ---
+            // --- CANCELADOS ---
             {
-                idTurno: 11,
+
                 medico: { idMedico: 103, nombre: "Dra. Paula Diaz" },
                 paciente: { idPaciente: 203, nombre: "Lucas Fernandez", obraSocial: "Galeno" },
                 fechaHora: "2029-04-21T13:00:00",
@@ -153,7 +139,6 @@ export function cargarMuestrasTurnos() {
                 costo: 22000
             },
             {
-                idTurno: 12,
                 medico: { idMedico: 105, nombre: "Dra. Valeria Torres" },
                 paciente: { idPaciente: 204, nombre: "Carla Romero", obraSocial: "IOMA" },
                 fechaHora: "2029-04-20T10:00:00",
@@ -163,14 +148,15 @@ export function cargarMuestrasTurnos() {
                 estado: EstadoTurno.CANCELADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO, EstadoTurno.CANCELADO],
                 costo: 12000
-            },
-        ]
+            }
+        ];
 
-    // Asignar las muestras y recalcular el siguiente id para evitar ids duplicados.
-    turnosRepository.turnos = muestras
-    turnosRepository.sigId = Math.max(...muestras.map(turno => turno.idTurno)) + 1
+        const turnosGuardados = muestras.map(turno => turnosRepository.guardarTurno(turno))
 
-    // `obtenerTurnos` ya devuelve una promesa; devolverla directamente es suficiente
-    return turnosRepository.obtenerTurnos()
+        return Promise.all(turnosGuardados).then(() => {
+            console.log("muestras cargadas")
+
+            return turnosRepository.obtenerTurnos()
+        })
     })
 }

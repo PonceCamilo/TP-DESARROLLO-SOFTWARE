@@ -1,10 +1,27 @@
 import {TurnosRepository} from "../repositories/turnosRepository.js";
 import {EstadoTurno} from "../enums/estadoTurno.js";
+import {Turno} from "./turno.js";
+import {MedicosService} from "../services/medicosService.js";
+
+/*
+* Plan ese el siguiente:
+* 1 Para generar los turnos disponibles no analizamos cada practica, sino que tomamos la practica o la especialidad que
+* dure más y dividimos la disponibilidad del medico en slots de ese tiempo.
+*
+* 2 ya no se crean turnos duplicados, por lo que podemos persistirlos
+* 3 los turnos se generan en el momento en que se crea el medico
+* 4 Cuando un paciente viene a buscar un turno, se filtrar por especialidad y practica obligatoriamente me tiene
+* que incluir uno de esos 2 filtros, para que yo dedspues peuda mostrarle un precio, sino especifica uno no puedo saber que precio mandarle
+* 5
+*
+* Cambio en el modelo, la disponibilidad tiene que indicar en cual sede va a estar, sino es imposible saber en que sede se encuentra
+* */
 
 export class Agenda {
 
     constructor({ turnosRepository = TurnosRepository.instance() } = {}) {
         this.turnosRepository = turnosRepository
+        this.medicosService = MedicosService.instance()
     }
 
     generarTurnosParaMedico(servicio, medico, diasHorizonte = 30) {
@@ -32,6 +49,18 @@ export class Agenda {
         }
 
         return slotsDisponibles;
+    }
+
+    generarTurnosSegun(disponibilidad) {
+        let duracionTotal = 0
+        medico.practicas.forEach(p => {
+            if(p.duracion > duracionTotal) duracionTotal = p.duracion
+        })
+
+        return this.medicosService.obtenerMedicoPorId(disponibilidad.medicoId).then(medico => {
+            return this.generarTurnos(disponibilidad, medico, duracionTotal)
+        })
+
     }
 
     refrescarTurnosSegunDisponibilidadDe(medico) {
@@ -78,43 +107,6 @@ export class Agenda {
         return mapa[diaSemana];
     }
 
-    _fechasParaDia(diaSemana, diasHorizonte = 30) {
-        const diaObjetivo = this._mapearDiaSemana(diaSemana);
-        const fechas = [];
-        const cursor = new Date();
-        cursor.setHours(0, 0, 0, 0);
-
-        for (let i = 0; i < diasHorizonte; i++) {
-            if (cursor.getDay() === diaObjetivo) {
-                fechas.push(new Date(cursor));
-            }
-            cursor.setDate(cursor.getDate() + 1);
-        }
-
-        return fechas;
-    }
-
-    _generarSlotsDeDia(fecha, horaDesde, horaHasta, duracionMins) {
-        const slots = [];
-        const inicio = this._parsearHora(horaDesde);
-        const fin = this._parsearHora(horaHasta);
-
-        const cursor = new Date(fecha);
-        cursor.setHours(inicio.horas, inicio.minutos, 0, 0);
-
-        const limiteFin = new Date(fecha);
-        limiteFin.setHours(fin.horas, fin.minutos, 0, 0);
-
-        while (cursor < limiteFin) {
-            const slotFin = new Date(cursor.getTime() + duracionMins * 60000);
-            if (slotFin <= limiteFin) {
-                slots.push(new Date(cursor));
-            }
-            cursor.setMinutes(cursor.getMinutes() + duracionMins);
-        }
-
-        return slots;
-    }
 
     static instance() {
         this._instance ||= new this()

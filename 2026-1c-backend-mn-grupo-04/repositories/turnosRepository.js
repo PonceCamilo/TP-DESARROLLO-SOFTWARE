@@ -1,23 +1,24 @@
 import { Turno } from '../models/turno.js'
 import {EstadoTurno} from "../enums/estadoTurno.js";
+import mongoose from 'mongoose';
+import { TurnoModel } from "../schemas/turnoSchema.js";
 
 export class TurnosRepository {
 
     constructor(){
         this.turnos = [];
         this.sigId = 1;
+        this.model = TurnoModel;
     }
 
-    obtenerTurnos(){
-        return new Promise((resolve) => {
-            resolve(this.turnos)
-        })
+    obtenerTurnos(filtros = {}){
+        return this.model.find(filtros)
     }
 
     obtenerTurnoPorId(idTurno){
-        return new Promise((resolve) => {
-            resolve(this.turnos.find(turno => turno.idTurno === idTurno))
-        })
+        const query = { _id: idTurno }
+
+        return this.model.findById(query)
     }
 
     obtenerTurnosPorIdMedico(idMedico){
@@ -26,19 +27,27 @@ export class TurnosRepository {
         })
     }
 
-    crearNuevoTurno(data){
-        return new Promise((resolve) => {
-            const nuevoTurno = new Turno(
-                this.sigId++,
-                data.medico,
-                data.fechaHora,
-                data.sede,
-                data.especialidad,
-                data.practica,
-            )
-            this.turnos.push(nuevoTurno);
-            resolve(nuevoTurno);
-        })
+    /**
+     * Elimina todos los documentos de la colección de turnos.
+     * Útil para limpiar el entorno antes de ejecutar tests o cargar semillas.
+     */
+    borrarTodo() {
+            return this.model.deleteMany({});
+    }
+
+    guardarTurno(data){
+        // Preguntamos si llego un id en data, si esta es un update, si no es un nuevo turno
+        const query = data.idTurno ? { _id: data.idTurno } : { _id: new this.model()._id }
+        if(data.fechaHora) data.fechaHora = new Date(data.fechaHora)
+
+        return this.model.findOneAndUpdate(
+            query,
+            data,
+            {
+                returnDocument: 'after',
+                upsert: true
+            }
+        )
     }
 
     reservarTurno(idTurno, paciente, costo){
