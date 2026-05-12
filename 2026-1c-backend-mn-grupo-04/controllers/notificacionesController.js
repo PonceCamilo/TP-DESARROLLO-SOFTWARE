@@ -1,11 +1,8 @@
 import {NotificacionesService} from "../services/notificacionesService.js";
-import {NotificacionesValidator} from "../validators/notificacionesValidator.js";
 
 export class NotificacionesController{
-    constructor({ notificacionesService = NotificacionesService.instance(),
-                    notificacionesValidator = NotificacionesValidator.instance() } = {} ) {
-        this.notifcacionesService = notificacionesService
-        this.notificacionesValidator = notificacionesValidator
+    constructor({ notificacionesService = NotificacionesService.instance() } = {} ) {
+        this.notificacionesService = notificacionesService
     }
 
     obtenerNotificacionesLeidas(req, res){

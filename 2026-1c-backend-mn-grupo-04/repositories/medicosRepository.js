@@ -37,7 +37,7 @@ export class MedicosRepository {
 
     modificarMedico(idMedico, data) {
 
-        return this.model.findByIdAndUpdate(idMedico, data, { new: true }
+        return this.model.findByIdAndUpdate(idMedico, data, { returnDocument: 'after' }
         )
     }
 
@@ -48,14 +48,14 @@ export class MedicosRepository {
 
     eliminarMedicoSoft(idMedico) {
 
-        return this.model.findByIdAndUpdate(idMedico, {eliminado: true}, {new: true})
+        return this.model.findByIdAndUpdate(idMedico, {eliminado: true}, { returnDocument: 'after' })
     }
 
     agregarEspecialidad(idMedico, especialidad) {
         return this.model.findByIdAndUpdate(
             idMedico,
             { $push: { especialidades: especialidad } },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 
@@ -68,7 +68,7 @@ export class MedicosRepository {
         return this.model.findOneAndUpdate(
             { _id: idMedico, 'especialidades._id': idEspecialidad },
             { $set: campos },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 
@@ -76,7 +76,7 @@ export class MedicosRepository {
         return this.model.findByIdAndUpdate(
             idMedico,
             { $pull: { especialidades: { _id: idEspecialidad } } },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 
@@ -84,7 +84,7 @@ export class MedicosRepository {
         return this.model.findByIdAndUpdate(
             idMedico,
             { $push: { practicas: practica } },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 
@@ -98,7 +98,7 @@ export class MedicosRepository {
         return this.model.findOneAndUpdate(
             { _id: idMedico, 'practicas._id': idPractica },
             { $set: campos },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 
@@ -106,7 +106,7 @@ export class MedicosRepository {
         return this.model.findByIdAndUpdate(
             idMedico,
             { $pull: { practicas: { _id: idPractica } } },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 

@@ -32,7 +32,7 @@ export class UsuariosRepository {
     marcarComoLeida(id) {
         return this.model.findOneAndUpdate({ 'notificaciones._id': id },
             { $set: { 'notificaciones.$.leida': true } },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 
@@ -40,7 +40,7 @@ export class UsuariosRepository {
         return this.model.findOneAndUpdate(
             {nombreUsuario: destinatario},
             { $push: { notificaciones: notificacion } },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 
