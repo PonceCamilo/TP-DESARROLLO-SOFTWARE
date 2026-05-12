@@ -238,18 +238,12 @@ export function cargarMuestrasTurnos() {
             }
         ];
 
-    const turnosGuardados = muestras.map(turno => turnosRepository.crearNuevoTurno(turno))
+        const turnosGuardados = muestras.map(turno => turnosRepository.guardarTurno(turno))
 
-    return Promise.all(turnosGuardados).then(() => {
-        console.log("muestras cargadas")
+        return Promise.all(turnosGuardados).then(() => {
+            console.log("muestras cargadas")
 
-        return turnosRepository.obtenerTurnos()
-    })
-    // Asignar las muestras y recalcular el siguiente id para evitar ids duplicados.
-    // turnosRepository.turnos = muestras
-    // turnosRepository.sigId = Math.max(...muestras.map(turno => turno.idTurno)) + 1
-    //
-    // // `obtenerTurnos` ya devuelve una promesa; devolverla directamente es suficiente
-    // return turnosRepository.obtenerTurnos()
+            return turnosRepository.obtenerTurnos()
+        })
     })
 }
