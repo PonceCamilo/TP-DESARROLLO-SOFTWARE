@@ -1,6 +1,42 @@
 import mongoose from "mongoose"
-
 import { Medico } from "../models/Medico.js"
+
+const especialidadSchema = new mongoose.Schema({
+    nombre:{
+        type: String,
+        required: true,
+        trim: true
+    },
+    duracion:{
+        type: Number,
+        required: true,
+    },
+    costo: {
+        type: Number,
+        required: true
+    }
+})
+
+const practicaSchema = new mongoose.Schema({
+    nombre:{
+        type: String,
+        required: true,
+        trim: true
+    },
+    tipo:{
+        type: String,
+        required: true,
+        trim: true
+    },
+    duracion:{
+        type: Number,
+        required: true,
+    },
+    costo: {
+        type: Number,
+        required: true
+    }
+})
 
 const medicoSchema = new mongoose.Schema({
 
@@ -21,7 +57,6 @@ const medicoSchema = new mongoose.Schema({
         trim: true
     },
 
-
     disponibilidades: [
         {
             type: mongoose.Schema.Types.ObjectId,
@@ -29,18 +64,9 @@ const medicoSchema = new mongoose.Schema({
         }
     ],
 
-    especialidades: [
-        {
-            type: String,
-            trim: true
-        },
-    ],
-    practicas: [
-        {
-            type: String,
-            trim: true
-        },
-    ],
+    especialidades: [especialidadSchema],
+
+    practicas: [practicaSchema],
 
     sedes: [
         {
