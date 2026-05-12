@@ -1,8 +1,11 @@
-import { UsuarioMissingFieldsError, TipoUsuarioNotFoundError } from "../errors/usuariosErrors.js"
-import {DiaSemana} from "../enums/diaSemana.js";
-import {DiaSemanaNotFoundError} from "../errors/disponibilidadesErrors.js";
+import { UsuarioMissingFieldsError, TipoUsuarioNotFoundError, UsuarioRepetidoError } from "../errors/usuariosErrors.js"
+import { UsuariosRepository } from "../repositories/usuariosRepository.js"
 
 export class UsuariosValidator {
+
+    constructor({ usuariosRepository = UsuariosRepository.instance() } = {} ){
+        this.usuariosRepository = usuariosRepository
+    }
 
     camposCreacion(data) {
         if (!data.nombreUsuario || !data.password || !data.tipoUsuario)
@@ -12,6 +15,13 @@ export class UsuariosValidator {
     tipoUsuarioValido(tipoUsuario) {
         if(!Object.values(tipoUsuario).includes(data.tipoUsuario)){
             throw new TipoUsuarioNotFoundError()
+        }
+    }
+
+    usuarioUnico(nombreUsuario){
+        const nombre = this.usuariosRepository.obtenerPorNombreUsuario(nombreUsuario)
+        if(!nombre) {
+            throw new UsuarioRepetidoError(nombreUsuario)
         }
     }
 

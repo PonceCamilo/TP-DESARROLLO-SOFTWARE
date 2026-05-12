@@ -18,3 +18,9 @@ export class TipoUsuarioNotFoundError extends UsuarioError {
         super(400, 'El tipo de usuario ingresado no es valido');
     }
 }
+
+export class UsuarioRepetidoError extends UsuarioError {
+    constructor(nombreUsuario) {
+        super(400, `El nombre de usuario ${nombreUsuario} ya esta en uso, intente con otro nombre`);
+    }
+}
