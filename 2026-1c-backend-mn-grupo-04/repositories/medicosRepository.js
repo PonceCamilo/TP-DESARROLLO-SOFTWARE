@@ -62,8 +62,6 @@ export class MedicosRepository {
     modificarEspecialidad(idMedico, idEspecialidad, data) {
         const campos = {}
         if (data.nombre) campos['especialidades.$.nombre'] = data.nombre
-        if (data.duracion) campos['especialidades.$.duracion'] = data.duracion
-        if (data.costo) campos['especialidades.$.costo'] = data.costo
 
         return this.model.findOneAndUpdate(
             { _id: idMedico, 'especialidades._id': idEspecialidad },
