@@ -6,7 +6,7 @@ export class Cobertura{
         this.nivelCobertura = nivelCobertura;
     }
 
-    calculaPrecio() {
+    calcularPrecio() {
         if(this.nivelCobertura === NivelDeCobertura.TOTAL) return 0;
         if(this.nivelCobertura === NivelDeCobertura.PARCIAL) return this.servicio.costo * 0.5;
         return this.servicio.costo;
