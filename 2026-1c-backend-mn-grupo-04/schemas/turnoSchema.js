@@ -40,14 +40,14 @@ const TurnoSchema = new Schema({
     costo: Number
 })
 
-TurnoSchema.pre(/^find/, function(next) {
-    this.populate('medico', '');
-    this.populate('paciente', '');
-    this.populate('sede', '');
-    this.populate('especialidad', '');
-    this.populate('practica', '');
-    next();
-});
+// TurnoSchema.pre(/^find/, function(next) {
+//     this.populate('medico', '');
+//     this.populate('paciente', '');
+//     this.populate('sede', '');
+//     this.populate('especialidad', '');
+//     this.populate('practica', '');
+//     next();
+// });
 
 TurnoSchema.loadClass(Turno)
 

@@ -1,7 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 import { Especialidad } from "../models/especialidad.js";
 
-const EspecialidadSchema = new Schema({
+export const EspecialidadSchema = new Schema({
     nombre:{
         type: String,
         required: true,
