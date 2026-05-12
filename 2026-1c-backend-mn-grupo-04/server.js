@@ -1,5 +1,8 @@
 import 'dotenv/config'
 import app from "./app.js"
+import dotenv from "dotenv"
+dotenv.config()
+
 import { cargarMuestrasTurnos } from "./index.js"
 import connectDB from "./database.js"
 
