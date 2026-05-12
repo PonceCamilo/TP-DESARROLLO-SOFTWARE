@@ -1,16 +1,11 @@
 export class Plan {
-    constructor(id, nombre, coberturasEspecialidad, coberturasPractica) {
+    constructor(id, nombre, coberturasServicios) {
         this.id = id
         this.nombre = nombre
-        this.coberturasEspecialidad = coberturasEspecialidad
-        this.coberturasPractica = coberturasPractica
+        this.coberturasServicios = coberturasServicios
     }
 
-    obtenerCoberturaEspecialidad(especialidad) {
-        return this.coberturasEspecialidad.find(cobertura => cobertura.servicio === especialidad).nivelCobertura
-    }
-
-    obtenerCoberturaPractica(practica) {
-        return this.coberturasPractica.find(cobertura => cobertura.servicio === practica).nivelCobertura
+    obtenerCoberturaSegunServicio(servicio) {
+        return this.coberturasServicios.find(cobertura => cobertura.servicio === servicio)
     }
 }
