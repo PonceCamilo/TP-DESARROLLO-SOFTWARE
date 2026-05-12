@@ -1,5 +1,5 @@
 import mongoose from "mongoose"
-import { Medico } from "../models/Medico.js"
+import { Medico } from "../models/medico.js"
 
 const especialidadSchema = new mongoose.Schema({
     nombre:{
