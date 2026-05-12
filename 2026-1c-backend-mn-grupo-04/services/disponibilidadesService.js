@@ -12,6 +12,7 @@ export class DisponibilidadesService {
         this.disponibilidadesValidator = disponibilidadesValidator
     }
 
+
     obtenerDisponibilidades(){
         return this.disponibilidadesRepository.obtenerDisponibilidades()
     }

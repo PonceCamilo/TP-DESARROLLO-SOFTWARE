@@ -1,6 +1,6 @@
 import { DisponibilidadMissingFieldsError, DiaSemanaNotFoundError, HorariosError, SuperposicionDeDisponibilidadesError } from "../errors/disponibilidadesErrors.js"
 import { DiaSemana } from "../enums/diaSemana.js"
-import { DisponibilidadesRepository } from "../repositories/disponibilidadesRepository.js"
+import { DisponibilidadesRepository } from "../repositories/disponibilidadesMongoRepository.js"
 
 export class DisponibilidadesValidator {
 

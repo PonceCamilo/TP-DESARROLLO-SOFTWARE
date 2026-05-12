@@ -1,4 +1,4 @@
-import { DisponibilidadesService } from "../services/disponibilidadesService.js"
+import { DisponibilidadesService } from "../services/disponibilidadesMongoService.js"
 import { DisponibilidadesValidator } from "../validators/disponibilidadesValidator.js"
 
 export class DisponibilidadesController {
