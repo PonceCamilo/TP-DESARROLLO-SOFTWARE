@@ -24,6 +24,7 @@ const disponibilidadSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     }
+
 },{
     timestamps: true,
     //versionKey: false,
@@ -40,8 +41,4 @@ alojamientoSchema.set('toJSON', {
 disponibilidadSchema.loadClass(DisponibilidadHoraria)
 
 //EXPORTAMOS EL MODELO MONGOOSE QUE SE USARA CORRESPONDIENTE AL ESQUEMA
-export const DisponibilidadModel =
-    mongoose.model(
-        "Disponibilidad",
-        disponibilidadSchema
-    )
+export const DisponibilidadModel = mongoose.model("Disponibilidad", disponibilidadSchema)
