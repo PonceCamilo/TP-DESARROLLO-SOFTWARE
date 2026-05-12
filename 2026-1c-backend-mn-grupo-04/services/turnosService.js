@@ -4,6 +4,7 @@ import {EstadoTurno} from "../enums/estadoTurno.js";
 import {Agenda} from "../models/agenda.js";
 import {NivelDeCobertura} from "../enums/nivelDeCobertura.js";
 import {PacientesService} from "./pacientesService.js";
+import {ParametrosInvalidosError} from "../errors/turnoErrors.js";
 
 export class TurnosService{
 
@@ -31,26 +32,25 @@ export class TurnosService{
     }
 
     obtenerTurnos(filtros) {
-        const { idPaciente, ...query } = filtros
-        
-        // si viene el idPaciente, se debe obtener el paciente y luego obtener los turnos
-        // con el paciente consigo su plan y su nivel de cobertura
-        //con eso calculo el precio del turno
-        if (idPaciente) {
-            return this.pacientesService.obtenerPlanDePaciente(idPaciente).then((plan) => {
-                return this.turnosRepository.obtenerTurnos(query).then(turnos => {
-                    const turnosConPrecio = this.turnosConPrecioSegunPlanPaciente(plan, turnos)
-                    return turnosConPrecio.map(turno => this.toDTO(turno))
-                })
-            })
-        }
         return this.turnosRepository.obtenerTurnos(filtros).then(turnos => {
             return turnos.map(turno => this.toDTO(turno))
         })
     }
 
-    generarTurnosParaMedico(servicio, medico) {
-        const nuevosTurnos = this.agenda.generarTurnosParaMedico(servicio, medico)
+    obtenerTurnosDisponibles(filtros) {
+        const { idPaciente, ...query } = filtros
+
+        return this.pacientesService.obtenerPlanDePaciente(idPaciente).then((plan) => {
+            return this.turnosRepository.obtenerTurnos(query).then(turnos => {
+                const turnosConPrecio = this.turnosConPrecioSegunPlanPaciente(plan, turnos)
+                return turnosConPrecio.map(turno => this.toDTO(turno))
+            })
+        })
+
+    }
+
+    generarTurnos(disponibilidad) {
+        const nuevosTurnos = this.agenda.generarTurnosSegun(disponibilidad)
 
         const promesasNuevosTurnos = nuevosTurnos.map(turno => {
             return this.turnosRepository.guardarTurno(turno)
