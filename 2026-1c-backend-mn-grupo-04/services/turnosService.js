@@ -3,15 +3,18 @@ import { TurnosRepository } from "../repositories/turnosRepository.js";
 import {EstadoTurno} from "../enums/estadoTurno.js";
 import {Agenda} from "../models/agenda.js";
 import {NivelDeCobertura} from "../enums/nivelDeCobertura.js";
+import {PacientesService} from "./pacientesService.js";
 
 export class TurnosService{
 
     constructor({ turnosRepository = TurnosRepository.instance(),
                     turnosValidator = TurnosValidator.instance(),
-                    agenda = Agenda.instance() } = {}) {
+                    agenda = Agenda.instance(),
+                pacientesService = PacientesService.instance()} = {}) {
         this.turnosRepository = turnosRepository
         this.turnosValidator = turnosValidator
         this.agenda = agenda
+        this.pacientesService = pacientesService
     }
 
     toDTO(turno) {
@@ -28,15 +31,15 @@ export class TurnosService{
     }
 
     obtenerTurnos(filtros) {
-        const { idPaciente, ...filtros } = filtros
-
+        const { idPaciente, ...query } = filtros
+        
         // si viene el idPaciente, se debe obtener el paciente y luego obtener los turnos
         // con el paciente consigo su plan y su nivel de cobertura
         //con eso calculo el precio del turno
         if (idPaciente) {
-            return this.pacientesService.obtenerPorId(idPaciente).then((paciente) => {
-                return this.turnosRepository.obtenerTurnos(filtros).then(turnos => {
-                    const turnosConPrecio = this.turnosConPrecioSegunPaciente(paciente, turnos)
+            return this.pacientesService.obtenerPlanDePaciente(idPaciente).then((plan) => {
+                return this.turnosRepository.obtenerTurnos(query).then(turnos => {
+                    const turnosConPrecio = this.turnosConPrecioSegunPlanPaciente(plan, turnos)
                     return turnosConPrecio.map(turno => this.toDTO(turno))
                 })
             })
@@ -118,32 +121,14 @@ export class TurnosService{
     }
 
 
-    turnosConPrecioSegunPaciente(paciente, turnos) {
-        const plan = paciente.plan
+    turnosConPrecioSegunPlanPaciente(plan, turnos) {
 
         return turnos.map(turno => {
-            const nivelCobertura = turno.especialidad ?
+            const cobertura = turno.especialidad ?
                 plan.obtenerCoberturaEspecialidad(turno.especialidad) :
                 plan.obtenerCoberturaPractica(turno.practica)
 
-            const costo = turno.especialidad ? turno.especialidad.costo : turno.practica.costo
-
-            turno.nivelCobertura = nivelCobertura
-
-            switch (nivelCobertura) {
-                case NivelDeCobertura.TOTAL: {
-                    turno.costo = 0
-                }
-                break;
-                case nivelCobertura.PARCIAL: {
-                    turno.costo = costo * 0.5
-                }
-                break;
-                case NivelDeCobertura.NO_CUBIERTA : {
-                    turno.costo = costo
-                }
-                break;
-            }
+            turno.costo = cobertura.calcularPrecio()
 
             return turno
         })

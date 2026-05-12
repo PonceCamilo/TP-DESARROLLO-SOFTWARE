@@ -7,10 +7,10 @@ export class Plan {
     }
 
     obtenerCoberturaEspecialidad(especialidad) {
-        return this.coberturasEspecialidad.find(cobertura => cobertura.especialidad === especialidad).nivelCobertura
+        return this.coberturasEspecialidad.find(cobertura => cobertura.servicio === especialidad).nivelCobertura
     }
 
     obtenerCoberturaPractica(practica) {
-        return this.coberturasPractica.find(cobertura => cobertura.practica === practica).nivelCobertura
+        return this.coberturasPractica.find(cobertura => cobertura.servicio === practica).nivelCobertura
     }
 }

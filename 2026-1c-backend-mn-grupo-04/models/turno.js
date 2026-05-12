@@ -1,5 +1,4 @@
 import { EstadoTurno } from "../enums/estadoTurno.js";
-import mongoose from "mongoose";
 
 export class Turno {
     constructor(id, medico, fechaHora, sede, especialidad, practica) {
@@ -15,5 +14,3 @@ export class Turno {
         this.costo = null;
     }
 }
-
-mongoose.set('bufferCommands', false);

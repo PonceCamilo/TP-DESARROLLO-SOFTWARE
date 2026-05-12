@@ -1,18 +1,20 @@
 import mongoose, {Schema} from "mongoose";
 import {Practica} from "../models/practica.js";
 
-export const PracticaSchema = new Schema({
-    nombre: {
+export const PracticaSchema = new mongoose.Schema({
+    nombre:{
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
-    tipo: {
+    tipo:{
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
-    duracion: {
+    duracion:{
         type: Number,
-        required: true
+        required: true,
     },
     costo: {
         type: Number,
