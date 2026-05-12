@@ -23,7 +23,7 @@ export class UsuariosService {
     crearUsuario(data) {
 
         return this.usuariosValidator.usuarioUnico(data.nombreUsuario).then(() => {
-            this.usuariosRepository.crearUsuario(data)}).then(nuevo => {
+            return this.usuariosRepository.crearUsuario(data)}).then(nuevo => {
             return this.toDTO(nuevo)
         })
     }
