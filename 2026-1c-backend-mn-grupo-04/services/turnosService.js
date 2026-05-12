@@ -2,7 +2,7 @@ import {TurnosValidator} from "../validators/turnosValidator.js";
 import { TurnosRepository } from "../repositories/turnosRepository.js";
 import {EstadoTurno} from "../enums/estadoTurno.js";
 import {Agenda} from "../models/agenda.js";
-
+import {EstadoTurnoNoDisponible} from "../errors/turnoErrors.js";
 export class TurnosService{
 
     constructor({ turnosRepository = TurnosRepository.instance(),
@@ -18,11 +18,11 @@ export class TurnosService{
             idTurno: turno._id,
             medico: turno.medico,
             fechaHora: turno.fechaHora,
+            sede: turno.sede,
             estado: turno.estado,
-            paciente: turno.paciente,
-            costo: turno.costo,
             historialEstados: turno.historialEstados,
-            sede: turno.sede
+            paciente: turno.paciente,
+            costo: turno.costo
         }
     }
 
@@ -34,12 +34,22 @@ export class TurnosService{
 
     obtenerTurnoPorId(idTurno) {
         return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
+            this.turnosValidator.validarExistenciaTurno(turno)
+
             return this.toDTO(turno)
         })
     }
 
-    generarTurnosParaMedico(servicio, medico) {
-        return this.agenda.generarTurnosParaMedico(servicio, medico)
+    generarTurnosParaMedico(medico) {
+        const nuevosTurnos = this.agenda.generarTurnosParaMedico(medico)
+
+        const promesasNuevosTurnos = nuevosTurnos.map(turno => {
+            return this.turnosRepository.guardarTurno(turno)
+        })
+
+        return Promise.all(promesasNuevosTurnos).then(turnos => {
+            return turnos.map(turno => this.toDTO(turno))
+        })
     }
 
     crearNuevoTurno(data) {
@@ -53,27 +63,38 @@ export class TurnosService{
     }
 
     reservarTurno(idTurno, paciente, costo){
-        return this.modificarEstadoTurno(idTurno, {paciente, costo, estado: EstadoTurno.RESERVADO})
+        return this.turnosRepository.reservarTurno(idTurno, paciente, costo).then(turno => {
+            this.turnosValidator.validarExistenciaTurno(turno)
+
+            return this.toDTO(turno)
+        })
     }
 
-    modificarEstadoTurno(idTurno, data) {
-        //const id = Number(idTurno)
+    modificarEstadoTurno(idTurno, cambioEstadoTurno) {
+        const id = Number(idTurno)
 
-        return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
-            data.historialEstados = [...turno.historialEstados, data.estado]
-        //
-        //     switch(cambioEstadoTurno){
-        //         case EstadoTurno.CANCELADO:
-        //             return this.cancelarTurno(turno)
-        //         case EstadoTurno.CONFIRMADO:
-        //             return this.confirmarTurno(turno)
-        //         case EstadoTurno.REALIZADO:
-        //             return this.realizarTurno(turno)
-        //     }
-        // })
-            return this.turnosRepository.crearNuevoTurno({idTurno, ...data}).then(turno => {
-                return this.toDTO(turno)
-            })
+        this.turnosValidator.validarIdTurnosEnviados(idTurno, cambioEstadoTurno.turno.idTurno)
+
+        return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
+            this.turnosValidator.validarExistenciaTurno(turno)
+
+            turno.historialEstados = [...turno.historialEstados, cambioEstadoTurno.estado]
+
+            switch(cambioEstadoTurno.estado){
+                case EstadoTurno.CANCELADO:
+                    this.cancelarTurno(cambioEstadoTurno.turno)
+                    break
+                case EstadoTurno.CONFIRMADO:
+                    this.confirmarTurno(cambioEstadoTurno.turno)
+                    break
+                case EstadoTurno.REALIZADO:
+                    this.realizarTurno(cambioEstadoTurno.turno)
+                    break
+                default:
+                    throw new EstadoTurnoNoDisponible(cambioEstadoTurno.estado)
+            }
+
+            return this.toDTO(turno)
         })
     }
 

@@ -3,8 +3,8 @@ import app from "./app.js"
 import { cargarMuestrasTurnos } from "./index.js"
 import connectDB from "./database.js"
 
-const PORT = 3000;
-const HOST = 'localhost';
+const PORT = process.env.PORT
+const HOST = process.env.HOST
 
 function iniciarServidor() {
     return connectDB()

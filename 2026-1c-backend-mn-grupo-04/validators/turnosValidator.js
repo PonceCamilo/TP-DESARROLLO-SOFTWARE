@@ -9,6 +9,7 @@ import {
     TurnoNoConfirmableError,
     TurnoNoCancelableTimeError,
     TurnoNoReservadoError,
+    TurnosNotMatchingError,
 } from "../errors/turnoErrors.js";
 import {EstadoTurno} from "../enums/estadoTurno.js";
 import {TurnosRepository} from "../repositories/turnosRepository.js";
@@ -19,8 +20,16 @@ export class TurnosValidator {
         this.turnosRepository = turnosRepository;
     }
 
-    validarExistenciaTurno(idTurno) {
-        if (this.turnosRepository.obtenerTurnoPorId(idTurno) == null) throw new TurnoNotFoundError()
+    validarExistenciaTurno(turno) {
+        if (turno == null) {
+            throw new TurnoNotFoundError()
+        }
+    }
+
+    validarIdTurnosEnviados(idParam, idBody) {
+        if(idParam !== idBody) {
+            throw new TurnosNotMatchingError()
+        }
     }
 
     validarExistenciaEstadoTurno(estado){
@@ -80,6 +89,12 @@ export class TurnosValidator {
     validarTurnoRealizable(estadoTurno){
         if(estadoTurno !== EstadoTurno.CONFIRMADO){
             throw new TurnoNoReservadoError(estadoTurno)
+        }
+    }
+
+    validarTipoServicio(especialidad, practica) {
+        if (!especialidad && !practica || (especialidad && practica)) {
+            throw new ParametrosInvalidosError("Debe proporcionar solo una especialidad o práctica")
         }
     }
 

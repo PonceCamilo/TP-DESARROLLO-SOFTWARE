@@ -1,5 +1,6 @@
 import {TurnosRepository} from "../repositories/turnosRepository.js";
 import {EstadoTurno} from "../enums/estadoTurno.js";
+import {Turno} from "./turno.js";
 
 export class Agenda {
 
@@ -7,33 +8,40 @@ export class Agenda {
         this.turnosRepository = turnosRepository
     }
 
-    generarTurnosParaMedico(servicio, medico, diasHorizonte = 30) {
-        const duracionTurnoEnMin = servicio.duracion
+    generarTurnosParaMedico(medico) {
+        const turnosSegunEspecialidad = medico.especialidades.map( especialidad => {
+            return this.obtenerSlotsDisponibles(especialidad, medico)
+        })
 
+        const turnosSegunPracticas = medico.practicas.map( practica => {
+            return this.obtenerSlotsDisponibles(practica, medico)
+        })
+
+        return [turnosSegunEspecialidad, turnosSegunPracticas].flat(2)
+    }
+
+    obtenerSlotsDisponibles(servicio, medico) {
         const turnosExistentes = this.turnosRepository.obtenerTurnosPorIdMedico(medico.idMedico);
         const fechasOcupadas = new Set(
             turnosExistentes.map(t => t.fechaHora.getTime())
         );
 
-        const slotsDisponibles = []
+        const slotsDisponibles = [];
 
-        for (const disp of medico.disponibilidades) {
-            const fechas = this._fechasParaDia(disp.diaSemana, diasHorizonte);
+        medico.disponibilidades.forEach(disp => {
+            const fechas = this._fechasParaDia(disp.diaSemana, medico.diasAVerDisponibilidades);
 
-            for (const fecha of fechas) {
-                const slots = this._generarSlotsDeDia(fecha, disp.horaDesde, disp.horaHasta, duracionTurnoEnMin);
+            fechas.forEach(fecha => {
+                const slots = this._generarSlotsDeDia(fecha, disp.horaDesde, disp.horaHasta, servicio.duracion);
 
-                for (const slot of slots) {
-                    if (!fechasOcupadas.has(slot.getTime())) {
-                        slotsDisponibles.push(slot)
-                    }
-                }
-            }
-        }
+                slots
+                    .filter(slot => !fechasOcupadas.has(slot.getTime()))
+                    .forEach(slot => slotsDisponibles.push(new Turno(medico, slot, medico.sede)));
+            });
+        });
 
         return slotsDisponibles;
     }
-
     refrescarTurnosSegunDisponibilidadDe(medico) {
         const ahora = new Date();
 

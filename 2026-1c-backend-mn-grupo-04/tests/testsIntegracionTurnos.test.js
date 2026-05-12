@@ -4,8 +4,6 @@ import {EstadoTurno} from "../enums/estadoTurno.js";
 import mongoose from "mongoose";
 import connectDB from "../database.js";
 import 'dotenv/config.js'
-import {jest} from "@jest/globals";
-
 
 const cerrarServidor = (server) => {
     // Si no hay servidor, resolvemos inmediatamente (evita errores si beforeEach falló)
@@ -74,7 +72,7 @@ describe('Tests de integracion de Turnos', () => {
         return cerrarServidor(server)
     })
 
-    test('GET /turnos devuelve los turnos cargados', () => {
+    it('GET /turnos devuelve los turnos cargados', () => {
         return requestJson(baseUrl, '/turnos').then(({ response, body}) => {
             expect(response.status).toBe(200)
             expect(Array.isArray(body)).toBe(true)
@@ -83,8 +81,6 @@ describe('Tests de integracion de Turnos', () => {
             expect(body[0].historialEstados).toEqual([EstadoTurno.DISPONIBLE])
         })
     })
-
-
 
     it('GET /turnos/:id devuelve un turno existente', () => {
         return requestJson(baseUrl, '/turnos/6a0165776f6d7b118e07c1ab').then(({response, body}) => {

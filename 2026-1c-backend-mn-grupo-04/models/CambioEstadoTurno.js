@@ -1,5 +1,3 @@
-import {EstadoTurno} from "../enums/estadoTurno.js";
-
 export class CambioEstadoTurno{
     constructor(fechaHoraIngreso, estado, turno, usuario, motivo) {
         this.fechaHoraIngreso = fechaHoraIngreso

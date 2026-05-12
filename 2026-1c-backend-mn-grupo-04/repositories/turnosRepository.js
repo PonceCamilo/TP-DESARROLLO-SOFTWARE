@@ -1,62 +1,41 @@
-import { Turno } from '../models/turno.js'
-import {EstadoTurno} from "../enums/estadoTurno.js";
-import mongoose from 'mongoose';
-import { TurnoModel } from "../schemas/turnoSchema.js";
+import { TurnoModel } from '../schemas/turnoSchema.js'
+import { EstadoTurno } from "../enums/estadoTurno.js";
 
 export class TurnosRepository {
 
-    constructor(){
-        this.turnos = [];
-        this.sigId = 1;
-        this.model = TurnoModel;
+    constructor() {
+        this.model = TurnoModel
     }
 
-    obtenerTurnos(){
-        return this.model.find()
+    obtenerTurnos(filter = {}){
+        return TurnoModel.find(filter).exec()
     }
 
     obtenerTurnoPorId(idTurno){
-        return this.model.findById(idTurno)
-    }
-
-    obtenerTurnosPorIdMedico(idMedico){
-        return new Promise((resolve) => {
-            resolve(this.turnos.filter(turno => turno.medico === idMedico))
-        })
-    }
-
-    /**
-     * Elimina todos los documentos de la colección de turnos.
-     * Útil para limpiar el entorno antes de ejecutar tests o cargar semillas.
-     */
-    async borrarTodo() {
-        try {
-            // .deleteMany({}) sin filtros elimina todos los documentos de la colección
-            const resultado = await this.model.deleteMany({});
-            return resultado;
-        } catch (error) {
-            console.error("Error al vaciar la base de datos de turnos:", error);
-            throw error;
-        }
+        return TurnoModel.findById(idTurno).exec()
     }
 
     crearNuevoTurno(data){
+        const turnoData = {
+            medico: data.medico,
+            fechaHora: data.fechaHora,
+            sede: data.sede,
+            especialidad: data.especialidad,
+            practica: data.practica,
+            estado: data.estado || EstadoTurno.DISPONIBLE,
+            historialEstados: data.historialEstados || [data.estado || EstadoTurno.DISPONIBLE],
+            paciente: data.paciente || null,
+            costo: data.costo || null
+        }
+
+        return TurnoModel.create(turnoData)
+    }
+
+    guardarTurno(data){
         // Preguntamos si llego un id en data, si esta es un update, si no es un nuevo turno
         const query = data.idTurno ? { _id: data.idTurno } : { _id: new this.model()._id }
         if(data.fechaHora) data.fechaHora = new Date(data.fechaHora)
 
-        // return new Promise((resolve) => {
-        //     const nuevoTurno = new Turno(
-        //         this.sigId++,
-        //         data.medico,
-        //         data.fechaHora,
-        //         data.sede,
-        //         data.especialidad,
-        //         data.practica,
-        //     )
-        //     this.turnos.push(nuevoTurno);
-        //     resolve(nuevoTurno);
-        // })
         return this.model.findOneAndUpdate(
             query,
             data,
@@ -68,30 +47,30 @@ export class TurnosRepository {
     }
 
     reservarTurno(idTurno, paciente, costo){
-        return new Promise((resolve) => {
-            const turno = this.turnos.find(turno => turno.idTurno === idTurno)
+        return TurnoModel.findById(idTurno).then(turno => {
             turno.paciente = paciente
             turno.estado = EstadoTurno.RESERVADO
             turno.historialEstados = [...turno.historialEstados, EstadoTurno.RESERVADO]
             turno.costo = costo
-            resolve(turno)
+            return this.guardarTurno(turno)
         })
     }
 
     modificarEstadoTurno(idTurno, estado) {
-        return new Promise((resolve) => {
-            const turno = this.turnos.find(turno => turno.idTurno === idTurno)
+        return TurnoModel.findById(idTurno).then(turno => {
             turno.estado = estado
             turno.historialEstados = [...turno.historialEstados, estado]
-            resolve(turno)
+            return this.guardarTurno(turno)
         })
     }
 
-    eliminarTurno(idTurno) {
-        return new Promise((resolve) => {
-            this.turnos = this.turnos.filter(turno => turno.idTurno !== idTurno);
-            resolve(this.turnos);
-        });
+    borrarTodo() {
+        // Elimina todos los documentos de la colección para reiniciar el estado en tests
+        return TurnoModel.deleteMany({}).exec()
+    }
+
+    eliminarTurno(idTurno){
+        return TurnoModel.findByIdAndDelete(idTurno).exec()
     }
 
     static instance() {

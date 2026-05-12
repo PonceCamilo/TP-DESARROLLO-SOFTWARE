@@ -65,3 +65,9 @@ export class ParametrosInvalidosError extends TurnoError {
         super(422, "Hay parametros invalidos");
     }
 }
+
+export class TurnosNotMatchingError extends TurnoError {
+    constructor() {
+        super(409, "Los turnos no coinciden");
+    }
+}
