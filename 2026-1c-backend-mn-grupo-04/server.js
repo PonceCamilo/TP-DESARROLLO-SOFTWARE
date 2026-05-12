@@ -11,7 +11,7 @@ const HOST = 'localhost';
 
 function iniciarServidor() {
     return connectDB()
-        .then(() => cargarMuestrasTurnos())
+        //.then(() => cargarMuestrasTurnos())
         .then(() => {
             app.listen(PORT, HOST, () => {
                 console.log("El servidor arranco correctamente en el puerto " + PORT)

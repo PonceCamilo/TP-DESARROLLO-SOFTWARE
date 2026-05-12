@@ -83,6 +83,12 @@ export class TurnosValidator {
         }
     }
 
+    validarSolicitudTurnosDisponibles(solicitud){
+        if(solicitud.estado !== EstadoTurno.DISPONIBLE){
+            throw new ParametrosInvalidosError()
+        }
+}
+
     static instance() {
         this._instance ||= new this()
 
