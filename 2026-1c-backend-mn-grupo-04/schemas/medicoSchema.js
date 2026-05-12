@@ -6,14 +6,6 @@ const especialidadSchema = new mongoose.Schema({
         type: String,
         required: true,
         trim: true
-    },
-    duracion:{
-        type: Number,
-        required: true,
-    },
-    costo: {
-        type: Number,
-        required: true
     }
 })
 
