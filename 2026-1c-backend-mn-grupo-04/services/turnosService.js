@@ -124,9 +124,7 @@ export class TurnosService{
     turnosConPrecioSegunPlanPaciente(plan, turnos) {
 
         return turnos.map(turno => {
-            const cobertura = turno.especialidad ?
-                plan.obtenerCoberturaEspecialidad(turno.especialidad) :
-                plan.obtenerCoberturaPractica(turno.practica)
+            const cobertura = turno.plan.obtenerCoberturaSegunServicio(turno.practica)
 
             turno.costo = cobertura.calcularPrecio()
 
