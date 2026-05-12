@@ -12,9 +12,7 @@ export class ServiciosService {
             .then(medico => {
                 if (!medico) throw new MedicoNotFoundError(medicoId)
                 return this.medicosRepository.agregarEspecialidad(medicoId, {
-                    nombre: data.nombre,
-                    duracion: data.duracion,
-                    costo: data.costo
+                    nombre: data.nombre
                 })
             })
             .then(medico => medico.especialidades.at(-1))

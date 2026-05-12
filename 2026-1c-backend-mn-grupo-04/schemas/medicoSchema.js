@@ -1,19 +1,11 @@
 import mongoose from "mongoose"
-import { Medico } from "../models/Medico.js"
+import { Medico } from "../models/medico.js"
 
 const especialidadSchema = new mongoose.Schema({
     nombre:{
         type: String,
         required: true,
         trim: true
-    },
-    duracion:{
-        type: Number,
-        required: true,
-    },
-    costo: {
-        type: Number,
-        required: true
     }
 })
 

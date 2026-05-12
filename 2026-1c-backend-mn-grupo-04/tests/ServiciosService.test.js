@@ -37,8 +37,8 @@ describe("ServiciosService", () => {
         })
     })
 
-    const especialidad1 = { _id: "esp1", nombre: "Cardiología", duracion: 30, costo: 5000 }
-    const especialidad2 = { _id: "esp2", nombre: "Neurología", duracion: 60, costo: 10000 }
+    const especialidad1 = { _id: "esp1", nombre: "Cardiología" }
+    const especialidad2 = { _id: "esp2", nombre: "Neurología" }
 
     const practica1 = { _id: "pra1", nombre: "Electrocardiograma", tipo: "diagnóstico", duracion: 30, costo: 5000 }
     const practica2 = { _id: "pra2", nombre: "Resonancia", tipo: "diagnóstico", duracion: 60, costo: 10000 }
@@ -60,7 +60,7 @@ describe("ServiciosService", () => {
                 especialidades: { at: () => especialidad1 }
             })
 
-            return serviciosService.crearEspecialidad("med1", { nombre: "Cardiología", duracion: 30, costo: 5000 }).then(result => {
+            return serviciosService.crearEspecialidad("med1", { nombre: "Cardiología" }).then(result => {
                 expect(mockMedicosRepository.agregarEspecialidad).toHaveBeenCalledTimes(1)
                 expect(result).toEqual(especialidad1)
             })
