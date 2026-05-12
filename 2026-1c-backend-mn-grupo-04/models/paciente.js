@@ -1,6 +1,6 @@
 export class Paciente{
-    constructor(idPaciente, usuario, dni, nombre, obraSocial, plan) {
-        this.idPaciente = idPaciente
+    constructor(usuario, dni, nombre, obraSocial, plan) {
+        this.idPaciente = null
         this.usuario = usuario
         this.dni = dni
         this.nombre = nombre

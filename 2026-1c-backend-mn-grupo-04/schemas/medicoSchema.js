@@ -5,6 +5,12 @@ import { EspecialidadSchema } from "./especialidadSchema.js";
 import { SedeSchema } from "./sedeSchema.js";
 
 export const MedicoSchema = new Schema({
+    idMedico: {
+        type: Number,
+        required: true,
+        unique: true,
+        index: true
+    },
     usuario: {
         type: String,
         required: true
@@ -22,7 +28,7 @@ export const MedicoSchema = new Schema({
         required: true
     },
     practica: {
-        type: PracticaSchema,
+        type: [PracticaSchema],
         required: true
     },
     sedes: {
@@ -37,6 +43,6 @@ export const MedicoSchema = new Schema({
         type: [String],
         required: true
     }
-});
+}, { versionKey: false });
 
 export const MedicoModel = mongoose.model('Medico', MedicoSchema);

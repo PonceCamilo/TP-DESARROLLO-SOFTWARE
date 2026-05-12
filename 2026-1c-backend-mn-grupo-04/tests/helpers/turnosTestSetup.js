@@ -6,7 +6,7 @@ export function resetearRepositorioSingletonConMuestras() {
 
     return turnosRepository.borrarTodo().then(() => {
         return cargarMuestrasTurnos().then(() => {
-            return turnosRepository;
-        })
-    })
+            return turnosRepository.obtenerTurnos().then(() => turnosRepository);
+        });
+    });
 }

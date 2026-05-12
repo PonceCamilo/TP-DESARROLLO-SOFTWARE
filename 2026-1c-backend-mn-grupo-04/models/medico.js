@@ -1,6 +1,6 @@
 export class Medico{
-    constructor(idMedico, usuario, matricula, nombre, especialidades, practica, sede, disponibilidades, diasAVerDisponibilidades) {
-        this.idMedico = idMedico
+    constructor(usuario, matricula, nombre, especialidades, practica, sede, disponibilidades, diasAVerDisponibilidades) {
+        this.idMedico = null
         this.usuario = usuario
         this.matricula = matricula
         this.nombre = nombre

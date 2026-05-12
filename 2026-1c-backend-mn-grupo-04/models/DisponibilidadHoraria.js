@@ -1,6 +1,6 @@
 export class DisponibilidadHoraria{
-    constructor({id, medicoId, diaSemana, horaDesde, horaHasta}) {
-        this.id = id
+    constructor({medicoId, diaSemana, horaDesde, horaHasta}) {
+        this.id = null
         this.medicoId = medicoId
         this.diaSemana = diaSemana
         this.horaDesde = horaDesde

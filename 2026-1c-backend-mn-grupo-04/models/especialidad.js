@@ -1,6 +1,6 @@
 export class Especialidad{
-    constructor(id, nombre, duracion, costo) {
-        this.id = id;
+    constructor(nombre, duracion, costo) {
+        this.id = null
         this.nombre = nombre;
         this.duracion = duracion;
         this.costo = costo;

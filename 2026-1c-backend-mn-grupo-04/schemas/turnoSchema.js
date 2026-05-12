@@ -7,6 +7,12 @@ import { SedeSchema } from "./sedeSchema.js";
 import { EstadoTurno } from "../enums/estadoTurno.js";
 
 const TurnoSchema = new Schema({
+    idTurno: {
+        type: Number,
+        required: true,
+        unique: true,
+        index: true
+    },
     medico: {
         type: MedicoSchema,
         required: true
@@ -33,7 +39,7 @@ const TurnoSchema = new Schema({
         type: PacienteSchema
     },
     costo: Number
-})
+}, { versionKey: false })
 
 // TurnoSchema.pre(/^find/, function(next) {
 //     this.populate('medico', '');

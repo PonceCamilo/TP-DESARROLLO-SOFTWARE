@@ -1,6 +1,6 @@
 export class Practica{
-    constructor(id, nombre, tipo, duracion, costo) {
-        this.id = id;
+    constructor(nombre, tipo, duracion, costo) {
+        this.id = null
         this.nombre = nombre;
         this.tipo = tipo;
         this.duracion = duracion;

@@ -2,6 +2,12 @@ import mongoose, { Schema } from "mongoose";
 import { Paciente } from "../models/paciente.js";
 
 export const PacienteSchema = new Schema({
+    idPaciente: {
+        type: Number,
+        required: true,
+        unique: true,
+        index: true
+    },
     usuario: {
         type: String,
         required: true

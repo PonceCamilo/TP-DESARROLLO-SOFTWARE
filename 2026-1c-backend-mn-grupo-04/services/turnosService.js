@@ -15,7 +15,7 @@ export class TurnosService{
 
     toDTO(turno) {
         return {
-            idTurno: turno._id,
+            idTurno: turno.idTurno,
             medico: turno.medico,
             fechaHora: turno.fechaHora,
             sede: turno.sede,
@@ -37,6 +37,12 @@ export class TurnosService{
             this.turnosValidator.validarExistenciaTurno(turno)
 
             return this.toDTO(turno)
+        })
+    }
+
+    obtenerTurnosPorIdMedico(idMedico) {
+        return this.turnosRepository.obtenerTurnosPorIdMedico(idMedico).then(turnos => {
+            return turnos.map(turno => this.toDTO(turno))
         })
     }
 
@@ -72,29 +78,23 @@ export class TurnosService{
 
     modificarEstadoTurno(idTurno, cambioEstadoTurno) {
         const id = Number(idTurno)
+        const { turno, estado } = cambioEstadoTurno
 
-        this.turnosValidator.validarIdTurnosEnviados(idTurno, cambioEstadoTurno.turno.idTurno)
+        this.turnosValidator.validarIdTurnosEnviados(id, turno.idTurno)
 
-        return this.turnosRepository.obtenerTurnoPorId(id).then(turno => {
-            this.turnosValidator.validarExistenciaTurno(turno)
+        return this.turnosRepository.obtenerTurnoPorId(id).then(turnoPersistido => {
+            this.turnosValidator.validarExistenciaTurno(turnoPersistido)
 
-            turno.historialEstados = [...turno.historialEstados, cambioEstadoTurno.estado]
-
-            switch(cambioEstadoTurno.estado){
+            switch (estado) {
                 case EstadoTurno.CANCELADO:
-                    this.cancelarTurno(cambioEstadoTurno.turno)
-                    break
+                    return this.cancelarTurno(turnoPersistido).then(turnoActualizado => this.toDTO(turnoActualizado))
                 case EstadoTurno.CONFIRMADO:
-                    this.confirmarTurno(cambioEstadoTurno.turno)
-                    break
+                    return this.confirmarTurno(turnoPersistido).then(turnoActualizado => this.toDTO(turnoActualizado))
                 case EstadoTurno.REALIZADO:
-                    this.realizarTurno(cambioEstadoTurno.turno)
-                    break
+                    return this.realizarTurno(turnoPersistido).then(turnoActualizado => this.toDTO(turnoActualizado))
                 default:
-                    throw new EstadoTurnoNoDisponible(cambioEstadoTurno.estado)
+                    throw new EstadoTurnoNoDisponible(estado)
             }
-
-            return this.toDTO(turno)
         })
     }
 
@@ -114,6 +114,10 @@ export class TurnosService{
         this.turnosValidator.validarTurnoRealizable(turno.estado)
 
         return this.turnosRepository.modificarEstadoTurno(turno.idTurno, EstadoTurno.REALIZADO)
+    }
+
+    borrarTodo(){
+        return this.turnosRepository.borrarTodo()
     }
 
     static instance() {

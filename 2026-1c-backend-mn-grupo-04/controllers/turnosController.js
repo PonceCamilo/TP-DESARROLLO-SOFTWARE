@@ -17,8 +17,13 @@ export class TurnosController {
 
     obtenerTurnoPorId(req, res) {
         return this.turnosService.obtenerTurnoPorId(req.params.id).then(turno => {
-
             return res.status(200).json(turno)
+        })
+    }
+
+    obtenerTurnosPorIdMedico(req, res) {
+        return this.turnosService.obtenerTurnosPorIdMedico(req.params.id).then(turnos => {
+            return res.status(200).json(turnos)
         })
     }
 
@@ -30,6 +35,13 @@ export class TurnosController {
         ).then(slots => {
             return res.status(200).json(slots)
         })
+    }
+
+    cargarMuestras(req, res) {
+        const turnos = req.body  // array
+        return Promise.all(
+            turnos.map(turno => this.turnosService.crearNuevoTurno(turno))
+        ).then(resultado => res.status(201).json(resultado))
     }
 
     crearNuevoTurno(req, res){
@@ -51,6 +63,12 @@ export class TurnosController {
 
         return this.turnosService.modificarEstadoTurno(req.params.id, req.body).then(turno => {
             return res.status(200).json(turno)
+        })
+    }
+
+    borrarTodo(req, res) {
+        return this.turnosService.borrarTodo().then(() => {
+            return res.status(204).send()
         })
     }
 

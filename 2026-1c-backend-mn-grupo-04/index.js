@@ -127,7 +127,7 @@ export function cargarMuestrasTurnos() {
             {
                 medico: medicoPaulaDiaz,
                 paciente: null,
-                fechaHora: "2029-04-28T16:00:00",
+                fechaHora: new Date("2029-04-28T16:00:00"),
                 sede: sedeSur,
                 estado: EstadoTurno.DISPONIBLE,
                 historialEstados: [EstadoTurno.DISPONIBLE],
@@ -136,7 +136,7 @@ export function cargarMuestrasTurnos() {
             {
                 medico: medicoMartinRuiz,
                 paciente: null,
-                fechaHora: "2029-04-29T09:30:00",
+                fechaHora: new Date("2029-04-29T09:30:00"),
                 sede: sedeCentro,
                 estado: EstadoTurno.DISPONIBLE,
                 historialEstados: [EstadoTurno.DISPONIBLE],
@@ -145,7 +145,7 @@ export function cargarMuestrasTurnos() {
             {
                 medico: medicoCarlosVega,
                 paciente: null,
-                fechaHora: "2029-04-30T15:00:00",
+                fechaHora: new Date("2029-04-30T15:00:00"),
                 sede: sedeNorte,
                 estado: EstadoTurno.DISPONIBLE,
                 historialEstados: [EstadoTurno.DISPONIBLE],
@@ -155,7 +155,7 @@ export function cargarMuestrasTurnos() {
             {
                 medico: medicoMartinRuiz,
                 paciente: pacMariaLopez,
-                fechaHora: "2029-04-24T10:00:00",
+                fechaHora: new Date("2029-04-24T10:00:00"),
                 sede: sedeNorte,
                 estado: EstadoTurno.RESERVADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO],
@@ -164,7 +164,7 @@ export function cargarMuestrasTurnos() {
             {
                 medico: medicoAnaGomez,
                 paciente: pacAndresMolina,
-                fechaHora: "2029-04-25T11:30:00",
+                fechaHora: new Date("2029-04-25T11:30:00"),
                 sede: sedeCentro,
                 estado: EstadoTurno.RESERVADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO],
@@ -173,7 +173,7 @@ export function cargarMuestrasTurnos() {
             {
                 medico: medicoValeriaTorres,
                 paciente: pacLuciaMendez,
-                fechaHora: "2029-04-26T08:30:00",
+                fechaHora: new Date("2029-04-26T08:30:00"),
                 sede: sedeSur,
                 estado: EstadoTurno.RESERVADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO],
@@ -183,7 +183,7 @@ export function cargarMuestrasTurnos() {
             {
                 medico: medicoAnaGomez,
                 paciente: pacJuanPerez,
-                fechaHora: "2029-04-22T09:00:00",
+                fechaHora: new Date("2029-04-22T09:00:00"),
                 sede: sedeCentro,
                 estado: EstadoTurno.CONFIRMADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO],
@@ -192,7 +192,7 @@ export function cargarMuestrasTurnos() {
             {
                 medico: medicoCarlosVega,
                 paciente: pacSofiaHerrera,
-                fechaHora: "2029-04-23T14:30:00",
+                fechaHora: new Date("2029-04-23T14:30:00"),
                 sede: sedeNorte,
                 estado: EstadoTurno.CONFIRMADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO],
@@ -202,7 +202,7 @@ export function cargarMuestrasTurnos() {
             {
                 medico: medicoMartinRuiz,
                 paciente: pacCarlaRomero,
-                fechaHora: "2029-04-15T08:00:00",
+                fechaHora: new Date("2029-04-15T08:00:00"),
                 sede: sedeNorte,
                 estado: EstadoTurno.REALIZADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO, EstadoTurno.REALIZADO],
@@ -211,7 +211,7 @@ export function cargarMuestrasTurnos() {
             {
                 medico: medicoAnaGomez,
                 paciente: pacJuanPerez,
-                fechaHora: "2029-04-10T11:00:00",
+                fechaHora: new Date("2029-04-10T11:00:00"),
                 sede: sedeCentro,
                 estado: EstadoTurno.REALIZADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO, EstadoTurno.REALIZADO],
@@ -221,7 +221,7 @@ export function cargarMuestrasTurnos() {
             {
                 medico: medicoPaulaDiaz,
                 paciente: pacLucasFernandez,
-                fechaHora: "2029-04-21T13:00:00",
+                fechaHora: new Date("2029-04-21T13:00:00"),
                 sede: sedeSur,
                 estado: EstadoTurno.CANCELADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CANCELADO],
@@ -230,7 +230,7 @@ export function cargarMuestrasTurnos() {
             {
                 medico: medicoValeriaTorres,
                 paciente: pacCarlaRomero,
-                fechaHora: "2029-04-20T10:00:00",
+                fechaHora: new Date("2029-04-20T10:00:00"),
                 sede: sedeCentro,
                 estado: EstadoTurno.CANCELADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO, EstadoTurno.CANCELADO],

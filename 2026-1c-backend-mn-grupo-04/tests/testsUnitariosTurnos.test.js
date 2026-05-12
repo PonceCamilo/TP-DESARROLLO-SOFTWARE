@@ -7,10 +7,13 @@ import {Paciente} from "../models/paciente.js";
 import {TurnosService} from "../services/turnosService.js";
 import {Usuario} from "../models/usuario.js";
 import {DisponibilidadHoraria} from "../models/DisponibilidadHoraria.js";
+import {TurnoSinDisponibilidadError} from "../errors/turnoErrors.js";
+import {TurnoNotFoundError} from "../errors/turnoErrors.js";
 
 describe("TurnosService", () => {
     let turnosService;
     let mockTurnosRepository;
+    let mockTurnosValidator;
 
     beforeEach(() => {
         jest.clearAllMocks();
@@ -23,8 +26,10 @@ describe("TurnosService", () => {
             crearNuevoTurno: jest.fn()
         };
 
-        const mockTurnosValidator = {
+        mockTurnosValidator = {
             validarConflictoTurnos: jest.fn(),
+            validarExistenciaTurno: jest.fn(),
+            validarIdTurnosEnviados: jest.fn(),
             validarDisponibilidadTurno: jest.fn(),
             validarTurnoCancelable: jest.fn(),
             validarTurnoConfirmable: jest.fn(),
@@ -39,59 +44,59 @@ describe("TurnosService", () => {
 
     const turno1 = new Turno(
         new Medico(
-            101,
-            new Usuario(201, "ana.gomez", "hashed_pw"),
+            new Usuario("ana.gomez", "hashed_pw"),
             "MP-12345",
             "Dra. Ana Gomez",
-            [new Especialidad(1, "Cardiologia", 30, 18000)],
-            new Practica(1, "Consulta cardiologica", "consulta", 30, 18000),
-            ["Sede Centro"],
-            [new DisponibilidadHoraria({ id: 1, medicoId: 101, diaSemana: "Lunes", horaDesde: "08:00", horaHasta: "13:00" })],
-            7
+            [new Especialidad("Cardiologia", 30, 12000)],
+            new Practica("Consulta cardiologica", "consulta", 30, 12000),
+            ["Sede Centro", "Sede Norte"],
+            [new DisponibilidadHoraria({medicoId: 101, diaSemana: "Lunes", horaDesde: "09:00", horaHasta: "13:00" })],
+            30
         ),
         "2030-09-22T09:00:00",
         "Sede Centro"
     );
+    turno1.idTurno = 1;
 
     const turno2 = new Turno(
         new Medico(
-            104,
-            new Usuario(204, "carlos.vega", "hashed_pw"),
-            "MP-48921",
+            new Usuario("carlos.vega", "hashed_pw"),
+            "MP-45678",
             "Dr. Carlos Vega",
-            [new Especialidad(2, "Traumatologia", 40, 22000)],
-            new Practica(2, "Radiografia de rodilla", "practica", 40, 22000),
+            [new Especialidad("Traumatologia", 30, 13000)],
+            new Practica("Consulta traumatologica", "consulta", 30, 13000),
             ["Sede Norte"],
-            [new DisponibilidadHoraria({ id: 2, medicoId: 104, diaSemana: "Miercoles", horaDesde: "14:00", horaHasta: "19:00" })],
-            7
+            [new DisponibilidadHoraria({ id: 2, medicoId: 104, diaSemana: "Martes", horaDesde: "10:00", horaHasta: "16:00" })],
+            60
         ),
-        "2024-04-23T14:30:00",
+        "2026-06-23T14:30:00",
         "Sede Norte"
     );
     turno2.estado = EstadoTurno.CONFIRMADO;
     turno2.historialEstados = [EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO];
-    turno2.paciente = new Paciente(205, new Usuario(305, "sofia.herrera", "hashed_pw"), "32456789", "Sofia Herrera", "OSDE", "210");
-    turno2.costo = 22000;
+    turno2.paciente = new Paciente(new Usuario("sofia.herrera", "hashed_pw"), "32456789", "Sofia Herrera", "OSDE", "210");
+    turno2.costo = 15000;
+    turno2.idTurno = 2;
 
     const turno3 = new Turno(
         new Medico(
-            105,
-            new Usuario(205, "valeria.torres", "hashed_pw"),
-            "MP-67304",
+            new Usuario("valeria.torres", "hashed_pw"),
+            "MP-56789",
             "Dra. Valeria Torres",
-            [new Especialidad(3, "Ginecologia", 30, 15000)],
-            new Practica(3, "Control ginecologico anual", "consulta", 30, 15000),
-            ["Sede Sur"],
+            [new Especialidad("Ginecologia", 30, 14000)],
+            new Practica("Control ginecologico anual", "consulta", 30, 20000),
+            ["Sede Sur", "Sede Centro"],
             [new DisponibilidadHoraria({ id: 3, medicoId: 105, diaSemana: "Viernes", horaDesde: "08:00", horaHasta: "12:00" })],
-            7
+            90
         ),
         "2029-04-26T08:30:00",
         "Sede Sur"
     );
     turno3.estado = EstadoTurno.RESERVADO;
     turno3.historialEstados = [EstadoTurno.RESERVADO];
-    turno3.paciente = new Paciente(207, new Usuario(307, "lucia.mendez", "hashed_pw"), "40123456", "Lucia Mendez", "Swiss Medical", "SMG Gold");
-    turno3.costo = 15000;
+    turno3.paciente = new Paciente(new Usuario("lucia.mendez", "hashed_pw"), "40123456", "Lucia Mendez", "Swiss Medical", "SMG Gold");
+    turno3.costo = 20000;
+    turno3.idTurno = 3;
 
     const turnosAgendados = [turno1, turno2, turno3];
 
@@ -113,9 +118,11 @@ describe("TurnosService", () => {
 
     it('Falla si se intenta crear un turno en un horario no disponible', () => {
         mockTurnosRepository.obtenerTurnos.mockResolvedValue(turnosAgendados)
+        mockTurnosValidator.validarConflictoTurnos.mockImplementation(() => {
+            throw new TurnoSinDisponibilidadError();
+        });
 
         return turnosService.crearNuevoTurno(turno2).catch(error => {
-            expect(error).toBeInstanceOf(Error);
             expect(error.message).toEqual('El medico no tiene disponibilidad en esa fecha y hora.')
             expect(mockTurnosRepository.crearNuevoTurno).toHaveBeenCalledTimes(0);
         })
@@ -126,15 +133,20 @@ describe("TurnosService", () => {
 
         return turnosService.obtenerTurnoPorId(2).then(result => {
             expect(mockTurnosRepository.obtenerTurnoPorId).toHaveBeenCalledTimes(1);
-            expect(result).toEqual(1)
+            expect(result.idTurno).toBe(turno2.idTurno)
         })
     })
 
     it("Falla si no encuentra turno con el id solicitado", () => {
         mockTurnosRepository.obtenerTurnoPorId.mockResolvedValue(null);
+        mockTurnosValidator.validarExistenciaTurno.mockImplementation((turno) => {
+            if (turno == null) {
+                throw new TurnoNotFoundError(123);
+            }
+        });
 
         return turnosService.obtenerTurnoPorId(123).catch(error => {
-            expect(error).toBeInstanceOf(TurnoNotFoundError);
+            expect(error.name).toBe('TurnoNotFoundError');
         })
     })
 
@@ -142,7 +154,7 @@ describe("TurnosService", () => {
         mockTurnosRepository.obtenerTurnoPorId.mockResolvedValue(turno2);
         mockTurnosRepository.modificarEstadoTurno.mockResolvedValue(turno2);
 
-        return turnosService.modificarEstadoTurno(2, 'CANCELADO').then(result => {
+        return turnosService.modificarEstadoTurno(2, { turno: turno2, estado: EstadoTurno.CANCELADO }).then(result => {
             expect(result).toEqual(turno2)
         })
     })

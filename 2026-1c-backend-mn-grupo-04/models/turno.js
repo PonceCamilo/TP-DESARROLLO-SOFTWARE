@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 
 export class Turno {
     constructor(medico, fechaHora, sede) {
+        this.idTurno = null;
         this.medico = medico;
         this.fechaHora = fechaHora;
         this.sede = sede;
