@@ -83,7 +83,7 @@ describe("TurnosService", () => {
         mockTurnosRepository.obtenerTurnos.mockResolvedValue([])
         mockTurnosRepository.crearNuevoTurno.mockResolvedValue(turno1)  // ✅ CORRECTO
 
-        return turnosService.crearNuevoTurno(turno1).then(result => {
+        return turnosService.guardarTurno(turno1).then(result => {
             expect(mockTurnosRepository.crearNuevoTurno).toHaveBeenCalledTimes(1);
             expect(result).toEqual(turno1)
         })
@@ -92,7 +92,7 @@ describe("TurnosService", () => {
     it('Falla si se intenta crear un turno en un horario no disponible', () => {
         mockTurnosRepository.obtenerTurnos.mockResolvedValue(turnosAgendados)
 
-        return turnosService.crearNuevoTurno(turno1).catch(error => {
+        return turnosService.guardarTurno(turno1).catch(error => {
             expect(error).toBeInstanceOf(Error);
             expect(error.message).toEqual('El medico no tiene disponibilidad en esa fecha y hora.')
             expect(mockTurnosRepository.crearNuevoTurno).toHaveBeenCalledTimes(0);

@@ -18,8 +18,8 @@ const HOST = 'localhost';
  */
 
 function iniciarServidor() {
-
-    return MongoDBClient.connect()
+    return connectDB()
+        //.then(() => cargarMuestrasTurnos())
         .then(() => {
             console.log("Mongo conectado")
 
