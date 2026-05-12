@@ -11,12 +11,14 @@ export class TurnosRepository {
         this.model = TurnoModel;
     }
 
-    obtenerTurnos(){
-        return this.model.find()
+    obtenerTurnos(filtros = {}){
+        return this.model.find(filtros)
     }
 
     obtenerTurnoPorId(idTurno){
-        return this.model.findById(idTurno)
+        const query = { _id: idTurno }
+
+        return this.model.findById(query)
     }
 
     obtenerTurnosPorIdMedico(idMedico){
@@ -29,15 +31,8 @@ export class TurnosRepository {
      * Elimina todos los documentos de la colección de turnos.
      * Útil para limpiar el entorno antes de ejecutar tests o cargar semillas.
      */
-    async borrarTodo() {
-        try {
-            // .deleteMany({}) sin filtros elimina todos los documentos de la colección
-            const resultado = await this.model.deleteMany({});
-            return resultado;
-        } catch (error) {
-            console.error("Error al vaciar la base de datos de turnos:", error);
-            throw error;
-        }
+    borrarTodo() {
+            return this.model.deleteMany({});
     }
 
     guardarTurno(data){

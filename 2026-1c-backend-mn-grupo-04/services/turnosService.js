@@ -25,6 +25,7 @@ export class TurnosService{
             historialEstados: turno.historialEstados,
             sede: turno.sede
         }
+    }
 
     obtenerTurnos(filtros) {
         const { idPaciente, ...filtros } = filtros
@@ -32,22 +33,13 @@ export class TurnosService{
         if (idPaciente) {
             return this.pacientesService.obtenerPorId(idPaciente).then((paciente) => {
                 return this.turnosRepository.obtenerTurnos(filtros).then(turnos => {
-                    return this.turnosConPrecioSegunPaciente(paciente, turnos)
+                    const turnosConPrecio = this.turnosConPrecioSegunPaciente(paciente, turnos)
+                    return turnosConPrecio.map(turno => this.toDTO(turno))
                 })
             })
         }
-        return this.turnosRepository.obtenerTurnos(filtros)
-    }
-
-    obtenerTurnos() {
-        return this.turnosRepository.obtenerTurnos().then(turnos => {
+        return this.turnosRepository.obtenerTurnos(filtros).then(turnos => {
             return turnos.map(turno => this.toDTO(turno))
-        })
-    }
-
-    obtenerTurnoPorId(idTurno) {
-        return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
-            return this.toDTO(turno)
         })
     }
 
@@ -153,6 +145,7 @@ export class TurnosService{
             return turno
         })
     }
+
 
     static instance() {
         this._instance ||= new this()
