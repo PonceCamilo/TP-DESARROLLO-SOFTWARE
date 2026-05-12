@@ -1,57 +1,86 @@
-import {MedicosRepository} from "../repositories/medicosRepository.js";
-import {MedicoNotFoundError} from "../errors/medicosErrors.js";
-import {DisponibilidadesValidator} from "../validators/disponibilidadesValidator.js";
-import {MedicosValidator} from "../validators/medicosValidator.js";
+import { MedicosRepository } from "../repositories/medicosMongoRepository.js"
+
+import { MedicoNotFoundError } from "../errors/medicosErrors.js"
+
+import { MedicosValidator } from "../validators/medicosValidator.js"
 
 export class MedicosService {
 
-    constructor({ medicosRepository = MedicosRepository.instance(),
-                    medicosValidator = MedicosValidator.instance()} = {} ) {
-        this.medicosValidator = medicosValidator
+    constructor({medicosRepository = MedicosRepository.instance(),
+                    medicosValidator = MedicosValidator.instance()} = {}) {
+
         this.medicosRepository = medicosRepository
+        this.medicosValidator = medicosValidator}
+
+    toDTO(medico) {
+        return {id: medico.id || medico._id,
+            usuario: medico.usuario,
+            matricula: medico.matricula,
+            nombre: medico.nombre,
+            especialidades: medico.especialidades,
+            practicas: medico.practicas,
+            sedes: medico.sedes,
+            disponibilidades: medico.disponibilidades
+        }
     }
 
-    obtenerMedicos(){
-        return this.medicosRepository.obtenerMedicos()
-    }
+    obtenerMedicos() {
 
-    obtenerMedicoPorId(idMedico){
-        const id = Number(idMedico)
-        return this.medicosRepository.obtenerMedicoPorId(id)
-            .then(medico => {
-                if (!medico) throw new MedicoNotFoundError(id)
-                return medico
+        return this.medicosRepository.obtenerMedicos().then(medicos => {
+
+            return medicos.map(medico => this.toDTO(medico))
             })
     }
 
-    crearMedico(data){
-        this.medicosValidator.matricula(data)
-        return this.medicosValidator.matriculaUnica(data)
-            .then(() => this.medicosValidator.usuarioUnico(data))
-            .then(() => this.medicosRepository.crearMedico(data))
-    }
+    obtenerMedicoPorId(idMedico) {
 
+        return this.medicosRepository.obtenerMedicoPorId(idMedico).then(medico => {
 
-    modificarMedico(id, data){
-        this.medicosValidator.matricula(data)
-        return this.medicosValidator.matriculaUnica(data)
-            .then(() => this.medicosValidator.usuarioUnico(data))
-            .then(() => this.medicosRepository.modificarMedico(Number(id), data))
-            .then(modificado => {
-                    if (!modificado) throw new MedicoNotFoundError(id)
-                    return modificado
+            if (!medico) {throw new MedicoNotFoundError(idMedico)}
+
+            return this.toDTO(medico)
             })
     }
 
-    eliminarMedico(id){
-        return this.medicosRepository.eliminarMedico(Number(id)).then(eliminado => {
-            if (!eliminado) throw new MedicoNotFoundError(id)
-            return eliminado
-        })
+    crearMedico(data) {
+
+        this.medicosValidator.matricula(data)
+
+        return this.medicosValidator.matriculaUnica(data).then(() => {
+                return this.medicosValidator.usuarioUnico(data)
+        }).then(() => {
+                return this.medicosRepository.crearMedico(data)
+        }).then(nuevo => {
+                return this.toDTO(nuevo)
+            })
+    }
+
+    modificarMedico(id, data) {
+
+        this.medicosValidator.matricula(data)
+
+        return this.medicosValidator.matriculaUnica(data).then(() => {
+            return this.medicosValidator.usuarioUnico(data)
+            }).then(() => {
+                return this.medicosRepository.modificarMedico(id, data)
+            }).then(modificado => {
+                if (!modificado) {throw new MedicoNotFoundError(id)}
+                return this.toDTO(modificado)
+            })
+    }
+
+    eliminarMedico(id) {
+        return this.medicosRepository.eliminarMedicoSoft(id).then(eliminado => {
+                if (!eliminado) {throw new MedicoNotFoundError(id)
+                }
+                return this.toDTO(eliminado)
+            })
     }
 
     static instance() {
+
         this._instance ||= new this()
+
         return this._instance
     }
 }
