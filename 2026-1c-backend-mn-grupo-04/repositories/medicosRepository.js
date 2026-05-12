@@ -37,50 +37,36 @@ export class MedicosRepository {
 
     modificarMedico(idMedico, data) {
 
-        return this.model.findByIdAndUpdate(
-            idMedico,
-            data,
-            { new: true }
+        return this.model.findByIdAndUpdate(idMedico, data, { returnDocument: 'after' }
         )
     }
 
     eliminarMedico(idMedico) {
 
-        return this.model
-            .findByIdAndDelete(idMedico)
+        return this.model.findByIdAndDelete(idMedico)
     }
 
     eliminarMedicoSoft(idMedico) {
 
-        return this.model.findByIdAndUpdate(
-            idMedico,
-            {
-                eliminado: true
-            },
-            {
-                new: true
-            }
-        )
+        return this.model.findByIdAndUpdate(idMedico, {eliminado: true}, { returnDocument: 'after' })
     }
 
     agregarEspecialidad(idMedico, especialidad) {
         return this.model.findByIdAndUpdate(
             idMedico,
             { $push: { especialidades: especialidad } },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 
     modificarEspecialidad(idMedico, idEspecialidad, data) {
         const campos = {}
         if (data.nombre) campos['especialidades.$.nombre'] = data.nombre
-        if (data.duracion) campos['especialidades.$.duracion'] = data.duracion
-        if (data.costo) campos['especialidades.$.costo'] = data.costo
 
         return this.model.findOneAndUpdate(
             { _id: idMedico, 'especialidades._id': idEspecialidad },
             { $set: campos },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 
@@ -88,7 +74,7 @@ export class MedicosRepository {
         return this.model.findByIdAndUpdate(
             idMedico,
             { $pull: { especialidades: { _id: idEspecialidad } } },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 
@@ -96,7 +82,7 @@ export class MedicosRepository {
         return this.model.findByIdAndUpdate(
             idMedico,
             { $push: { practicas: practica } },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 
@@ -110,7 +96,7 @@ export class MedicosRepository {
         return this.model.findOneAndUpdate(
             { _id: idMedico, 'practicas._id': idPractica },
             { $set: campos },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 
@@ -118,7 +104,7 @@ export class MedicosRepository {
         return this.model.findByIdAndUpdate(
             idMedico,
             { $pull: { practicas: { _id: idPractica } } },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 

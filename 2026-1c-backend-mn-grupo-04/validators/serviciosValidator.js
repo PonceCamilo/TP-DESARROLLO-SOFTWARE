@@ -2,7 +2,7 @@ import { EspecialidadMissingFieldsError, PracticaMissingFieldsError, DuracionInv
 
 export class ServiciosValidator {
     camposEspecialidad(data) {
-        if (!data.nombre || !data.duracion || !data.costo){
+        if (!data.nombre){
             throw new EspecialidadMissingFieldsError(data)
         }
     }
@@ -13,6 +13,11 @@ export class ServiciosValidator {
         }
         if (data.duracion <= 0) throw new DuracionInvalidaError()
         if (data.costo <= 0) throw new CostoInvalidoError()
+    }
+
+    numerosValidos(data){
+        if (data.duracion|| data.duracion <= 0) throw new DuracionInvalidaError()
+        if (data.costo|| data.costo <= 0) throw new CostoInvalidaError()
     }
 
     static instance() {
