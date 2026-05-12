@@ -37,30 +37,18 @@ export class MedicosRepository {
 
     modificarMedico(idMedico, data) {
 
-        return this.model.findByIdAndUpdate(
-            idMedico,
-            data,
-            { new: true }
+        return this.model.findByIdAndUpdate(idMedico, data, { new: true }
         )
     }
 
     eliminarMedico(idMedico) {
 
-        return this.model
-            .findByIdAndDelete(idMedico)
+        return this.model.findByIdAndDelete(idMedico)
     }
 
     eliminarMedicoSoft(idMedico) {
 
-        return this.model.findByIdAndUpdate(
-            idMedico,
-            {
-                eliminado: true
-            },
-            {
-                new: true
-            }
-        )
+        return this.model.findByIdAndUpdate(idMedico, {eliminado: true}, {new: true})
     }
 
     agregarEspecialidad(idMedico, especialidad) {
