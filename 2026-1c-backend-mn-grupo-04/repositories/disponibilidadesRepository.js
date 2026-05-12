@@ -31,7 +31,7 @@ export class DisponibilidadesRepository {
 
     modificarDisponibilidad(id, data) {
 
-        return this.model.findByIdAndUpdate(id, data, { new: true }
+        return this.model.findByIdAndUpdate(id, data, { returnDocument: 'after' }
         )
     }
 
@@ -42,7 +42,7 @@ export class DisponibilidadesRepository {
 
     eliminarDisponibilidadSoft(id) {
 
-        return this.model.findByIdAndUpdate(id,{eliminado: true}, {new: true})
+        return this.model.findByIdAndUpdate(id,{eliminado: true}, { returnDocument: 'after' })
     }
 
     static instance() {

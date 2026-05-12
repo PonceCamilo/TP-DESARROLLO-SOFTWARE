@@ -24,3 +24,15 @@ export class UsuarioRepetidoError extends UsuarioError {
         super(400, `El nombre de usuario ${nombreUsuario} ya esta en uso, intente con otro nombre`);
     }
 }
+
+export class DatosInvalidosError extends UsuarioError {
+    constructor() {
+        super(400, 'El nombre de usuario es requerido');
+    }
+}
+
+export class UsuarioInexistenteError extends UsuarioError {
+    constructor() {
+        super(400, 'Usuario inexistente');
+    }
+}

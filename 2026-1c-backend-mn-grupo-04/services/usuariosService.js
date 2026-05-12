@@ -1,4 +1,5 @@
 import { UsuariosRepository } from "../repositories/usuariosRepository.js"
+import { UsuariosValidator } from "../validators/usuariosValidator.js"
 
 
 export class UsuariosService {
@@ -20,9 +21,9 @@ export class UsuariosService {
 
 
     crearUsuario(data) {
-        this.usuariosValidator.usuarioUnico(data.nombreUsuario)
 
-        return this.usuariosRepository.crearUsuario(data).then(nuevo => {
+        return this.usuariosValidator.usuarioUnico(data.nombreUsuario).then(() => {
+            this.usuariosRepository.crearUsuario(data)}).then(nuevo => {
             return this.toDTO(nuevo)
         })
     }

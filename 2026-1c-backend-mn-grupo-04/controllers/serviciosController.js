@@ -22,11 +22,13 @@ export class ServiciosController {
     }
 
     modificarEspecialidad(req, res) {
+        this.serviciosValidator.numerosValidos(req.body)
         return this.serviciosService.modificarEspecialidad(req.params.id, req.params.idEspecialidad, req.body)
             .then(especialidad => res.status(200).json(especialidad))
     }
 
     modificarPractica(req, res) {
+        this.serviciosValidator.numerosValidos(req.body)
         return this.serviciosService.modificarPractica(req.params.id, req.params.idPractica, req.body)
             .then(practica => res.status(200).json(practica))
     }
