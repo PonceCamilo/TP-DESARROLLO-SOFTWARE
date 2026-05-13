@@ -26,7 +26,8 @@ export class DisponibilidadesService {
             medicoId: disponibilidad.medicoId,
             diaSemana: disponibilidad.diaSemana,
             horaDesde: disponibilidad.horaDesde,
-            horaHasta: disponibilidad.horaHasta
+            horaHasta: disponibilidad.horaHasta,
+            sede: disponibilidad.sede
         }
     }
 
@@ -55,11 +56,11 @@ export class DisponibilidadesService {
     }
 
     crearDisponibilidad(data) {
-
+        this.disponibilidadesValidator.sedes(data)
         this.disponibilidadesValidator.hora(data)
         return this.disponibilidadesValidator.superposicion(data).then(() => {
             return this.disponibilidadesRepository.crearDisponibilidad(data)}).then(nueva => {
-                return this.turnosService.generarTurnos(nueva).then(() => this.toDTO(nueva))
+             /*   return this.turnosService.generarTurnos(nueva).then(() => */return this.toDTO(nueva) //generar turnos usa un medico que no se de donde lo saca y rompe
             })
     }
 

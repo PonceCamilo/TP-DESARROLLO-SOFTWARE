@@ -62,8 +62,8 @@ const medicoSchema = new mongoose.Schema({
 
     sedes: [
         {
-            type: String,
-            trim: true
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Sede',
         },
     ],
 

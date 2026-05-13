@@ -8,7 +8,7 @@ export class MedicosValidator {
     }
 
     camposCreacion(data) {
-        if (!data.usuario || !data.matricula || !data.nombre)
+        if (!data.usuario || !data.matricula || !data.nombre || !data.sedes )
             throw new MedicoMissingFieldsError(data)
     } //este va en el controller
 
