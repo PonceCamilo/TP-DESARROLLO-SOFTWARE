@@ -27,15 +27,15 @@ export class TurnosValidator {
         if (!Object.values(EstadoTurno).includes(estado)) throw new EstadoTurnoNoDisponible(estado)
     }
 
-    validarConflictoTurnos(turnos, data) {
-        const conflicto = turnos.find((t) =>
-            t.medico.idMedico === data.medico.idMedico
-            && t.fechaHora === data.fechaHora
-            //&& t.hora === data.hora
-        )
-
-        if (conflicto) throw new TurnoSinDisponibilidadError()
-    }
+    //validarConflictoTurnos(turnos, data) {
+    //    const conflicto = turnos.find((t) =>
+    //        t.medico.idMedico === data.medico.idMedico
+    //        && t.fechaHora === data.fechaHora
+    //        //&& t.hora === data.hora
+    //    )
+//
+    //    if (conflicto) throw new TurnoSinDisponibilidadError()
+    //}
 
     validarFechaHora(fechaHora) {
         const fechaHoraLLegada = new Date(fechaHora);

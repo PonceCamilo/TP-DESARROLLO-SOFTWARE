@@ -13,29 +13,81 @@ tags:
 paths:
   /turnos:
     get:
-      summary: Obtiene todos los turnos
+      summary: Obtiene todos los turnos con paginación
       tags:
         - Turnos
       parameters:
-        - in: query
-          name: estado
-          required: false
+        - in: header
+          name: X-User
+          required: true
           schema:
             type: string
-            enum:
-              - DISPONIBLE
-              - RESERVADO
-              - CONFIRMADO
-              - CANCELADO
-              - REALIZADO
-          description: Estado para filtrar los turnos
+            example: "drhouse"
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          description: Número de página.
+          example: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 5
+          description: Cantidad de resultados por página
+          example: 5
+        - in: query
+          name: medico
+          schema:
+            type: string
+          description: Filtar por ID médico.
+          example: "645a1b..."
+        - in: query
+          name: paciente
+          schema:
+            type: string
+          description: Filtrar por ID de paciente
+          example: "645a1b..."
       responses:
         "200":
           description: Lista de turnos obtenida con éxito.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: "645a1b..."
+                  total:
+                    type: integer
+                    description: Total de turnos encontrados
+                    example: 42
+                  page:
+                    type: integer
+                    description: Página actual
+                    example: 1
+                  totalPages:
+                    type: integer
+                    description: Total de páginas
+                    example: 9
     post:
       summary: Crea un nuevo turno
       tags:
         - Turnos
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
       requestBody:
         required: true
         content:
@@ -50,8 +102,9 @@ paths:
                 - practica
               properties:
                 medico:
-                  type: object
+                  type: string
                   description: Datos del médico
+                  example: "645a1b..."
                 fechaHora:
                   type: string
                   format: date-time
@@ -59,26 +112,31 @@ paths:
                   example: "2026-06-01T10:00:00.000Z"
                 sede:
                   type: string
-                  example: "Sede Centro"
+                  example: "645a1b..."
                 especialidad:
                   type: string
-                  example: "Cardiología"
+                  example: "645a1b..."
                 practica:
                   type: string
-                  example: "Electrocardiograma"
+                  example: "645a1b..."
       responses:
         "201":
           description: Turno creado con éxito.
-        "400":
-          description: Datos inválidos o fecha pasada.
         "409":
-          description: El médico ya tiene un turno en ese horario.
+          description: Fecha inválida o fecha pasada.
     delete:
       summary: Elimina todos los turnos registrados
       tags:
         - Turnos
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
       responses:
-        "200":
+        "204":
           description: Todos los turnos fueron eliminados correctamente.
 
   /turnos/muestras:
@@ -86,18 +144,16 @@ paths:
       summary: Carga datos iniciales de turnos
       tags:
         - Turnos
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
       responses:
         "201":
           description: Muestras de turnos cargadas correctamente.
-
-  /turnos/disponibles:
-    get:
-      summary: Genera turnos disponibles para un médico
-      tags:
-        - Turnos
-      responses:
-        "200":
-          description: Lista de turnos disponibles generados según la agenda del médico.
 
   /turnos/{id}:
     get:
@@ -105,6 +161,12 @@ paths:
       tags:
         - Turnos
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: id
           required: true
@@ -121,6 +183,12 @@ paths:
       tags:
         - Turnos
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: id
           required: true
@@ -138,7 +206,6 @@ paths:
                 estado:
                   type: string
                   enum:
-                    - DISPONIBLE
                     - RESERVADO
                     - CONFIRMADO
                     - CANCELADO
@@ -147,7 +214,5 @@ paths:
       responses:
         "200":
           description: Estado del turno modificado correctamente.
-        "400":
-          description: Estado inválido o transición no permitida.
         "404":
-          description: Turno no encontrado.
+          description: Turno no encontrado o estado inválido.
