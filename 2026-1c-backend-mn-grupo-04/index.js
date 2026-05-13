@@ -2,149 +2,236 @@ import { EstadoTurno } from "./enums/estadoTurno.js"
 import { TurnosRepository } from "./repositories/turnosRepository.js"
 
 export function cargarMuestrasTurnos() {
-	const turnosRepository = TurnosRepository.instance()
+    const turnosRepository = TurnosRepository.instance()
 
-	return turnosRepository.borrarTodo().then(() => {
+    return turnosRepository.borrarTodo().then(() => {
         console.log("------ turnos borrados, cargando nuevas muestras...")
 // ─── ARRAY PRINCIPAL ──────────────────────────────────────────────────────────
+
+        // ─── SEDES ───────────────────────────────────────────────────────────────────
+
+        const sedeCentro = { nombre: "Sede Centro", direccion: "Av. Corrientes 1234, CABA" };
+        const sedeNorte  = { nombre: "Sede Norte",  direccion: "Av. Cabildo 2345, CABA" };
+        const sedeSur    = { nombre: "Sede Sur",    direccion: "Av. San Juan 567, CABA" };
+
+// ─── ESPECIALIDADES ───────────────────────────────────────────────────────────
+
+        const espCardiologia     = { nombre: "Cardiologia",    duracion: 30, costo: 12000 };
+        const espClinicaMedica   = { nombre: "Clinica Medica", duracion: 20, costo: 10000 };
+        const espDermatologia    = { nombre: "Dermatologia",   duracion: 25, costo: 11000 };
+        const espTraumatologia   = { nombre: "Traumatologia",  duracion: 30, costo: 13000 };
+        const espGinecologia     = { nombre: "Ginecologia",    duracion: 30, costo: 14000 };
+
+// ─── PRACTICAS ────────────────────────────────────────────────────────────────
+
+        const pracConsultaCardiologica = { nombre: "Consulta cardiologica",       tipo: "Consulta",   duracion: 30, costo: 12000 };
+        const pracECG                  = { nombre: "Electrocardiograma",           tipo: "Estudio",    duracion: 20, costo: 8000  };
+        const pracHolter               = { nombre: "Holter 24hs",                  tipo: "Estudio",    duracion: 20, costo: 18000 };
+        const pracControlGeneral       = { nombre: "Control general",              tipo: "Consulta",   duracion: 20, costo: 10000 };
+        const pracLaboratorio          = { nombre: "Laboratorio de rutina",        tipo: "Estudio",    duracion: 15, costo: 7000  };
+        const pracConsultaDerma        = { nombre: "Consulta dermatologica",       tipo: "Consulta",   duracion: 25, costo: 11000 };
+        const pracExtraccionLunar      = { nombre: "Extraccion de lunar",          tipo: "Procedimiento", duracion: 30, costo: 22000 };
+        const pracConsultaTrauma       = { nombre: "Consulta traumatologica",      tipo: "Consulta",   duracion: 30, costo: 13000 };
+        const pracRadiografiaRodilla   = { nombre: "Radiografia de rodilla",       tipo: "Estudio",    duracion: 20, costo: 15000 };
+        const pracControlGine          = { nombre: "Control ginecologico anual",   tipo: "Consulta",   duracion: 30, costo: 20000 };
+        const pracEcografiaPelvica     = { nombre: "Ecografia pelvica",            tipo: "Estudio",    duracion: 30, costo: 12000 };
+
+// ─── MEDICOS ──────────────────────────────────────────────────────────────────
+
+        const medicoAnaGomez = {
+            usuario: "ana.gomez",
+            matricula: "MP-12345",
+            nombre: "Dra. Ana Gomez",
+            especialidades: [espCardiologia],
+            practica: pracConsultaCardiologica,
+            sedes: [sedeCentro, sedeNorte],
+            disponibilidades: [
+                { diaSemana: "Lunes",    horaInicio: "09:00", horaFin: "13:00" },
+                { diaSemana: "Miercoles", horaInicio: "09:00", horaFin: "17:00" },
+                { diaSemana: "Viernes",  horaInicio: "09:00", horaFin: "13:00" }
+            ],
+            diasAVerDisponibilidades: 30
+        };
+
+        const medicoMartinRuiz = {
+            usuario: "martin.ruiz",
+            matricula: "MP-23456",
+            nombre: "Dr. Martin Ruiz",
+            especialidades: [espClinicaMedica],
+            practica: pracControlGeneral,
+            sedes: [sedeCentro, sedeNorte],
+            disponibilidades: [
+                { diaSemana: "Martes",   horaInicio: "08:00", horaFin: "14:00" },
+                { diaSemana: "Jueves",   horaInicio: "08:00", horaFin: "14:00" }
+            ],
+            diasAVerDisponibilidades: 30
+        };
+
+        const medicoPaulaDiaz = {
+            usuario: "paula.diaz",
+            matricula: "MP-34567",
+            nombre: "Dra. Paula Diaz",
+            especialidades: [espDermatologia],
+            practica: pracConsultaDerma,
+            sedes: [sedeSur, sedeCentro],
+            disponibilidades: [
+                { diaSemana: "Lunes",    horaInicio: "14:00", horaFin: "18:00" },
+                { diaSemana: "Jueves",   horaInicio: "14:00", horaFin: "18:00" }
+            ],
+            diasAVerDisponibilidades: 30
+        };
+
+        const medicoCarlosVega = {
+            usuario: "carlos.vega",
+            matricula: "MP-45678",
+            nombre: "Dr. Carlos Vega",
+            especialidades: [espTraumatologia],
+            practica: pracConsultaTrauma,
+            sedes: [sedeNorte],
+            disponibilidades: [
+                { diaSemana: "Martes",   horaInicio: "10:00", horaFin: "16:00" },
+                { diaSemana: "Sabado",   horaInicio: "09:00", horaFin: "13:00" }
+            ],
+            diasAVerDisponibilidades: 60
+        };
+
+        const medicoValeriaTorres = {
+            usuario: "valeria.torres",
+            matricula: "MP-56789",
+            nombre: "Dra. Valeria Torres",
+            especialidades: [espGinecologia],
+            practica: pracControlGine,
+            sedes: [sedeSur, sedeCentro],
+            disponibilidades: [
+                { diaSemana: "Lunes",    horaInicio: "08:00", horaFin: "12:00" },
+                { diaSemana: "Miercoles", horaInicio: "08:00", horaFin: "12:00" },
+                { diaSemana: "Viernes",  horaInicio: "08:00", horaFin: "12:00" }
+            ],
+            diasAVerDisponibilidades: 90
+        };
+
+// ─── PACIENTES ────────────────────────────────────────────────────────────────
+
+        const pacJuanPerez       = { usuario: "juan.perez",       dni: "30111222", nombre: "Juan Perez",       obraSocial: "OSDE",          plan: "310" };
+        const pacMariaLopez      = { usuario: "maria.lopez",      dni: "31222333", nombre: "Maria Lopez",      obraSocial: "Swiss Medical",  plan: "Platinum" };
+        const pacLucasFernandez  = { usuario: "lucas.fernandez",  dni: "32333444", nombre: "Lucas Fernandez",  obraSocial: "Galeno",         plan: "Plata" };
+        const pacCarlaRomero     = { usuario: "carla.romero",     dni: "33444555", nombre: "Carla Romero",     obraSocial: "IOMA",           plan: "General" };
+        const pacSofiaHerrera    = { usuario: "sofia.herrera",    dni: "34555666", nombre: "Sofia Herrera",    obraSocial: "OSDE",           plan: "210" };
+        const pacAndresMolina    = { usuario: "andres.molina",    dni: "35666777", nombre: "Andres Molina",    obraSocial: "Galeno",         plan: "Oro" };
+        const pacLuciaMendez     = { usuario: "lucia.mendez",     dni: "36777888", nombre: "Lucia Mendez",     obraSocial: "Swiss Medical",  plan: "Gold" };
+
+// ─── MUESTRAS ─────────────────────────────────────────────────────────────────
 
         const muestras = [
             // --- DISPONIBLES ---
             {
-                medico: { idMedico: 103, nombre: "Dra. Paula Diaz" },
+                medico: medicoPaulaDiaz,
                 paciente: null,
-                fechaHora: "2029-04-28T16:00:00",
-                sede: "Sede Sur",
-                especialidad: "Dermatologia",
-                practica: "Consulta dermatologica",
+                fechaHora: new Date("2029-04-28T16:00:00"),
+                sede: sedeSur,
                 estado: EstadoTurno.DISPONIBLE,
                 historialEstados: [EstadoTurno.DISPONIBLE],
                 costo: null
             },
             {
-                idTurno: "6a016d0c5c3b434da808c210",
-                medico: { idMedico: 102, nombre: "Dr. Martin Ruiz" },
+                medico: medicoMartinRuiz,
                 paciente: null,
-                fechaHora: "2029-04-29T09:30:00",
-                sede: "Sede Centro",
-                especialidad: "Clinica Medica",
-                practica: "Laboratorio de rutina",
+                fechaHora: new Date("2029-04-29T09:30:00"),
+                sede: sedeCentro,
                 estado: EstadoTurno.DISPONIBLE,
                 historialEstados: [EstadoTurno.DISPONIBLE],
                 costo: null
             },
             {
-                medico: { idMedico: 104, nombre: "Dr. Carlos Vega" },
+                medico: medicoCarlosVega,
                 paciente: null,
-                fechaHora: "2029-04-30T15:00:00",
-                sede: "Sede Norte",
-                especialidad: "Traumatologia",
-                practica: "Consulta traumatologica",
+                fechaHora: new Date("2029-04-30T15:00:00"),
+                sede: sedeNorte,
                 estado: EstadoTurno.DISPONIBLE,
                 historialEstados: [EstadoTurno.DISPONIBLE],
                 costo: null
             },
             // --- RESERVADOS ---
             {
-                idTurno: '6a0165776f6d7b118e07c1ab',
-                medico: { idMedico: 102, nombre: "Dr. Martin Ruiz" },
-                paciente: { idPaciente: 202, nombre: "Maria Lopez", obraSocial: "Swiss Medical" },
-                fechaHora: "2029-04-24T10:00:00",
-                sede: "Sede Norte",
-                especialidad: "Clinica Medica",
-                practica: "Control general",
+                medico: medicoMartinRuiz,
+                paciente: pacMariaLopez,
+                fechaHora: new Date("2029-04-24T10:00:00"),
+                sede: sedeNorte,
                 estado: EstadoTurno.RESERVADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO],
                 costo: 10000
             },
             {
-                medico: { idMedico: 101, nombre: "Dra. Ana Gomez" },
-                paciente: { idPaciente: 206, nombre: "Andres Molina", obraSocial: "Galeno" },
-                fechaHora: "2029-04-25T11:30:00",
-                sede: "Sede Centro",
-                especialidad: "Cardiologia",
-                practica: "Electrocardiograma",
+                medico: medicoAnaGomez,
+                paciente: pacAndresMolina,
+                fechaHora: new Date("2029-04-25T11:30:00"),
+                sede: sedeCentro,
                 estado: EstadoTurno.RESERVADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO],
                 costo: 8000
             },
             {
-                medico: { idMedico: 105, nombre: "Dra. Valeria Torres" },
-                paciente: { idPaciente: 207, nombre: "Lucia Mendez", obraSocial: "Swiss Medical" },
-                fechaHora: "2029-04-26T08:30:00",
-                sede: "Sede Sur",
-                especialidad: "Ginecologia",
-                practica: "Control ginecologico anual",
+                medico: medicoValeriaTorres,
+                paciente: pacLuciaMendez,
+                fechaHora: new Date("2029-04-26T08:30:00"),
+                sede: sedeSur,
                 estado: EstadoTurno.RESERVADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO],
                 costo: 20000
             },
             // --- CONFIRMADOS ---
             {
-                medico: { idMedico: 101, nombre: "Dra. Ana Gomez" },
-                paciente: { idPaciente: 201, nombre: "Juan Perez", obraSocial: "OSDE" },
-                fechaHora: "2029-04-22T09:00:00",
-                sede: "Sede Centro",
-                especialidad: "Cardiologia",
-                practica: "Consulta cardiologica",
+                medico: medicoAnaGomez,
+                paciente: pacJuanPerez,
+                fechaHora: new Date("2029-04-22T09:00:00"),
+                sede: sedeCentro,
                 estado: EstadoTurno.CONFIRMADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO],
                 costo: 12000
             },
             {
-                medico: { idMedico: 104, nombre: "Dr. Carlos Vega" },
-                paciente: { idPaciente: 205, nombre: "Sofia Herrera", obraSocial: "OSDE" },
-                fechaHora: "2029-04-23T14:30:00",
-                sede: "Sede Norte",
-                especialidad: "Traumatologia",
-                practica: "Radiografia de rodilla",
+                medico: medicoCarlosVega,
+                paciente: pacSofiaHerrera,
+                fechaHora: new Date("2029-04-23T14:30:00"),
+                sede: sedeNorte,
                 estado: EstadoTurno.CONFIRMADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO],
                 costo: 15000
             },
             // --- REALIZADOS ---
             {
-                medico: { idMedico: 102, nombre: "Dr. Martin Ruiz" },
-                paciente: { idPaciente: 204, nombre: "Carla Romero", obraSocial: "IOMA" },
-                fechaHora: "2029-04-15T08:00:00",
-                sede: "Sede Norte",
-                especialidad: "Clinica Medica",
-                practica: "Control general",
+                medico: medicoMartinRuiz,
+                paciente: pacCarlaRomero,
+                fechaHora: new Date("2029-04-15T08:00:00"),
+                sede: sedeNorte,
                 estado: EstadoTurno.REALIZADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO, EstadoTurno.REALIZADO],
                 costo: 14000
             },
             {
-                medico: { idMedico: 101, nombre: "Dra. Ana Gomez" },
-                paciente: { idPaciente: 201, nombre: "Juan Perez", obraSocial: "OSDE" },
-                fechaHora: "2029-04-10T11:00:00",
-                sede: "Sede Centro",
-                especialidad: "Cardiologia",
-                practica: "Holter 24hs",
+                medico: medicoAnaGomez,
+                paciente: pacJuanPerez,
+                fechaHora: new Date("2029-04-10T11:00:00"),
+                sede: sedeCentro,
                 estado: EstadoTurno.REALIZADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO, EstadoTurno.REALIZADO],
                 costo: 18000
             },
             // --- CANCELADOS ---
             {
-
-                medico: { idMedico: 103, nombre: "Dra. Paula Diaz" },
-                paciente: { idPaciente: 203, nombre: "Lucas Fernandez", obraSocial: "Galeno" },
-                fechaHora: "2029-04-21T13:00:00",
-                sede: "Sede Sur",
-                especialidad: "Dermatologia",
-                practica: "Extraccion de lunar",
+                medico: medicoPaulaDiaz,
+                paciente: pacLucasFernandez,
+                fechaHora: new Date("2029-04-21T13:00:00"),
+                sede: sedeSur,
                 estado: EstadoTurno.CANCELADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CANCELADO],
                 costo: 22000
             },
             {
-                medico: { idMedico: 105, nombre: "Dra. Valeria Torres" },
-                paciente: { idPaciente: 204, nombre: "Carla Romero", obraSocial: "IOMA" },
-                fechaHora: "2029-04-20T10:00:00",
-                sede: "Sede Centro",
-                especialidad: "Ginecologia",
-                practica: "Ecografia pelvica",
+                medico: medicoValeriaTorres,
+                paciente: pacCarlaRomero,
+                fechaHora: new Date("2029-04-20T10:00:00"),
+                sede: sedeCentro,
                 estado: EstadoTurno.CANCELADO,
                 historialEstados: [EstadoTurno.DISPONIBLE, EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO, EstadoTurno.CANCELADO],
                 costo: 12000

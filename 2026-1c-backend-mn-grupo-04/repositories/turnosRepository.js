@@ -7,8 +7,39 @@ export class TurnosRepository {
 
     constructor(){
         this.turnos = [];
-        this.sigId = 1;
         this.model = TurnoModel;
+        this.sigId = 1
+        this.sigIdMedico = 1
+        this._medicoIds = new Map() // usuario -> idMedico
+    }
+
+    _asignarIdSecuencial(data = {}) {
+        const idTurno = data.idTurno == null ? this.sigId : Number(data.idTurno)
+
+        if (!Number.isNaN(idTurno) && idTurno >= this.sigId) {
+            this.sigId = idTurno + 1
+        }
+
+        return idTurno
+    }
+
+    _prepararTurnoParaGuardar(data) {
+        const turno = data?.toObject ? data.toObject() : { ...data }
+
+        if (turno.fechaHora) turno.fechaHora = new Date(turno.fechaHora)
+        turno.idTurno = this._asignarIdSecuencial(turno)
+
+        // Asignar idMedico incremental, mismo medico siempre recibe el mismo id
+        if (turno.medico) {
+            const key = turno.medico.usuario
+            if (!this._medicoIds.has(key)) {
+                this._medicoIds.set(key, this.sigIdMedico++)
+            }
+            turno.medico = { ...turno.medico, idMedico: this._medicoIds.get(key) }
+        }
+
+        delete turno._id
+        return turno
     }
 
 
@@ -26,25 +57,27 @@ export class TurnosRepository {
         }));
     }
 
+    crearNuevoTurno(data){
+        const turnoData = this._prepararTurnoParaGuardar({
+            medico: data.medico,
+            fechaHora: data.fechaHora,
+            sede: data.sede,
+            especialidad: data.especialidad,
+            practica: data.practica,
+            estado: data.estado || EstadoTurno.DISPONIBLE,
+            historialEstados: data.historialEstados || [data.estado || EstadoTurno.DISPONIBLE],
+            paciente: data.paciente || null,
+            costo: data.costo || null
+        })
 
-
- /*
-    obtenerTurnos(filtros = {}){
-        return this.model.find(filtros)
+        return TurnoModel.create(turnoData)
     }
 
-    obtenerTurnoPorId(idTurno){
-        const query = { _id: idTurno }
+    obtenerTurnoPorId(idTurno) {
+        const query = {_id: idTurno}
 
         return this.model.findById(query)
-    }*/
-/*
-    obtenerTurnosPorIdMedico(idMedico){
-        return new Promise((resolve) => {
-            resolve(this.turnos.filter(turno => turno.medico === idMedico))
-        })
     }
-*/
     /**
      * Elimina todos los documentos de la colección de turnos.
      * Útil para limpiar el entorno antes de ejecutar tests o cargar semillas.
@@ -58,6 +91,7 @@ export class TurnosRepository {
         const query = data.idTurno ? { _id: data.idTurno } : { _id: new this.model()._id }
         if(data.fechaHora) data.fechaHora = new Date(data.fechaHora)
 
+
         return this.model.findOneAndUpdate(
             query,
             data,
@@ -69,32 +103,27 @@ export class TurnosRepository {
     }
 /*
     reservarTurno(idTurno, paciente, costo){
-        return new Promise((resolve) => {
-            const turno = this.turnos.find(turno => turno.idTurno === idTurno)
+        return TurnoModel.findOne({ idTurno: Number(idTurno) }).then(turno => {
             turno.paciente = paciente
             turno.estado = EstadoTurno.RESERVADO
             turno.historialEstados = [...turno.historialEstados, EstadoTurno.RESERVADO]
             turno.costo = costo
-            resolve(turno)
+            return this.guardarTurno(turno)
         })
     }
 */
     /*
     modificarEstadoTurno(idTurno, estado) {
-        return new Promise((resolve) => {
-            const turno = this.turnos.find(turno => turno.idTurno === idTurno)
+        return TurnoModel.findOne({ idTurno: Number(idTurno) }).then(turno => {
             turno.estado = estado
             turno.historialEstados = [...turno.historialEstados, estado]
-            resolve(turno)
+            return this.guardarTurno(turno)
         })
     }
 */
     /*
-    eliminarTurno(idTurno) {
-        return new Promise((resolve) => {
-            this.turnos = this.turnos.filter(turno => turno.idTurno !== idTurno);
-            resolve(this.turnos);
-        });
+    eliminarTurno(idTurno){
+        return TurnoModel.findOneAndDelete({ idTurno: Number(idTurno) }).exec()
     }
 */
     obtenerTurnosEntreFechas(nombreUsuario, desde, hasta) {

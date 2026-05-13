@@ -1,11 +1,19 @@
-import { TurnosService } from "../services/turnosService.js";
-import { Turno } from "../models/turno.js"
-import {TurnoNotFoundError} from "../errors/turnoErrors.js";
+import {Turno} from "../models/turno.js";
 import {EstadoTurno} from "../enums/estadoTurno.js";
+import {Medico} from "../models/medico.js";
+import {Practica} from "../models/practica.js";
+import {Especialidad} from "../models/especialidad.js";
+import {Paciente} from "../models/paciente.js";
+import {TurnosService} from "../services/turnosService.js";
+import {Usuario} from "../models/usuario.js";
+import {DisponibilidadHoraria} from "../models/DisponibilidadHoraria.js";
+import {TurnoSinDisponibilidadError} from "../errors/turnoErrors.js";
+import {TurnoNotFoundError} from "../errors/turnoErrors.js";
 
 describe("TurnosService", () => {
     let turnosService;
     let mockTurnosRepository;
+    let mockTurnosValidator;
 
     beforeEach(() => {
         jest.clearAllMocks();
@@ -18,8 +26,10 @@ describe("TurnosService", () => {
             crearNuevoTurno: jest.fn()
         };
 
-        const mockTurnosValidator = {
+        mockTurnosValidator = {
             validarConflictoTurnos: jest.fn(),
+            validarExistenciaTurno: jest.fn(),
+            validarIdTurnosEnviados: jest.fn(),
             validarDisponibilidadTurno: jest.fn(),
             validarTurnoCancelable: jest.fn(),
             validarTurnoConfirmable: jest.fn(),
@@ -33,43 +43,60 @@ describe("TurnosService", () => {
     });
 
     const turno1 = new Turno(
-        1,                                     // idTurno
-        { idMedico: 101, nombre: "Dra. Ana Gomez" },
-    "2030-09-22T09:00:00",
-        "Sede Centro",
-        "Cardiologia",
-        "Consulta cardiologica",
-        EstadoTurno.DISPONIBLE,
-        [EstadoTurno.DISPONIBLE],
-        null,
-        null
+        new Medico(
+            new Usuario(1, "ana.gomez", "hashed_pw"),
+            "MP-12345",
+            "Dra. Ana Gomez",
+            [new Especialidad("Cardiologia", 30, 12000)],
+            new Practica("Consulta cardiologica", "consulta", 30, 12000),
+            ["Sede Centro", "Sede Norte"],
+            [new DisponibilidadHoraria({medicoId: 101, diaSemana: "Lunes", horaDesde: "09:00", horaHasta: "13:00" })],
+            30
+        ),
+        "2030-09-22T09:00:00",
+        "Sede Centro"
     );
+    turno1.idTurno = 1;
 
     const turno2 = new Turno(
-        2,                                     // idTurno
-        { idMedico: 104, nombre: "Dr. Carlos Vega" },
-    "2029-04-23T14:30:00",
-        "Sede Norte",
-        "Traumatologia",
-        "Radiografia de rodilla",
-        EstadoTurno.CONFIRMADO,
-        [EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO],
-        { idPaciente: 205, nombre: "Sofia Herrera", obraSocial: "OSDE" },
-        22000                                     // costo
+        new Medico(
+            new Usuario("carlos.vega", "hashed_pw"),
+            "MP-45678",
+            "Dr. Carlos Vega",
+            [new Especialidad("Traumatologia", 30, 13000)],
+            new Practica("Consulta traumatologica", "consulta", 30, 13000),
+            ["Sede Norte"],
+            [new DisponibilidadHoraria({ id: 2, medicoId: 104, diaSemana: "Martes", horaDesde: "10:00", horaHasta: "16:00" })],
+            60
+        ),
+        "2026-06-23T14:30:00",
+        "Sede Norte"
     );
+    turno2.estado = EstadoTurno.CONFIRMADO;
+    turno2.historialEstados = [EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO];
+    turno2.paciente = new Paciente(new Usuario("sofia.herrera", "hashed_pw"), "32456789", "Sofia Herrera", "OSDE", "210");
+    turno2.costo = 15000;
+    turno2.idTurno = 2;
 
     const turno3 = new Turno(
-        3,                                     // idTurno
-        { idMedico: 105, nombre: "Dra. Valeria Torres" },
-    "2029-04-26T08:30:00",
-        "Sede Sur",
-        "Ginecologia",
-        "Control ginecologico anual",
-        EstadoTurno.RESERVADO,
-        [EstadoTurno.RESERVADO],
-        { idPaciente: 207, nombre: "Lucia Mendez", obraSocial: "Swiss Medical" },
-        15000                                     // costo
+        new Medico(
+            new Usuario("valeria.torres", "hashed_pw"),
+            "MP-56789",
+            "Dra. Valeria Torres",
+            [new Especialidad("Ginecologia", 30, 14000)],
+            new Practica("Control ginecologico anual", "consulta", 30, 20000),
+            ["Sede Sur", "Sede Centro"],
+            [new DisponibilidadHoraria({ id: 3, medicoId: 105, diaSemana: "Viernes", horaDesde: "08:00", horaHasta: "12:00" })],
+            90
+        ),
+        "2029-04-26T08:30:00",
+        "Sede Sur"
     );
+    turno3.estado = EstadoTurno.RESERVADO;
+    turno3.historialEstados = [EstadoTurno.RESERVADO];
+    turno3.paciente = new Paciente(new Usuario("lucia.mendez", "hashed_pw"), "40123456", "Lucia Mendez", "Swiss Medical", "SMG Gold");
+    turno3.costo = 20000;
+    turno3.idTurno = 3;
 
     const turnosAgendados = [turno1, turno2, turno3];
 

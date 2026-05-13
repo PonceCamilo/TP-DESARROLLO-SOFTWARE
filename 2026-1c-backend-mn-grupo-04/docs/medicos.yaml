@@ -1,0 +1,314 @@
+openapi: 3.0.1
+info:
+  title: API Médicos
+  version: "1.0.0"
+
+servers:
+  - url: http://localhost:3000
+
+tags:
+  - name: Medicos
+    description: Gestión de médicos
+  - name: Servicios
+    description: Gestión de especialidades y prácticas de un médico
+
+paths:
+  /medicos:
+    get:
+      summary: Lista todos los médicos
+      tags:
+        - Medicos
+      responses:
+        "200":
+          description: Lista de médicos obtenida con éxito.
+    post:
+      summary: Crea un nuevo médico
+      tags:
+        - Medicos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - usuario
+                - matricula
+                - nombre
+                - sedes
+              properties:
+                usuario:
+                  type: string
+                  example: "drhouse"
+                matricula:
+                  type: string
+                  description: Exactamente 4 dígitos numéricos
+                  example: "1234"
+                nombre:
+                  type: string
+                  example: "Gregory House"
+                sedes:
+                  type: array
+                  items:
+                    type: string
+                  example: ["Sede Centro"]
+      responses:
+        "201":
+          description: Médico creado con éxito.
+        "400":
+          description: Faltan campos requeridos o matrícula inválida (debe ser 4 dígitos).
+        "409":
+          description: Usuario o matrícula ya existente.
+
+  /medicos/{id}:
+    get:
+      summary: Obtiene un médico por su ID
+      tags:
+        - Medicos
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: ID del médico a buscar
+      responses:
+        "200":
+          description: Datos del médico encontrados.
+        "404":
+          description: Médico no encontrado.
+    patch:
+      summary: Modifica los datos de un médico
+      tags:
+        - Medicos
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                usuario:
+                  type: string
+                matricula:
+                  type: string
+                  description: Exactamente 4 dígitos numéricos
+                nombre:
+                  type: string
+      responses:
+        "200":
+          description: Médico actualizado correctamente.
+        "400":
+          description: Matrícula inválida.
+        "404":
+          description: Médico no encontrado.
+    delete:
+      summary: Elimina un médico del sistema
+      tags:
+        - Medicos
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Médico eliminado con éxito.
+        "404":
+          description: Médico no encontrado.
+
+  /medicos/{id}/servicios/especialidad:
+    post:
+      summary: Crea una nueva especialidad para un médico
+      tags:
+        - Servicios
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: ID del médico
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nombre
+              properties:
+                nombre:
+                  type: string
+                  example: "Cardiología"
+      responses:
+        "201":
+          description: Especialidad creada con éxito.
+        "400":
+          description: Falta el campo nombre.
+        "404":
+          description: Médico no encontrado.
+
+  /medicos/{id}/servicios/especialidad/{idEspecialidad}:
+    patch:
+      summary: Modifica una especialidad de un médico
+      tags:
+        - Servicios
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: idEspecialidad
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre:
+                  type: string
+                  example: "Neurología"
+      responses:
+        "200":
+          description: Especialidad actualizada correctamente.
+        "404":
+          description: Médico o especialidad no encontrada.
+    delete:
+      summary: Elimina una especialidad de un médico
+      tags:
+        - Servicios
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: idEspecialidad
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Especialidad eliminada con éxito.
+        "404":
+          description: Médico o especialidad no encontrada.
+
+  /medicos/{id}/servicios/practica:
+    post:
+      summary: Crea una nueva práctica médica para un médico
+      tags:
+        - Servicios
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: ID del médico
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nombre
+                - tipo
+                - duracion
+                - costo
+              properties:
+                nombre:
+                  type: string
+                  example: "Electrocardiograma"
+                tipo:
+                  type: string
+                  example: "diagnóstico"
+                duracion:
+                  type: integer
+                  description: Duración en minutos, debe ser mayor a 0
+                  example: 30
+                costo:
+                  type: number
+                  description: Debe ser mayor a 0
+                  example: 5000
+      responses:
+        "201":
+          description: Práctica creada con éxito.
+        "400":
+          description: Faltan campos requeridos, duración o costo inválidos.
+        "404":
+          description: Médico no encontrado.
+
+  /medicos/{id}/servicios/practica/{idPractica}:
+    patch:
+      summary: Modifica una práctica de un médico
+      tags:
+        - Servicios
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: idPractica
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre:
+                  type: string
+                tipo:
+                  type: string
+                duracion:
+                  type: integer
+                  description: Debe ser mayor a 0
+                costo:
+                  type: number
+                  description: Debe ser mayor a 0
+      responses:
+        "200":
+          description: Práctica actualizada correctamente.
+        "404":
+          description: Médico o práctica no encontrada.
+    delete:
+      summary: Elimina una práctica de un médico
+      tags:
+        - Servicios
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: idPractica
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Práctica eliminada con éxito.
+        "404":
+          description: Médico o práctica no encontrada.

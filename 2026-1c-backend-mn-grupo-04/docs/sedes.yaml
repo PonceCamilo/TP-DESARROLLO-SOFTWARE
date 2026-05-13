@@ -1,0 +1,73 @@
+openapi: 3.0.1
+info:
+  title: API Sedes
+  version: "1.0.0"
+
+servers:
+  - url: http://localhost:3000
+
+tags:
+  - name: Sedes
+    description: Gestión de sedes médicas
+
+paths:
+  /sedes:
+    post:
+      summary: Crea una nueva sede
+      tags:
+        - Sedes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nombre
+                - direccion
+              properties:
+                nombre:
+                  type: string
+                  example: "Sede Centro"
+                direccion:
+                  type: string
+                  example: "Av. Corrientes 1234"
+      responses:
+        "201":
+          description: Sede creada correctamente.
+        "400":
+          description: Faltan campos requeridos o la sede ya existe.
+
+  /sedes/{idMedico}:
+    patch:
+      summary: Asigna una sede existente a un médico
+      tags:
+        - Sedes
+      parameters:
+        - in: path
+          name: idMedico
+          required: true
+          schema:
+            type: string
+          description: ID del médico al que se le asigna la sede
+          example: "645a1b..."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+              properties:
+                id:
+                  type: string
+                  description: ID de la sede a asignar
+                  example: "645a1b..."
+      responses:
+        "200":
+          description: Sede asignada al médico correctamente.
+        "400":
+          description: Falta el campo id.
+        "404":
+          description: Médico o sede no encontrada.
