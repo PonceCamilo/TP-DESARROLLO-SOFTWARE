@@ -8,19 +8,19 @@ servers:
 
 tags:
   - name: Medicos
-    description: Gestión de médicos
+    description: Gestion de medicos
   - name: Servicios
-    description: Gestión de especialidades y prácticas de un médico
+    description: Gestion de especialidades y prácticas de un medico
 
 paths:
   /medicos:
     get:
-      summary: Lista todos los médicos
+      summary: Lista todos los medicos
       tags:
         - Medicos
       responses:
         "200":
-          description: Lista de médicos obtenida con éxito.
+          description: Lista de medicos obtenida con exito.
     post:
       summary: Crea un nuevo médico
       tags:

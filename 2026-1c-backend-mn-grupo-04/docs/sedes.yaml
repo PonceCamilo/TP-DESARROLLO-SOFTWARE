@@ -8,7 +8,7 @@ servers:
 
 tags:
   - name: Sedes
-    description: Gestión de sedes médicas
+    description: Gestion de sedes medicas
 
 paths:
   /sedes:
@@ -40,7 +40,7 @@ paths:
 
   /sedes/{idMedico}:
     patch:
-      summary: Asigna una sede existente a un médico
+      summary: Asigna una sede existente a un medico
       tags:
         - Sedes
       parameters:
@@ -49,7 +49,7 @@ paths:
           required: true
           schema:
             type: string
-          description: ID del médico al que se le asigna la sede
+          description: ID del medico al que se le asigna la sede
           example: "645a1b..."
       requestBody:
         required: true
@@ -66,8 +66,8 @@ paths:
                   example: "645a1b..."
       responses:
         "200":
-          description: Sede asignada al médico correctamente.
+          description: Sede asignada al medico correctamente.
         "400":
           description: Falta el campo id.
         "404":
-          description: Médico o sede no encontrada.
+          description: Medico o sede no encontrada.
