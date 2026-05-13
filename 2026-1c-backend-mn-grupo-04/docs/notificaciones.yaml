@@ -18,6 +18,12 @@ paths:
       tags:
         - Notificaciones
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: user
           required: true
@@ -37,6 +43,12 @@ paths:
       tags:
         - Notificaciones
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: user
           required: true
@@ -56,6 +68,12 @@ paths:
       tags:
         - Notificaciones
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: idNotificacion
           required: true

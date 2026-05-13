@@ -16,6 +16,13 @@ paths:
       summary: Crea una nueva sede
       tags:
         - Sedes
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
       requestBody:
         required: true
         content:
@@ -44,6 +51,12 @@ paths:
       tags:
         - Sedes
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: idMedico
           required: true

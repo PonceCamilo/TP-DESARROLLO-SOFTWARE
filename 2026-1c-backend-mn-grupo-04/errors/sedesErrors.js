@@ -14,8 +14,8 @@ export class SedeMissingFieldsError extends SedeError {
 }
 
 export class SedeNotFoundError extends SedeError {
-    constructor(nombre) {
-        super(404, `La sede ${nombre} no existe`);
+    constructor() {
+        super(404, `La sede ingresada no existe`);
     }
 }
 
