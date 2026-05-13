@@ -1,15 +1,18 @@
 import { DisponibilidadMissingFieldsError, DiaSemanaNotFoundError, HorariosError, SuperposicionDeDisponibilidadesError } from "../errors/disponibilidadesErrors.js"
 import { DiaSemana } from "../enums/diaSemana.js"
 import { DisponibilidadesRepository } from "../repositories/disponibilidadesRepository.js"
+import { MedicosRepository } from "../repositories/medicosRepository.js"
 
 export class DisponibilidadesValidator {
 
-    constructor({ disponibilidadesRepository = DisponibilidadesRepository.instance() } = {} ){
+    constructor({ disponibilidadesRepository = DisponibilidadesRepository.instance(),
+                medicosRepository = MedicosRepository.instance()} = {} ){
         this.disponibilidadesRepository = disponibilidadesRepository
+        this.medicosRepository = medicosRepository
     }
 
     camposCreacion(data) {
-        if (!data.medicoId || !data.diaSemana || !data.horaDesde || !data.horaHasta)
+        if (!data.medicoId || !data.diaSemana || !data.horaDesde || !data.horaHasta || !data.sede )
             throw new DisponibilidadMissingFieldsError(data)
     } //este va en el controller
 
@@ -38,6 +41,16 @@ export class DisponibilidadesValidator {
             const conflicto = this.hayConflicto(data, disponibilidades)
             if (conflicto) throw new SuperposicionDeDisponibilidadesError(conflicto)
         })
+    }
+
+    sedes(data) {
+        return this.medicosRepository.obtenerMedicoPorId(data.medicoId).then(medico => {
+                const tieneSede = medico.sedes.some(sedeId => sedeId.equals(data.sede))
+
+                if (!tieneSede) {
+                    throw new Error("El médico no trabaja en esa sede")
+                }
+            })
     }
 
     static instance() {
