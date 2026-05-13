@@ -8,12 +8,13 @@ servers:
 
 tags:
   - name: Notificaciones
-    description: Gestión de notificaciones de usuarios
+    description: Gestion de notificaciones de usuarios
 
 paths:
+
   /notificaciones/{user}:
     get:
-      summary: Obtiene las notificaciones no leídas de un usuario
+      summary: Obtiene las notificaciones no leidas de un usuario
       tags:
         - Notificaciones
       parameters:
@@ -26,13 +27,13 @@ paths:
           example: "drhouse"
       responses:
         "200":
-          description: Lista de notificaciones no leídas obtenida con éxito.
+          description: Lista de notificaciones no leidas obtenida con exito.
         "404":
           description: Usuario no encontrado.
 
   /notificaciones/leidas/{user}:
     get:
-      summary: Obtiene las notificaciones leídas de un usuario
+      summary: Obtiene las notificaciones leidas de un usuario
       tags:
         - Notificaciones
       parameters:
@@ -45,13 +46,13 @@ paths:
           example: "drhouse"
       responses:
         "200":
-          description: Lista de notificaciones leídas obtenida con éxito.
+          description: Lista de notificaciones leidas obtenida con exito.
         "404":
           description: Usuario no encontrado.
 
   /notificaciones/{idNotificacion}:
     patch:
-      summary: Marca una notificación como leída
+      summary: Marca una notificacion como leida
       tags:
         - Notificaciones
       parameters:
@@ -60,10 +61,10 @@ paths:
           required: true
           schema:
             type: string
-          description: ID de la notificación a marcar como leída
+          description: ID de la notificacion a marcar como leida
           example: "645a1b..."
       responses:
         "200":
-          description: Notificación marcada como leída correctamente.
+          description: Notificacion marcada como leida correctamente.
         "404":
-          description: Notificación no encontrada.
+          description: Notificacion no encontrada.

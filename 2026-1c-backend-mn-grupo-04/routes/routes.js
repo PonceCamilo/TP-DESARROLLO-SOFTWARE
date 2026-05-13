@@ -10,9 +10,12 @@ import sedesRoutes from "./sedesRoutes.js";
 
 const router = express.Router()
 
+router.use(express.json())
+router.use(express.urlencoded({ extended: true }))
+
 router.use(healthRouter)
 router.use("/docs", swaggerRoutes)
-router.use('/disponibilidad', disponibilidadesRoutes);
+router.use('/disponibilidades', disponibilidadesRoutes);
 router.use('/turnos', turnosRoutes);
 router.use('/medicos', medicosRoutes);
 router.use('/notificaciones', notificacionesRoutes);

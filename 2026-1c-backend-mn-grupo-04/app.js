@@ -6,7 +6,13 @@ import swaggerUi from 'swagger-ui-express'
 
 const app = express()
 
-const swaggerOptions = {
+app.use(express.json())
+app.use(router)
+app.use(ErrorHandler)
+
+export default app
+
+/*const swaggerOptions = {
     definition: {
         openapi: '3.0.0',
         info: {
@@ -29,4 +35,4 @@ app.use(router)
 
 app.use(ErrorHandler)
 
-export default app
+export default app*/

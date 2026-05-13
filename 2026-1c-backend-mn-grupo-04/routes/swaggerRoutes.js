@@ -23,13 +23,13 @@ const options = {
     swaggerOptions: {
         urls: [
             { url: "/docs/disponibilidades.yaml", name: "Disponibilidades" },
-            { url: "/docs/medicos.yaml", name: "Médicos y Servicios" },
+            { url: "/docs/medicos.yaml", name: "Medicos" },
             { url: "/docs/notificaciones.yaml", name: "Notificaciones" },
             { url: "/docs/sedes.yaml", name: "Sedes" },
             { url: "/docs/turnos.yaml", name: "Turnos" },
             { url: "/docs/usuarios.yaml", name: "Usuarios" }
         ],
-        supportedSubmitMethods: []
+       // supportedSubmitMethods: []
     }
 }
 
