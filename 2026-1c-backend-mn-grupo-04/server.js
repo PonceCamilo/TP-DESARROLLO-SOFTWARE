@@ -18,15 +18,15 @@ const HOST = 'localhost';
  */
 
 function iniciarServidor() {
-    return connectDB()
-        //.then(() => cargarMuestrasTurnos())
+
+    return MongoDBClient.connect()
         .then(() => {
             console.log("Mongo conectado")
 
-            return cargarMuestrasTurnos()
+          /*  return cargarMuestrasTurnos()
         })
         .then(() => {
-
+*/
             app.listen(PORT, HOST, () => {
                 console.log(
                     "El servidor arrancó correctamente en el puerto " + PORT

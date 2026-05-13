@@ -108,6 +108,14 @@ export class MedicosRepository {
         )
     }
 
+    insertarSede(medicoId, sedeId){
+        return this.model.findByIdAndUpdate(
+            medicoId,
+            { $push: { sedes: sedeId } },
+            { returnDocument: 'after' }
+        )
+    }
+
     static instance() {
 
         this._instance ||= new this()
