@@ -10,7 +10,13 @@ export class TurnosController {
     }
 
     obtenerTurnos(req, res){
-        return this.turnosService.obtenerTurnos(req.params).then(turnos => {
+        const { page, limit, ...query} = req.query;
+        
+        return this.turnosService.obtenerTurnos(query, page, limit).then(turnos => {
+            return res.status(200).json(turnos)
+        })
+
+        return this.turnosService.obtenerTurnos(req.query).then(turnos => {
             return res.status(200).json(turnos)
         })
     }
@@ -24,11 +30,11 @@ export class TurnosController {
         })
     }
 
-    generarTurnosParaMedico(req, res) {
-        return this.turnosService.generarTurnosParaMedico(req.body.servicio, req.body.medico).then(slots => {
-            return res.status(200).json(slots)
-        })
-    }
+    // generarTurnosParaMedico(req, res) {
+    //     return this.turnosService.generarTurnosParaMedico(req.body.servicio, req.body.medico).then(slots => { //se podría pasar a req.query
+    //         return res.status(200).json(slots)
+    //     })
+    // }
 
     crearNuevoTurno(req, res){
         this.turnosValidator.validarFechaHora(req.body.fechaHora)

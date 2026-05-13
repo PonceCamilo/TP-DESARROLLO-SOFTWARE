@@ -59,9 +59,10 @@ export class DisponibilidadesService {
         this.disponibilidadesValidator.sedes(data)
         this.disponibilidadesValidator.hora(data)
         return this.disponibilidadesValidator.superposicion(data).then(() => {
-            return this.disponibilidadesRepository.crearDisponibilidad(data)}).then(nueva => {
-             /*   return this.turnosService.generarTurnos(nueva).then(() => */return this.toDTO(nueva) //generar turnos usa un medico que no se de donde lo saca y rompe
-            })
+            return this.disponibilidadesRepository.crearDisponibilidad(data)
+        }).then(nueva => {
+                return this.turnosService.generarTurnos(nueva).then(() => this.toDTO(nueva))
+        })
     }
 
     modificarDisponibilidad(id, data) {
@@ -72,7 +73,7 @@ export class DisponibilidadesService {
             if (!modificada) {throw new DisponibilidadNotFoundError(id)}
 
             return this.toDTO(modificada)
-            })
+        })
     }
 
     eliminarDisponibilidad(id) {

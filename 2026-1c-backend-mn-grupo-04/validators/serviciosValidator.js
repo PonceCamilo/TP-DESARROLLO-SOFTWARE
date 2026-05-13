@@ -16,8 +16,8 @@ export class ServiciosValidator {
     }
 
     numerosValidos(data){
-        if (data.duracion|| data.duracion <= 0) throw new DuracionInvalidaError()
-        if (data.costo|| data.costo <= 0) throw new CostoInvalidaError()
+        if (data.duracion && data.duracion <= 0) throw new DuracionInvalidaError()
+        if (data.costo && data.costo <= 0) throw new CostoInvalidoError()
     }
 
     static instance() {

@@ -11,6 +11,24 @@ export class TurnosRepository {
         this.model = TurnoModel;
     }
 
+
+    obtenerTurnos(filtros = {}, page = 1, limit = 5) {
+        const skip = (page - 1) * limit;
+
+        return Promise.all([
+            this.model.find(filtros).skip(skip).limit(limit),
+            this.model.countDocuments(filtros)
+        ]).then(([data, total]) => ({
+            data,
+            total,
+            page,
+            totalPages: Math.ceil(total / limit)
+        }));
+    }
+
+
+
+ /*
     obtenerTurnos(filtros = {}){
         return this.model.find(filtros)
     }
@@ -19,14 +37,14 @@ export class TurnosRepository {
         const query = { _id: idTurno }
 
         return this.model.findById(query)
-    }
-
+    }*/
+/*
     obtenerTurnosPorIdMedico(idMedico){
         return new Promise((resolve) => {
             resolve(this.turnos.filter(turno => turno.medico === idMedico))
         })
     }
-
+*/
     /**
      * Elimina todos los documentos de la colección de turnos.
      * Útil para limpiar el entorno antes de ejecutar tests o cargar semillas.
@@ -49,7 +67,7 @@ export class TurnosRepository {
             }
         )
     }
-
+/*
     reservarTurno(idTurno, paciente, costo){
         return new Promise((resolve) => {
             const turno = this.turnos.find(turno => turno.idTurno === idTurno)
@@ -60,7 +78,8 @@ export class TurnosRepository {
             resolve(turno)
         })
     }
-
+*/
+    /*
     modificarEstadoTurno(idTurno, estado) {
         return new Promise((resolve) => {
             const turno = this.turnos.find(turno => turno.idTurno === idTurno)
@@ -69,14 +88,15 @@ export class TurnosRepository {
             resolve(turno)
         })
     }
-
+*/
+    /*
     eliminarTurno(idTurno) {
         return new Promise((resolve) => {
             this.turnos = this.turnos.filter(turno => turno.idTurno !== idTurno);
             resolve(this.turnos);
         });
     }
-
+*/
     obtenerTurnosEntreFechas(nombreUsuario, desde, hasta) {
 
         return this.model.find({fechaHora: {$gte: desde, $lte: hasta}

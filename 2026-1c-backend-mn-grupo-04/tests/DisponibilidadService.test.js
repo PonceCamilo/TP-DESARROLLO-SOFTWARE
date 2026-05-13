@@ -42,14 +42,16 @@ describe("DisponibilidadesService", () => {
         medicoId: 10,
         diaSemana: "LUNES",
         horaDesde: "10:00",
-        horaHasta: "12:00"
+        horaHasta: "12:00",
+        sede: "6a03dd7f83c9ae0d26bd8d11"
     })
     const disponibilidad2 = new DisponibilidadHoraria({
         id: 2,
         medicoId: 20,
         diaSemana: "MARTES",
         horaDesde: "19:00",
-        horaHasta: "23:00"
+        horaHasta: "23:00",
+        sede: "6a03dd7f83c9ae0d26bd8d11"
     })
 
     const disponibilidad3 = new DisponibilidadHoraria({
@@ -57,7 +59,8 @@ describe("DisponibilidadesService", () => {
         medicoId: 10,
         diaSemana: "MARTES",
         horaDesde: "10:00",
-        horaHasta: "12:00"
+        horaHasta: "12:00",
+        sede: "6a03dd7f83c9ae0d26bd8d11"
     })
 
     const disponibilidades = [disponibilidad1, disponibilidad2]
