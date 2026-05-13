@@ -17,6 +17,12 @@ paths:
       tags:
         - Disponibilidades
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: medicoId
           required: true
@@ -26,8 +32,6 @@ paths:
       responses:
         "200":
           description: Disponibilidades del médico encontradas.
-        "404":
-          description: Médico no encontrado.
 
   /disponibilidades/{id}:
     get:
@@ -35,6 +39,12 @@ paths:
       tags:
         - Disponibilidades
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: id
           required: true
@@ -50,6 +60,12 @@ paths:
       tags:
         - Disponibilidades
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: id
           required: true
@@ -92,6 +108,12 @@ paths:
       tags:
         - Disponibilidades
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: id
           required: true
@@ -108,6 +130,13 @@ paths:
       summary: Obtiene todas las disponibilidades horarias
       tags:
         - Disponibilidades
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
       responses:
         "200":
           description: Lista de disponibilidades obtenida con éxito.
@@ -115,6 +144,13 @@ paths:
       summary: Crea una nueva disponibilidad horaria para un médico
       tags:
         - Disponibilidades
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
       requestBody:
         required: true
         content:

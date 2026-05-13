@@ -66,7 +66,7 @@ export class DisponibilidadesService {
     }
 
     modificarDisponibilidad(id, data) {
-        this.disponibilidadesValidator.diaDeSemana(data)
+        this.disponibilidadesValidator.hora(data)
 
         return this.disponibilidadesRepository.modificarDisponibilidad(id, data).then(modificada => {
 

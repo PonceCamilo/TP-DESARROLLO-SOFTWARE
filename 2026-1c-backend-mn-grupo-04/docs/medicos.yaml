@@ -18,6 +18,13 @@ paths:
       summary: Lista todos los medicos
       tags:
         - Medicos
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
       responses:
         "200":
           description: Lista de medicos obtenida con exito.
@@ -25,6 +32,13 @@ paths:
       summary: Crea un nuevo médico
       tags:
         - Medicos
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
       requestBody:
         required: true
         content:
@@ -51,14 +65,14 @@ paths:
                   type: array
                   items:
                     type: string
-                  example: ["Sede Centro"]
+                  example: []
       responses:
         "201":
           description: Médico creado con éxito.
         "400":
           description: Faltan campos requeridos o matrícula inválida (debe ser 4 dígitos).
         "409":
-          description: Usuario o matrícula ya existente.
+          description: Usuario repetido o matrícula ya existente.
 
   /medicos/{id}:
     get:
@@ -66,6 +80,12 @@ paths:
       tags:
         - Medicos
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: id
           required: true
@@ -82,6 +102,12 @@ paths:
       tags:
         - Medicos
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: id
           required: true
@@ -113,6 +139,12 @@ paths:
       tags:
         - Medicos
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: id
           required: true
@@ -130,6 +162,12 @@ paths:
       tags:
         - Servicios
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: id
           required: true
@@ -162,6 +200,12 @@ paths:
       tags:
         - Servicios
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: id
           required: true
@@ -192,6 +236,12 @@ paths:
       tags:
         - Servicios
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: id
           required: true
@@ -214,6 +264,12 @@ paths:
       tags:
         - Servicios
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: id
           required: true
@@ -260,6 +316,12 @@ paths:
       tags:
         - Servicios
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: id
           required: true
@@ -297,6 +359,12 @@ paths:
       tags:
         - Servicios
       parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
         - in: path
           name: id
           required: true

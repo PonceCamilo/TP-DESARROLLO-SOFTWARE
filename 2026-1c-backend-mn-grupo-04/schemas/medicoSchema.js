@@ -80,6 +80,7 @@ const medicoSchema = new mongoose.Schema({
 medicoSchema.pre(/^find/, function(next) {
 
     this.populate("disponibilidades")
+    this.populate("sedes")
 })
 
 medicoSchema.loadClass(Medico);
