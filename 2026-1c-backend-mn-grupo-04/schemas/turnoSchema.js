@@ -29,7 +29,7 @@ const TurnoSchema = new Schema({
     },
     paciente: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Paciente',
+        ref: 'Usuario',
         required: false
     },
     estado: {
