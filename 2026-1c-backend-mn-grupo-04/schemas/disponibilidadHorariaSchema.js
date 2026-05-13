@@ -3,7 +3,7 @@ import { DisponibilidadHoraria } from '../models/DisponibilidadHoraria.js';
 
 const disponibilidadSchema = new mongoose.Schema({
     medicoId:{
-        type: Number,
+        type: mongoose.Schema.Types.ObjectId,
         required: true,
     },
     diaSemana:{

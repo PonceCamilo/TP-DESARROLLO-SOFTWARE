@@ -20,13 +20,13 @@ export class TurnosRepository {
 
         return this.model.findById(query)
     }
-
+/*
     obtenerTurnosPorIdMedico(idMedico){
         return new Promise((resolve) => {
             resolve(this.turnos.filter(turno => turno.medico === idMedico))
         })
     }
-
+*/
     /**
      * Elimina todos los documentos de la colección de turnos.
      * Útil para limpiar el entorno antes de ejecutar tests o cargar semillas.
@@ -49,7 +49,7 @@ export class TurnosRepository {
             }
         )
     }
-
+/*
     reservarTurno(idTurno, paciente, costo){
         return new Promise((resolve) => {
             const turno = this.turnos.find(turno => turno.idTurno === idTurno)
@@ -60,7 +60,8 @@ export class TurnosRepository {
             resolve(turno)
         })
     }
-
+*/
+    /*
     modificarEstadoTurno(idTurno, estado) {
         return new Promise((resolve) => {
             const turno = this.turnos.find(turno => turno.idTurno === idTurno)
@@ -69,14 +70,15 @@ export class TurnosRepository {
             resolve(turno)
         })
     }
-
+*/
+    /*
     eliminarTurno(idTurno) {
         return new Promise((resolve) => {
             this.turnos = this.turnos.filter(turno => turno.idTurno !== idTurno);
             resolve(this.turnos);
         });
     }
-
+*/
     static instance() {
         this._instance ||= new this();
 

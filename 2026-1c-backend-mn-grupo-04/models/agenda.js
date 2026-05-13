@@ -50,14 +50,14 @@ export class Agenda {
     }*/
 
     // 1. Ahora recibimos la especialidad también
-    generarTurnos(disponibiliad, medico, duracion, diasAGenerar = 30) {
+    generarTurnos(disponibilidad, medico, duracion, diasAGenerar = 30) {
         const turnosGenerados = [];
 
         const hoy = new Date();
         const diasEnum = ["DOMINGO", "LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SABADO"];
 
-        const horaDesdeEnMins = this._parsearHora(disponibiliad.horaDesde).horas * 60 + this._parsearHora(disponibiliad.horaDesde).minutos;
-        const horaHastaEnMins = this._parsearHora(disponibiliad.horaHasta).horas * 60 + this._parsearHora(disponibiliad.horaHasta).minutos;
+        const horaDesdeEnMins = this._parsearHora(disponibilidad.horaDesde).horas * 60 + this._parsearHora(disponibilidad.horaDesde).minutos;
+        const horaHastaEnMins = this._parsearHora(disponibilidad.horaHasta).horas * 60 + this._parsearHora(disponibilidad.horaHasta).minutos;
 
         for (let i = 0; i < diasAGenerar; i++) {
             const fechaActual = new Date(hoy);
@@ -77,7 +77,7 @@ export class Agenda {
                     fechaConHora.setHours(horas, minutos, 0, 0);
 
                     const nuevoTurno = new Turno({
-                        medico: medico,
+                        medico: disponibilidad.medicoId,
                         paciente: null,
                         fechaHora: fechaConHora.toISOString(),
                         sede: disponibilidad.sede,
@@ -96,6 +96,9 @@ export class Agenda {
     }
 
     generarTurnosSegun(disponibilidad) {
+        if(!disponibilidad) {
+            throw new Error('fallo aca 2')
+        }
         return this.medicosService.obtenerMedicoPorId(disponibilidad.medicoId).then(medico => {
             let duracionTotal = 0
             medico.practicas.forEach(p => {

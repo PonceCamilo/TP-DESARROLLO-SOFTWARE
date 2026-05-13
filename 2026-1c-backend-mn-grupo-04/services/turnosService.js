@@ -50,14 +50,16 @@ export class TurnosService{
     }
 
     generarTurnos(disponibilidad) {
-        const nuevosTurnos = this.agenda.generarTurnosSegun(disponibilidad)
-
-        const promesasNuevosTurnos = nuevosTurnos.map(turno => {
-            return this.turnosRepository.guardarTurno(turno)
-        })
-
-        return Promise.all(promesasNuevosTurnos).then(turnos => {
-            return turnos.map(turno => this.toDTO(turno))
+        if(!disponibilidad) {
+            throw new Error('fallo aca')
+        }
+        return this.agenda.generarTurnosSegun(disponibilidad).then(turnos => {
+            const promesasNuevosTurnos = turnos.map(turno => {
+                return this.turnosRepository.guardarTurno(turno)
+            })
+            return Promise.all(promesasNuevosTurnos).then(turnos => {
+                return turnos.map(turno => this.toDTO(turno))
+            })
         })
     }
 

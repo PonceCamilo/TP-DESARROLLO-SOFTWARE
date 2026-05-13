@@ -58,9 +58,10 @@ export class DisponibilidadesService {
 
         this.disponibilidadesValidator.hora(data)
         return this.disponibilidadesValidator.superposicion(data).then(() => {
-            return this.disponibilidadesRepository.crearDisponibilidad(data)}).then(nueva => {
+            return this.disponibilidadesRepository.crearDisponibilidad(data)
+        }).then(nueva => {
                 return this.turnosService.generarTurnos(nueva).then(() => this.toDTO(nueva))
-            })
+        })
     }
 
     modificarDisponibilidad(id, data) {
@@ -71,7 +72,7 @@ export class DisponibilidadesService {
             if (!modificada) {throw new DisponibilidadNotFoundError(id)}
 
             return this.toDTO(modificada)
-            })
+        })
     }
 
     eliminarDisponibilidad(id) {
