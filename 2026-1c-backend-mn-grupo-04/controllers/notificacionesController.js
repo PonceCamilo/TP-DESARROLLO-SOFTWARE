@@ -6,12 +6,12 @@ export class NotificacionesController{
     }
 
     obtenerNotificacionesLeidas(req, res){
-        return this.notificacionesService.obtenerNotificacionesLeidas(req.params.user)
+        return this.notificacionesService.obtenerNotificacionesLeidas(req.user)
             .then(notificaciones => res.status(200).json(notificaciones))
     }
 
     obtenerNotificacionesNoLeidas(req, res){
-        return this.notificacionesService.obtenerNotificacionesNoLeidas(req.params.user)
+        return this.notificacionesService.obtenerNotificacionesNoLeidas(req.user)
             .then(notificaciones => res.status(200).json(notificaciones))
     }
 

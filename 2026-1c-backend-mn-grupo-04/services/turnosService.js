@@ -36,7 +36,7 @@ export class TurnosService{
     }
 
 
-    obtenerTurnos(filtros, page, limit) {
+    obtenerTurnos(filtros, page = 1, limit = 5) {
         return this.turnosRepository.obtenerTurnos(filtros, page, limit).then(({ data, total, page, totalPages }) => ({
             data: data.map(turno => this.toDTO(turno)),
             total,

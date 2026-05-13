@@ -11,7 +11,7 @@ export class TurnosController {
 
     obtenerTurnos(req, res){
         const { page, limit, ...query} = req.query;
-        
+
         return this.turnosService.obtenerTurnos(query, page, limit).then(turnos => {
             return res.status(200).json(turnos)
         })
@@ -59,6 +59,25 @@ export class TurnosController {
 
         return this.turnosService.modificarEstadoTurno(req.params.id, req.body,req.user).then(turno => {
             return res.status(200).json(turno)
+        })
+    }
+
+    obtenerTurnosPorIdMedico(req, res) {
+        return this.turnosService.obtenerTurnosPorIdMedico(req.params.id).then(turnos => {
+            return res.status(200).json(turnos)
+        })
+    }
+
+    cargarMuestras(req, res) {
+        const turnos = req.body  // array
+        return Promise.all(
+            turnos.map(turno => this.turnosService.crearNuevoTurno(turno))
+        ).then(resultado => res.status(201).json(resultado))
+    }
+
+    borrarTodo(req, res) {
+        return this.turnosService.borrarTodo().then(() => {
+            return res.status(204).send()
         })
     }
 

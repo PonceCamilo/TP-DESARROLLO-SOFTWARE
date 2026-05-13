@@ -1,0 +1,153 @@
+openapi: 3.0.1
+info:
+  title: API Turnos
+  version: "1.0.0"
+
+servers:
+  - url: http://localhost:3000
+
+tags:
+  - name: Turnos
+    description: Gestión de turnos médicos
+
+paths:
+  /turnos:
+    get:
+      summary: Obtiene todos los turnos
+      tags:
+        - Turnos
+      parameters:
+        - in: query
+          name: estado
+          required: false
+          schema:
+            type: string
+            enum:
+              - DISPONIBLE
+              - RESERVADO
+              - CONFIRMADO
+              - CANCELADO
+              - REALIZADO
+          description: Estado para filtrar los turnos
+      responses:
+        "200":
+          description: Lista de turnos obtenida con éxito.
+    post:
+      summary: Crea un nuevo turno
+      tags:
+        - Turnos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - medico
+                - fechaHora
+                - sede
+                - especialidad
+                - practica
+              properties:
+                medico:
+                  type: object
+                  description: Datos del médico
+                fechaHora:
+                  type: string
+                  format: date-time
+                  description: Debe ser una fecha futura
+                  example: "2026-06-01T10:00:00.000Z"
+                sede:
+                  type: string
+                  example: "Sede Centro"
+                especialidad:
+                  type: string
+                  example: "Cardiología"
+                practica:
+                  type: string
+                  example: "Electrocardiograma"
+      responses:
+        "201":
+          description: Turno creado con éxito.
+        "400":
+          description: Datos inválidos o fecha pasada.
+        "409":
+          description: El médico ya tiene un turno en ese horario.
+    delete:
+      summary: Elimina todos los turnos registrados
+      tags:
+        - Turnos
+      responses:
+        "200":
+          description: Todos los turnos fueron eliminados correctamente.
+
+  /turnos/muestras:
+    post:
+      summary: Carga datos iniciales de turnos
+      tags:
+        - Turnos
+      responses:
+        "201":
+          description: Muestras de turnos cargadas correctamente.
+
+  /turnos/disponibles:
+    get:
+      summary: Genera turnos disponibles para un médico
+      tags:
+        - Turnos
+      responses:
+        "200":
+          description: Lista de turnos disponibles generados según la agenda del médico.
+
+  /turnos/{id}:
+    get:
+      summary: Obtiene un turno por su ID
+      tags:
+        - Turnos
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: ID del turno a buscar
+      responses:
+        "200":
+          description: Datos del turno encontrados con éxito.
+        "404":
+          description: Turno no encontrado.
+    patch:
+      summary: Modifica el estado de un turno
+      tags:
+        - Turnos
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - estado
+              properties:
+                estado:
+                  type: string
+                  enum:
+                    - DISPONIBLE
+                    - RESERVADO
+                    - CONFIRMADO
+                    - CANCELADO
+                    - REALIZADO
+                  example: "CANCELADO"
+      responses:
+        "200":
+          description: Estado del turno modificado correctamente.
+        "400":
+          description: Estado inválido o transición no permitida.
+        "404":
+          description: Turno no encontrado.

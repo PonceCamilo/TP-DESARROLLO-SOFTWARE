@@ -1,5 +1,6 @@
 import express from "express"
 import healthRouter from "./healthRoutes.js"
+import swaggerRoutes from "./swaggerRoutes.js";
 import disponibilidadesRoutes from "./disponibilidadesRoutes.js"
 import turnosRoutes from "./turnosRoutes.js";
 import medicosRoutes from "./medicosRoutes.js";
@@ -10,6 +11,7 @@ import sedesRoutes from "./sedesRoutes.js";
 const router = express.Router()
 
 router.use(healthRouter)
+router.use("/docs", swaggerRoutes)
 router.use('/disponibilidad', disponibilidadesRoutes);
 router.use('/turnos', turnosRoutes);
 router.use('/medicos', medicosRoutes);

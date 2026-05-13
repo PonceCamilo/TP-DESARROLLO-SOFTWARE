@@ -1,6 +1,6 @@
 import { DisponibilidadesService } from "../services/disponibilidadesService.js"
 import { DisponibilidadHoraria } from "../models/DisponibilidadHoraria.js"
-import { DisponibilidadNotFoundError, DisponibilidadDeMedicoNotFoundError, DiaSemanaNotFoundError } from "../errors/disponibilidadesErrors.js"
+import { DisponibilidadNotFoundError, DisponibilidadDeMedicoNotFoundError } from "../errors/disponibilidadesErrors.js"
 
 jest.mock("../repositories/disponibilidadesRepository.js")
 
@@ -9,6 +9,7 @@ describe("DisponibilidadesService", () => {
     let disponibilidadesService
     let mockDisponibilidadesRepository
     let mockDisponibilidadesValidator
+    let mockTurnosService
 
     beforeEach(() => {
         jest.clearAllMocks()
@@ -26,14 +27,20 @@ describe("DisponibilidadesService", () => {
         mockDisponibilidadesValidator = {
             hora: jest.fn(),
             diaDeSemana: jest.fn(),
-            superposicion: jest.fn().mockResolvedValue()
+            superposicion: jest.fn().mockResolvedValue(),
+            sedes: jest.fn().mockResolvedValue()
+        }
+
+        mockTurnosService = {
+            generarTurnos: jest.fn().mockResolvedValue()
         }
 
         mockDisponibilidadesRepository.instance.mockReturnValue(mockDisponibilidadesRepository)
 
         disponibilidadesService = new DisponibilidadesService({
             disponibilidadesRepository: mockDisponibilidadesRepository,
-            disponibilidadesValidator: mockDisponibilidadesValidator
+            disponibilidadesValidator: mockDisponibilidadesValidator,
+            turnosService: mockTurnosService
         })
     })
 

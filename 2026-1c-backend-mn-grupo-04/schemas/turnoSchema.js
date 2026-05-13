@@ -19,7 +19,7 @@ const TurnoSchema = new Schema({
     },
     especialidad: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Practica',
+        ref: 'Especialidad',
         required: false
     },
     practica: {
