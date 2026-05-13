@@ -13,8 +13,8 @@ export class TurnosService{
         this.agenda = agenda
     }
 
-    obtenerTurnos() {
-        return this.turnosRepository.obtenerTurnos()
+    obtenerTurnos(filtros) {
+        return this.turnosRepository.obtenerTurnos(filtros)
     }
 
     obtenerTurnoPorId(idTurno) {
