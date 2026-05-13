@@ -5,7 +5,7 @@ import {EstadoTurno} from "../enums/estadoTurno.js";
 import {Agenda} from "../models/agenda.js";
 import {NivelDeCobertura} from "../enums/nivelDeCobertura.js";
 import {PacientesService} from "./pacientesService.js";
-import {ParametrosInvalidosError} from "../errors/turnoErrors.js";
+import {ParametrosInvalidosError, TurnoNotFoundError} from "../errors/turnoErrors.js";
 import {UsuarioSinPermisosError} from "../errors/usuariosErrors.js";
 
 export class TurnosService{
@@ -81,8 +81,11 @@ export class TurnosService{
     }
 
     crearNuevoTurno(data) {
-        return this.turnosRepository.obtenerTurnos({}).then(turnos => {
-            this.turnosValidator.validarConflictoTurnos(turnos, data)
+        return this.turnosRepository.obtenerTurnos({}).then(resultado/*turnos*/ => {
+
+            const arrayDeTurnos = resultado.data ? resultado.data : resultado;
+
+            this.turnosValidator.validarConflictoTurnos(arrayDeTurnos/*turnos*/, data)
 
             return this.turnosRepository.guardarTurno(data).then(turno => {
                 return this.toDTO(turno)
@@ -182,6 +185,15 @@ export class TurnosService{
 
             return turno
         })
+    }
+
+    obtenerTurnoPorId(idTurno) {
+        return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
+            if (!turno) {
+                throw new TurnoNotFoundError();
+            }
+            return this.toDTO(turno);
+        });
     }
 
 

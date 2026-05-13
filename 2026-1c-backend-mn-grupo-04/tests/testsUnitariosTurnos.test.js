@@ -23,7 +23,7 @@ describe("TurnosService", () => {
             obtenerTurnoPorId: jest.fn(),
             reservarTurno: jest.fn(),
             modificarEstadoTurno: jest.fn(),
-            crearNuevoTurno: jest.fn()
+            guardarTurno: jest.fn()
         };
 
         mockTurnosValidator = {
@@ -36,10 +36,17 @@ describe("TurnosService", () => {
             validarTurnoRealizable: jest.fn()
         };
 
+        const mockNotificacionesService = {
+            crearNotificacion: jest.fn().mockResolvedValue(true),
+            generarMensajeCancelado: jest.fn().mockReturnValue("Cancelado")
+        };
+
         turnosService = new TurnosService({
             turnosRepository: mockTurnosRepository,
-            turnosValidator: mockTurnosValidator
+            turnosValidator: mockTurnosValidator,
+            notificacionesService: mockNotificacionesService
         });
+        jest.spyOn(turnosService, 'toDTO').mockImplementation(t => t);
     });
 
     const turno1 = new Turno(
@@ -107,22 +114,26 @@ describe("TurnosService", () => {
     });
 
     it('Crea un turno correctamente y devuelve el turno con el id asignado', () => {
-        mockTurnosRepository.obtenerTurnos.mockResolvedValue([])
-        mockTurnosRepository.crearNuevoTurno.mockResolvedValue(turno1)  // ✅ CORRECTO
+        mockTurnosRepository.obtenerTurnos.mockResolvedValue([{ data: [] }])
+        mockTurnosRepository.guardarTurno.mockResolvedValue(turno1)
 
-        return turnosService.guardarTurno(turno1).then(result => {
-            expect(mockTurnosRepository.crearNuevoTurno).toHaveBeenCalledTimes(1);
+        return turnosService.crearNuevoTurno(turno1).then(result => {
+            expect(mockTurnosRepository.guardarTurno).toHaveBeenCalledTimes(1);
             expect(result).toEqual(turno1)
         })
     });
 
     it('Falla si se intenta crear un turno en un horario no disponible', () => {
-        mockTurnosRepository.obtenerTurnos.mockResolvedValue(turnosAgendados)
+        mockTurnosRepository.obtenerTurnos.mockResolvedValue({ data: turnosAgendados })
 
-        return turnosService.guardarTurno(turno1).catch(error => {
+        mockTurnosValidator.validarConflictoTurnos.mockImplementation(() => {
+            throw new Error('El medico no tiene disponibilidad en esa fecha y hora.');
+        });
+
+        return turnosService.crearNuevoTurno(turno1).catch(error => {
             expect(error).toBeInstanceOf(Error);
             expect(error.message).toEqual('El medico no tiene disponibilidad en esa fecha y hora.')
-            expect(mockTurnosRepository.crearNuevoTurno).toHaveBeenCalledTimes(0);
+            expect(mockTurnosRepository.guardarTurno).toHaveBeenCalledTimes(0);
         })
     })
 
@@ -146,9 +157,12 @@ describe("TurnosService", () => {
 
     it("Cancela el turno correctamente por id", () => {
         mockTurnosRepository.obtenerTurnoPorId.mockResolvedValue(turno2);
-        mockTurnosRepository.modificarEstadoTurno.mockResolvedValue(turno2);
+        mockTurnosRepository.guardarTurno.mockResolvedValue(turno2);
 
-        return turnosService.modificarEstadoTurno(2, 'CANCELADO').then(result => {
+        const data = { estado: 'CANCELADO', motivo: 'Motivo de prueba' };
+        const usuarioMock = { tipoUsuario: 'PACIENTE', nombreUsuario: 'sofia.herrera' };
+
+        return turnosService.modificarEstadoTurno(2, data, usuarioMock).then(result => {
             expect(result).toEqual(turno2)
         })
     })
