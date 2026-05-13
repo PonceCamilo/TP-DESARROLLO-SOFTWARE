@@ -3,7 +3,7 @@ import { DisponibilidadHoraria } from '../models/DisponibilidadHoraria.js';
 
 const disponibilidadSchema = new mongoose.Schema({
     medicoId:{
-        type: Number,
+        type: String,
         required: true,
     },
     diaSemana:{
@@ -18,7 +18,10 @@ const disponibilidadSchema = new mongoose.Schema({
         type: String,
         required: true
     },
-
+    sede: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Sede',
+    },
     //ESTO ES PARA EL SOFT DELETE
     eliminado: {
         type: Boolean,

@@ -77,6 +77,12 @@ export class TurnosRepository {
         });
     }
 
+    obtenerTurnosEntreFechas(nombreUsuario, desde, hasta) {
+
+        return this.model.find({fechaHora: {$gte: desde, $lte: hasta}
+        })
+    }
+
     static instance() {
         this._instance ||= new this();
 

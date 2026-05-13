@@ -36,3 +36,9 @@ export class UsuarioInexistenteError extends UsuarioError {
         super(400, 'Usuario inexistente');
     }
 }
+
+export class UsuarioSinPermisosError extends UsuarioError {
+    constructor() {
+        super(403, 'El usuario no tienes permisos para realizar esta accion');
+    }
+}

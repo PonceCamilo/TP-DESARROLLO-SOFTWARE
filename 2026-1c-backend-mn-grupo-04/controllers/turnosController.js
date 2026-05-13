@@ -47,10 +47,11 @@ export class TurnosController {
     }
 
     modificarEstadoTurno(req, res) {
+
         this.turnosValidator.validarExistenciaEstadoTurno(req.body.estado)
         this.turnosValidator.validarExistenciaTurno(req.params.id)
 
-        return this.turnosService.modificarEstadoTurno(req.params.id, req.body).then(turno => {
+        return this.turnosService.modificarEstadoTurno(req.params.id, req.body,req.user).then(turno => {
             return res.status(200).json(turno)
         })
     }

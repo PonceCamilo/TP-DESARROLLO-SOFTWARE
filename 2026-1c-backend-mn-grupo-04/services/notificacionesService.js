@@ -53,6 +53,45 @@ export class NotificacionesService {
         return this.usuariosRepository.crearNotificacion(destinatario, notificacion)
     }
 
+    generarMensajeCambioTurno(data) {
+
+        let cambios = []
+
+        if (data.estado) {
+            cambios.push(`cambiar el estado del turno a ${data.estado}`)
+        }
+
+        if (data.fechaHora) {
+            cambios.push(`cambiar la fecha y horario a ${data.fechaHora}`)
+        }
+
+        if (data.sede) {
+            cambios.push(`cambiar la sede`)
+        }
+
+        if (data.practica) {
+            cambios.push(`cambiar la práctica`)
+        }
+
+        return `Estimado paciente, el médico desea ${cambios.join(", ")}`
+    }
+
+    generarMensajeReservaMedico(turno) {
+
+        return `Estimado médico, se le asignó un nuevo turno. Paciente: ${turno.paciente.nombre}. Fecha: ${turno.fechaHora}. 
+        Sede: ${turno.sede.nombre}. Especialidad: ${turno.medico.especialidad.nombre}. Practica: ${turno.medico.practica.nombre}`
+    }
+
+    generarMensajeReservaPaciente(turno) {
+
+        return `Estimado paciente, su turno fue reservado correctamente. Médico: ${turno.medico.nombre}. Fecha: ${turno.fechaHora}. Sede: ${turno.sede.nombre}`
+    }
+
+    generarMensajeCancelado(turno, motivo){
+        return `Se ha cancelado el turno del dia ${turno.fechaHora}, con el medico ${turno.medico.nombre}, en la sede ${turno.sede.nombre}. Motivo de cancelacion: ${motivo}`
+    }
+
+
     static instance() {
 
         this._instance ||= new this()
