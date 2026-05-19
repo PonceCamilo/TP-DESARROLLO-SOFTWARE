@@ -7,6 +7,7 @@ import medicosRoutes from "./medicosRoutes.js";
 import notificacionesRoutes from "./notificacionesRoutes.js";
 import usuariosRoutes from "./usuariosRoutes.js";
 import sedesRoutes from "./sedesRoutes.js";
+import pacientesRoutes from "./pacientesRoutes.js";
 
 const router = express.Router()
 
@@ -21,6 +22,7 @@ router.use('/medicos', medicosRoutes);
 router.use('/notificaciones', notificacionesRoutes);
 router.use('/usuarios', usuariosRoutes);
 router.use('/sedes', sedesRoutes);
+router.use('/pacientes', pacientesRoutes);
 
 
 export default router
