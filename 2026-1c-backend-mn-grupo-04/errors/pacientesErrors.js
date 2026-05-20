@@ -29,7 +29,7 @@ export class DniInvalidoError extends PacienteError {
 
 export class UsuarioDuplicadoError extends PacienteError {
     constructor(usuario) {
-        super(409, `el usuario ${usuario} ya existe`);
+        super(409, `El usuario ${usuario} ya existe`);
     }
 }
 
