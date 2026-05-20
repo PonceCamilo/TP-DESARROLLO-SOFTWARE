@@ -1,20 +1,29 @@
 import mongoose from "mongoose";
-import {ObraSocial} from "../models/obraSocial.js";
+import { ObraSocial } from "../models/obraSocial.js";
 
-export const ObraSocialSchema = mongoose.Schema({
-    nombre: String,
-    idPaciente: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Paciente',
-        required: true
+export const ObraSocialSchema = new mongoose.Schema(
+    {
+        nombre: {
+            type: String,
+            required: true,
+            unique: true,
+            trim: true
+        }
     },
-    planes: {
-        type: [mongoose.Schema.Types.ObjectId],
-        ref: 'Plan',
-        required: true
+    {
+        timestamps: true,
+        toJSON: { virtuals: true },
+        toObject: { virtuals: true }
     }
-})
+);
 
-ObraSocialSchema.loadClass(ObraSocial)
+// virtual populate de planes, para mostrarlo pero que no se guarde aca
+ObraSocialSchema.virtual("planes", {
+    ref: "Plan",
+    localField: "_id",
+    foreignField: "obraSocialId"
+});
 
-export const ObraSocialModel = mongoose.model('ObraSocial', ObraSocialSchema)
+ObraSocialSchema.loadClass(ObraSocial);
+
+export const ObraSocialModel = mongoose.model("ObraSocial", ObraSocialSchema);

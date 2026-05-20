@@ -1,20 +1,57 @@
 import mongoose from "mongoose";
-import {Plan} from "../models/plan.js";
+import { Plan } from "../models/plan.js";
 
-const PlanSchema = new mongoose.Schema({
-    nombre: String,
-    coberturasServicios: [{
-        servicio: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: 'Practica',
-        },
-        nivelCobertura: {
+export const PlanSchema = new mongoose.Schema(
+    {
+        nombre: {
             type: String,
-            enum: ["TOTAL", "PARCIAL", "NO_CUBIERTA"]
-        }
-    }]
-})
+            required: true,
+            trim: true
+        },
 
-PlanSchema.loadClass(Plan)
+        obraSocialId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "ObraSocial",
+            required: true
+        },
 
-export const PlanModel = mongoose.model('Plan', PlanSchema)
+        coberturasEspecialidades: [
+            {
+                especialidadId: {
+                    type: mongoose.Schema.Types.ObjectId,
+                    ref: "Especialidad",
+                    required: true
+                },
+
+                nivelCobertura: {
+                    type: String,
+                    enum: ["TOTAL", "PARCIAL", "NO_CUBIERTA"],
+                    required: true
+                }
+            }
+        ],
+
+        coberturasPracticas: [
+            {
+                practicaId: {
+                    type: mongoose.Schema.Types.ObjectId,
+                    ref: "Practica",
+                    required: true
+                },
+
+                nivelCobertura: {
+                    type: String,
+                    enum: ["TOTAL", "PARCIAL", "NO_CUBIERTA"],
+                    required: true
+                }
+            }
+        ]
+    },
+    {
+        timestamps: true
+    }
+);
+
+PlanSchema.loadClass(Plan);
+
+export const PlanModel = mongoose.model("Plan", PlanSchema);

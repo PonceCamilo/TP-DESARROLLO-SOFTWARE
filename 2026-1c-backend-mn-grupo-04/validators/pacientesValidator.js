@@ -1,6 +1,11 @@
 import { PacienteMissingFieldsError, DniInvalidoError, UsuarioDuplicadoError, DniDuplicadoError } from "../errors/pacientesErrors.js"
+import {PacientesRepository} from "../repositories/pacientesRepository.js";
 
 export class PacientesValidator {
+
+    constructor({ pacientesRepository = PacientesRepository.instance() } = {} ){
+        this.pacientesRepository = pacientesRepository
+    }
 
     camposCreacion(data) {
         if (!data.nombre || !data.usuario || !data.dni)
@@ -17,7 +22,7 @@ export class PacientesValidator {
         }
     }
 
-    dniUnico(data){
+    usuarioUnico(data){
         if(data.usuario) {
             return this.pacientesRepository
                 .obtenerPorUsuario(data.usuario)
