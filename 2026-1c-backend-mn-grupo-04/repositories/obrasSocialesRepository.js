@@ -37,6 +37,10 @@ export class ObrasSocialesRepository {
         return this.model.findByIdAndUpdate(idObraSocial, {eliminado: true}, { returnDocument: 'after' })
     }
 
+    obtenerPorNombre(nombre){
+        return this.model.findOne({ nombre })
+    }
+
     static instance(){
         this._instance ||= new this();
 
