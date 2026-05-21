@@ -34,17 +34,13 @@ export class ObrasSocialesService {
     crearObraSocial(data){
         return this.obrasSocialesValidator.nombreUnico(data).then(() => {
             return this.obrasSocialesRepository.crearObraSocial(data)
-        }).then(nuevo => {
-            return this.toDTO(nuevo)
+        }).then(nueva => {
+            return this.toDTO(nueva)
         })
     }
 
     modificarObraSocial(id, data){
-        this.obrasSocialesValidator.dniValido(data)
-
-        return this.obrasSocialesValidator.dniUnico(data).then(() => {
-            return this.obrasSocialesValidator.usuarioUnico(data)
-        }).then(() => {
+        return this.obrasSocialesValidator.nombreUnico(data).then(() => {
             return this.obrasSocialesRepository.modificarObraSocial(id, data)
         }).then(modificada => {
             if (!modificada) {throw new ObraSocialNotFoundError(id)}
@@ -59,5 +55,4 @@ export class ObrasSocialesService {
             return this.toDTO(eliminada)
         })
     }
-
 }
