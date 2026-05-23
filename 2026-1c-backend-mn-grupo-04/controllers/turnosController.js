@@ -12,6 +12,8 @@ export class TurnosController {
     obtenerTurnos(req, res){
         const { page, limit, ...query} = req.query;
 
+        this.turnosValidator.validarFiltrosTurnos(query);
+
         return this.turnosService.obtenerTurnos(query, page, limit).then(turnos => {
             return res.status(200).json(turnos)
         })
