@@ -26,7 +26,12 @@ const TurnoSchema = new Schema({
             required: true
         }
     },
-    especialidad: String,
+    especialidad: {
+        nombre:{
+            type: String,
+            trim: true
+        }
+    },
     practica: {
         nombre:{
             type: String,
