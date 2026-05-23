@@ -6,7 +6,6 @@ export const ObraSocialSchema = new mongoose.Schema(
         nombre: {
             type: String,
             required: true,
-            unique: true,
             trim: true
         }
     },

@@ -27,14 +27,14 @@ export class DniInvalidoError extends PacienteError {
     }
 }
 
-export class UsuarioDuplicadoError extends PacienteError {
-    constructor(usuario) {
-        super(409, `El usuario ${usuario} ya existe`);
-    }
-}
-
 export class DniDuplicadoError extends MedicoError {
     constructor(dni) {
         super(400, `El DNI ${dni} ya existe`);
+    }
+}
+
+export class PlanNoValidoError extends PacienteError {
+    constructor(planId) {
+        super(400, `El plan ${planId} no es valido`);
     }
 }

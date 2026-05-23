@@ -1,4 +1,4 @@
-import { MedicoMissingFieldsError, MatriculaInvalidaError, UsuarioDuplicadoError, MatriculaDuplicadaError } from "../errors/medicosErrors.js"
+import { MedicoMissingFieldsError, MatriculaInvalidaError, MatriculaDuplicadaError } from "../errors/medicosErrors.js"
 import {MedicosRepository} from "../repositories/medicosRepository.js";
 
 export class MedicosValidator {
@@ -20,20 +20,6 @@ export class MedicosValidator {
                 throw new MatriculaInvalidaError()
             }
         }
-    }
-
-    usuarioUnico(data){
-        if(data.usuario) {
-            return this.medicosRepository
-                .obtenerPorUsuario(data.usuario)
-                .then(medico => {
-
-                    if (medico) {
-                        throw new UsuarioDuplicadoError(data.usuario)
-                    }
-                })
-        }
-        return Promise.resolve()
     }
 
     matriculaUnica(data){

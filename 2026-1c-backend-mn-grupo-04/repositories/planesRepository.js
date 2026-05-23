@@ -36,6 +36,10 @@ export class PlanesRepository {
         return this.model.findByIdAndUpdate(idPlan, {eliminado: true}, { returnDocument: 'after' })
     }
 
+    obtenerPorObraSocialYNombre(idObraSocial, nombre){
+        return this.model.findOne({ obraSocial: idObraSocial, nombre })
+    }
+
     static instance(){
         this._instance ||= new this();
 
