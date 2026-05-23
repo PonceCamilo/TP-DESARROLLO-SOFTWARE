@@ -3,6 +3,10 @@ export class TurnoError extends Error {
         super(message);
         this.status = status;
         this.name = this.constructor.name;
+
+        if(Error.captureStackTrace) {
+            Error.captureStackTrace(this, TurnoError);
+        }
     }
 }
 
@@ -63,5 +67,11 @@ export class TurnoNoReservadoError extends TurnoError {
 export class ParametrosInvalidosError extends TurnoError {
     constructor() {
         super(422, "Hay parametros invalidos");
+    }
+}
+
+export class FiltrosInvalidosError extends TurnoError {
+    constructor(errores) {
+        super(422, errores.join(' | '));
     }
 }

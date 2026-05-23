@@ -8,10 +8,11 @@ import {
     ParametrosInvalidosError,
     TurnoNoConfirmableError,
     TurnoNoCancelableTimeError,
-    TurnoNoReservadoError,
+    TurnoNoReservadoError, FiltrosInvalidosError,
 } from "../errors/turnoErrors.js";
 import {EstadoTurno} from "../enums/estadoTurno.js";
 import {TurnosRepository} from "../repositories/turnosRepository.js";
+import mongoose from "mongoose";
 
 export class TurnosValidator {
 
@@ -36,6 +37,51 @@ export class TurnosValidator {
 //
     //    if (conflicto) throw new TurnoSinDisponibilidadError()
     //}
+
+     validarFiltrosTurnos(filtros) {
+        const errores = [];
+
+        const regexISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/;
+
+        if (filtros.rangoFechaDesde) {
+            if (!regexISO.test(filtros.rangoFechaDesde) || isNaN(Date.parse(filtros.rangoFechaDesde))) {
+                errores.push("El campo 'rangoFechaDesde' debe ser una fecha válida en formato ISO 8601.");
+            }
+        }
+
+        if (filtros.rangoFechaHasta) {
+            if (!regexISO.test(filtros.rangoFechaHasta) || isNaN(Date.parse(filtros.rangoFechaHasta))) {
+                errores.push("El campo 'rangoFechaHasta' debe ser una fecha válida en formato ISO 8601.");
+            }
+        }
+
+        if (filtros.rangoFechaDesde && filtros.rangoFechaHasta && errores.length === 0) {
+            if (new Date(filtros.rangoFechaDesde) > new Date(filtros.rangoFechaHasta)) {
+                errores.push("La fecha 'rangoFechaDesde' no puede ser posterior a 'rangoFechaHasta'.");
+            }
+        }
+
+        if (filtros.medicoId) {
+            const esHexDe24 = /^[0-9a-fA-F]{24}$/.test(filtros.medicoId);
+            if (!mongoose.Types.ObjectId.isValid(filtros.medicoId) || !esHexDe24) {
+                errores.push("El 'medicoId' proporcionado no es un identificador válido.");
+            }
+        }
+
+        const camposTexto = ['especialidad', 'practica', 'sede'];
+
+        camposTexto.forEach(campo => {
+            if (filtros[campo] !== undefined) {
+                if (typeof filtros[campo] !== 'string' || filtros[campo].trim() === '') {
+                    errores.push(`El campo '${campo}' no puede estar vacío si se incluye en la búsqueda.`);
+                }
+            }
+        });
+
+        if(errores.length > 0) {
+            throw new FiltrosInvalidosError(errores);
+        }
+    };
 
     validarFechaHora(fechaHora) {
         const fechaHoraLLegada = new Date(fechaHora);
