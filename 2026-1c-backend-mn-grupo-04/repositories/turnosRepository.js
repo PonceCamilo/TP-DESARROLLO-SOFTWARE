@@ -46,19 +46,45 @@ export class TurnosRepository {
     obtenerTurnos(filtros = {}, page = 1, limit = 5) {
         const skip = (page - 1) * limit;
 
-        const { rangoFechaDesde, rangoFechaHasta, ...filtrosRestantes } = filtros
+        const {
+            rangoFechaDesde,
+            rangoFechaHasta,
+            medicoId,
+            especialidad,
+            practica,
+            sede,
+            ...filtroRestantes
+        } = filtros;
+
+        const query = { ...filtroRestantes };
         if(rangoFechaDesde && rangoFechaHasta){
             const fechaDesde = new Date(rangoFechaDesde)
             const fechaHasta = new Date(rangoFechaHasta)
-            filtrosRestantes.fechaHoraInicio = {
+            query.fechaHoraInicio = {
                 $gte: fechaDesde,
                 $lte: fechaHasta
             }
         }
 
+        if (medicoId) {
+            query['medico._id'] = medicoId;
+        }
+
+        if (especialidad) {
+            query['practica.nombre'] = especialidad;
+        }
+
+        if (practica) {
+            query['practica.nombre'] = practica;
+        }
+
+        if (sede) {
+            query['sede.nombre'] = sede;
+        }
+
         return Promise.all([
-            this.model.find(filtrosRestantes).skip(skip).limit(limit),
-            this.model.countDocuments(filtrosRestantes)
+            this.model.find(query).skip(skip).limit(limit),
+            this.model.countDocuments(query)
         ]).then(([data, total]) => ({
             data,
             total,
