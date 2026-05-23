@@ -8,7 +8,11 @@ const TurnoSchema = new Schema({
         matricula: String,
         nombre: String
     },
-    fechaHora: {
+    fechaHoraInicio: {
+        type: Date,
+        required: true
+    },
+    fechaHoraFin: {
         type: Date,
         required: true
     },

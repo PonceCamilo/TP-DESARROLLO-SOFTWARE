@@ -1,10 +1,11 @@
 import { EstadoTurno } from "../enums/estadoTurno.js";
 
 export class Turno {
-    constructor(medico, fechaHora, sede, especialidad, practica) {
+    constructor(medico, fechaHoraInicio, fechaHoraFin, sede, especialidad, practica) {
         this.idTurno = null;
         this.medico = medico;
-        this.fechaHora = fechaHora;
+        this.fechaHoraInicio = fechaHoraInicio;
+        this.fechaHoraFin = fechaHoraFin;
         this.sede = sede;
         this.especialidad = especialidad;
         this.practica = practica;

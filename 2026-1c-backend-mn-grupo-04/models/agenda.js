@@ -78,11 +78,16 @@ export class Agenda {
 
                     const fechaConHoraArg = new Date(fechaConHora.getTime() + (-3 * 60) * 60000)
 
+                    const fechaConHoraFin = new Date(fechaConHoraArg)
+
+                    fechaConHoraFin.setMinutes(fechaConHoraFin.getMinutes() + duracion)
+
                     //const fechaConHoraArg = new Date(fechaConHora).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })
 
                     const nuevoTurno = {
                         medico: disponibilidad.medicoId,
-                        fechaHora: fechaConHoraArg.toISOString(),
+                        fechaHoraInicio: fechaConHoraArg.toISOString(),
+                        fechaHoraFin: fechaConHoraFin.toISOString(),
                         sede: disponibilidad.sede
                     };
 
