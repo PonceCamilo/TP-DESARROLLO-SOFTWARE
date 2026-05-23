@@ -3,8 +3,8 @@ import {PlanNotFoundError} from "../errors/planesErrors.js";
 import {PlanesValidator} from "../validators/planesValidator.js";
 
 export class PlanesService {
-    constructor(planesRepository = PlanesRepository.instance(),
-                planesValidator = PlanesValidator.instance()) {
+    constructor({planesRepository = PlanesRepository.instance(),
+                planesValidator = PlanesValidator.instance()} = {}) {
         this.planesRepository = planesRepository;
         this.planesValidator = planesValidator
     }
@@ -28,7 +28,7 @@ export class PlanesService {
         return this.planesRepository.obtenerPlanPorId(id)
             .then(plan => {
                 if (!plan) {throw new PlanNotFoundError(id)}
-                return plan;
+                return this.toDTO(plan);
             });
     }
 
@@ -55,5 +55,13 @@ export class PlanesService {
             }
             return this.toDTO(eliminado)
         })
+    }
+
+
+    static instance() {
+
+        this._instance ||= new this()
+
+        return this._instance
     }
 }

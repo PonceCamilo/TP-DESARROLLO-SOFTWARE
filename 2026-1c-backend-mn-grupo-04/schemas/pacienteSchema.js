@@ -14,15 +14,9 @@ const PacienteSchema = new Schema({
         type: String,
         required: true
     },
-    obraSocial: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'ObraSocial',
-        required: true
-    },
     plan: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Plan',
-        required: true
+        ref: 'Plan'
     }
 });
 

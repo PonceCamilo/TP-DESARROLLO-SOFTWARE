@@ -16,11 +16,6 @@ export class PacientesRepository {
         return nuevoPaciente.save()
     }
 
-    obtenerPorUsuario(usuario) {
-
-        return this.model.findOne({ usuario })
-    }
-
     obtenerPorDni(dni) {
 
         return this.model.findOne({ dni })

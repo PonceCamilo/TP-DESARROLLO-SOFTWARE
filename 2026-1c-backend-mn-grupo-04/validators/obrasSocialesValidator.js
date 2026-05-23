@@ -17,7 +17,6 @@ export class ObrasSocialesValidator {
             return this.obrasSocialesRepository
                 .obtenerPorNombre(data.nombre)
                 .then(obraSocial => {
-
                     if (obraSocial) {
                         throw new ObraSocialDuplicadaError(data.nombre)
                     }

@@ -20,6 +20,7 @@ export class UsuariosValidator {
     }
 
     usuarioUnico(nombreUsuario){
+        if(!nombreUsuario) return Promise.resolve()
         return this.usuariosRepository.obtenerPorNombreUsuario(nombreUsuario).then(usuario => {
             if (usuario) {throw new UsuarioRepetidoError(nombreUsuario)}
             })

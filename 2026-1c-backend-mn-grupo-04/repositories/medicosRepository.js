@@ -15,11 +15,6 @@ export class MedicosRepository {
         return nuevoMedico.save()
     }
 
-    obtenerPorUsuario(usuario) {
-
-        return this.model.findOne({ usuario })
-    }
-
     obtenerPorMatricula(matricula) {
 
         return this.model.findOne({ matricula })

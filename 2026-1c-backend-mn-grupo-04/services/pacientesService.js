@@ -1,12 +1,15 @@
 import {PacientesRepository} from "../repositories/pacientesRepository.js";
 import {PacienteNotFoundError} from "../errors/pacientesErrors.js";
 import {PacientesValidator} from "../validators/pacientesValidator.js";
+import {UsuariosValidator} from "../validators/usuariosValidator.js";
 
 export class PacientesService {
-    constructor(pacientesRepository = PacientesRepository.instance(),
-                pacientesValidator = PacientesValidator.instance()) {
+    constructor({pacientesRepository = PacientesRepository.instance(),
+                pacientesValidator = PacientesValidator.instance(),
+                usuariosValidator = UsuariosValidator.instance()} = {} ) {
         this.pacientesRepository = pacientesRepository;
         this.pacientesValidator = pacientesValidator
+        this.usuariosValidator = usuariosValidator
     }
 
     toDTO(paciente) {
@@ -14,8 +17,7 @@ export class PacientesService {
             usuario: paciente.usuario,
             dni: paciente.dni,
             nombre: paciente.nombre,
-            obraSocial: paciente.obraSocial,
-            plan: paciente.plan,
+            plan: paciente.plan
         }
     }
 
@@ -30,9 +32,9 @@ export class PacientesService {
         return this.pacientesRepository.obtenerPacientePorId(id)
             .then(paciente => {
                 if (!paciente) {
-                    throw new Error("Paciente no encontrado");
+                    throw new PacienteNotFoundError(id);
                 }
-                return paciente;
+                return this.toDTO(paciente);
             });
     }
 
@@ -40,7 +42,9 @@ export class PacientesService {
         this.pacientesValidator.dniValido(data)
 
         return this.pacientesValidator.dniUnico(data).then(() => {
-            return this.pacientesValidator.usuarioUnico(data)
+            return this.usuariosValidator.usuarioUnico(data)
+        }).then(() => {
+            return this.pacientesValidator.planValido(data)
         }).then(() => {
             return this.pacientesRepository.crearPaciente(data)
         }).then(nuevo => {
@@ -52,7 +56,9 @@ export class PacientesService {
         this.pacientesValidator.dniValido(data)
 
         return this.pacientesValidator.dniUnico(data).then(() => {
-            return this.pacientesValidator.usuarioUnico(data)
+            return this.usuariosValidator.usuarioUnico(data.usuario)
+        }).then(() => {
+            return this.pacientesValidator.planValido(data)
         }).then(() => {
             return this.pacientesRepository.modificarPaciente(id, data)
         }).then(modificado => {
@@ -71,7 +77,7 @@ export class PacientesService {
 
     obtenerPlanDePaciente(pacienteId) {
         return this.obtenerPacientePorId(pacienteId)
-            .then(paciente => paciente.planId);
+            .then(paciente => paciente.planId); //paciente.plan
     }
 
     static instance() {

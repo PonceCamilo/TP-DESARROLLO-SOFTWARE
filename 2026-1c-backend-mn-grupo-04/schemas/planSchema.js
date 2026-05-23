@@ -15,25 +15,9 @@ export const PlanSchema = new mongoose.Schema(
             required: true
         },
 
-        coberturasEspecialidades: [
+        coberturasServicios: [
             {
-                especialidadId: {
-                    type: mongoose.Schema.Types.ObjectId,
-                    ref: "Especialidad",
-                    required: true
-                },
-
-                nivelCobertura: {
-                    type: String,
-                    enum: ["TOTAL", "PARCIAL", "NO_CUBIERTA"],
-                    required: true
-                }
-            }
-        ],
-
-        coberturasPracticas: [
-            {
-                practicaId: {
+                servicioId: {
                     type: mongoose.Schema.Types.ObjectId,
                     ref: "Practica",
                     required: true

@@ -1,10 +1,13 @@
-import { PacienteMissingFieldsError, DniInvalidoError, UsuarioDuplicadoError, DniDuplicadoError } from "../errors/pacientesErrors.js"
+import { PacienteMissingFieldsError, DniInvalidoError, PlanNoValidoError, DniDuplicadoError } from "../errors/pacientesErrors.js"
 import {PacientesRepository} from "../repositories/pacientesRepository.js";
+import {PlanesRepository} from "../repositories/planesRepository.js";
 
 export class PacientesValidator {
 
-    constructor({ pacientesRepository = PacientesRepository.instance() } = {} ){
+    constructor({ pacientesRepository = PacientesRepository.instance(),
+                planesRepository = PlanesRepository.instance() } = {} ){
         this.pacientesRepository = pacientesRepository
+        this.planesRepository = planesRepository
     }
 
     camposCreacion(data) {
@@ -22,30 +25,28 @@ export class PacientesValidator {
         }
     }
 
-    usuarioUnico(data){
-        if(data.usuario) {
+    dniUnico(data){
+        if(data.dni){
             return this.pacientesRepository
-                .obtenerPorUsuario(data.usuario)
+                .obtenerPorDni(data.dni)
                 .then(paciente => {
-
                     if (paciente) {
-                        throw new UsuarioDuplicadoError(data.usuario)
+                        throw new DniDuplicadoError(data.dni)
                     }
                 })
         }
         return Promise.resolve()
     }
 
-    dniUnico(data){
-        if(data.dni){
-            return this.pacientesRepository
-                .obtenerPorDni(data.dni)
-                .then(paciente => {
-
-                    if (paciente) {
-                        throw new DniDuplicadoError(data.dni)
-                    }
-                })
+    planValido(data){
+        if(data.plan){
+            return this.planesRepository
+                .obtenerPlanPorId(data.plan)
+            .then(plan => {
+                if (!plan) {
+                    throw new PlanNoValidoError(data.plan)
+                }
+            })
         }
         return Promise.resolve()
     }

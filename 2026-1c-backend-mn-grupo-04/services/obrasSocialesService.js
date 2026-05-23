@@ -3,16 +3,15 @@ import {ObraSocialNotFoundError} from "../errors/obrasSocialesErrors.js";
 import {ObrasSocialesValidator} from "../validators/obrasSocialesValidator.js";
 
 export class ObrasSocialesService {
-    constructor(obrasSocialesRepository = ObrasSocialesRepository.instance(),
-                obrasSocialesValidator = ObrasSocialesValidator.instance()) {
+    constructor({obrasSocialesRepository = ObrasSocialesRepository.instance(),
+                obrasSocialesValidator = ObrasSocialesValidator.instance()} = {}) {
         this.obrasSocialesRepository = obrasSocialesRepository;
         this.obrasSocialesValidator = obrasSocialesValidator
     }
 
     toDTO(obraSocial) {
         return {id: obraSocial.id || obraSocial._id,
-            nombre: obraSocial.nombre,
-            planes: obraSocial.planes,
+            nombre: obraSocial.nombre
         }
     }
 
@@ -27,7 +26,7 @@ export class ObrasSocialesService {
         return this.obrasSocialesRepository.obtenerObraSocialPorId(id)
             .then(obraSocial => {
                 if (!obraSocial) {throw new ObraSocialNotFoundError(id)}
-                return obraSocial;
+                return this.toDTO(obraSocial);
             });
     }
 
@@ -54,5 +53,12 @@ export class ObrasSocialesService {
             }
             return this.toDTO(eliminada)
         })
+    }
+
+    static instance() {
+
+        this._instance ||= new this()
+
+        return this._instance
     }
 }
