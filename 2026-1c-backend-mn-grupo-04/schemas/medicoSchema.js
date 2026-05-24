@@ -9,27 +9,6 @@ const especialidadSchema = new mongoose.Schema({
     }
 })
 
-const practicaSchema = new mongoose.Schema({
-    nombre:{
-        type: String,
-        required: true,
-        trim: true
-    },
-    tipo:{
-        type: String,
-        required: true,
-        trim: true
-    },
-    duracion:{
-        type: Number,
-        required: true,
-    },
-    costo: {
-        type: Number,
-        required: true
-    }
-})
-
 const medicoSchema = new mongoose.Schema({
 
     usuario: {
@@ -58,7 +37,12 @@ const medicoSchema = new mongoose.Schema({
 
     especialidades: [especialidadSchema],
 
-    practicas: [practicaSchema],
+    practicas: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Practica',
+        },
+    ],
 
     sedes: [
         {
@@ -80,6 +64,7 @@ const medicoSchema = new mongoose.Schema({
 medicoSchema.pre(/^find/, function(next) {
 
     this.populate("disponibilidades")
+    this.populate("practicas")
     this.populate("sedes")
 })
 

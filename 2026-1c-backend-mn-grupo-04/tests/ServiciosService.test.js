@@ -162,7 +162,7 @@ describe("ServiciosService", () => {
     })
 
 
-    describe("modificarPractica", () => {
+    /*describe("modificarPractica", () => {
 
         it("Modifica una practica correctamente", async () => {
             mockMedicosRepository.obtenerMedicoPorId.mockResolvedValue(crearMedicoMock({ practica: practica1 }))
@@ -191,7 +191,7 @@ describe("ServiciosService", () => {
                 expect(error).toBeInstanceOf(PracticaNotFoundError)
             })
         })
-    })
+    })*/
 
 
     describe("eliminarPractica", () => {

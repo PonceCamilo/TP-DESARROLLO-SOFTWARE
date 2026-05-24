@@ -5,15 +5,18 @@ import { DisponibilidadNotFoundError, DisponibilidadDeMedicoNotFoundError } from
 import { DisponibilidadesValidator } from "../validators/disponibilidadesValidator.js"
 
 import { TurnosService } from "./turnosService.js"
+import {MedicosRepository} from "../repositories/medicosRepository.js";
 
 export class DisponibilidadesService {
 
     constructor({disponibilidadesRepository = DisponibilidadesRepository.instance(),
                     disponibilidadesValidator = DisponibilidadesValidator.instance(),
-                    turnosService = TurnosService.instance()
+                    turnosService = TurnosService.instance(),
+                    medicosRepository = MedicosRepository.instance()
                 } = {}) {
 
         this.disponibilidadesRepository = disponibilidadesRepository
+        this.medicosRepository = medicosRepository
 
         this.disponibilidadesValidator = disponibilidadesValidator
 
@@ -61,6 +64,12 @@ export class DisponibilidadesService {
         return this.disponibilidadesValidator.superposicion(data).then(() => {
             return this.disponibilidadesRepository.crearDisponibilidad(data)
         }).then(nueva => {
+            return this.medicosRepository.agregarDisponibilidad(
+                data.medicoId,
+                nueva._id
+            ).then(() => nueva)
+        })
+            .then(nueva => {
                 return this.turnosService.generarTurnos(nueva).then(() => this.toDTO(nueva))
         })
     }

@@ -1,5 +1,5 @@
 import {PlanesRepository} from "../repositories/planesRepository.js";
-import {PlanNotFoundError} from "../errors/planesErrors.js";
+import {CoberturaNotFoundError, PlanCoberturaNotFoundError, PlanNotFoundError} from "../errors/planesErrors.js";
 import {PlanesValidator} from "../validators/planesValidator.js";
 
 export class PlanesService {
@@ -55,6 +55,39 @@ export class PlanesService {
             }
             return this.toDTO(eliminado)
         })
+    }
+
+    crearCobertura(idPlan, data) {
+        return this.planesValidator.coberturaIdUnico(idPlan, data.id)
+            .then(() => this.planesRepository.crearCobertura(idPlan, data))
+            .then(modificado => {
+                if (!modificado) throw new PlanNotFoundError(idPlan)
+                return this.toDTO(modificado)
+            })
+    }
+
+    eliminarCobertura(idPlan, idCobertura) {
+
+        return this.planesRepository.eliminarCobertura(idPlan, idCobertura)
+            .then(modificado => {
+                if (!modificado) {
+                    throw new PlanCoberturaNotFoundError(idPlan, idCobertura)
+                }
+                return this.toDTO(modificado)
+            })
+    }
+
+    modificarCobertura(idPlan, idCobertura, data) {
+
+        return this.planesRepository
+            .modificarCobertura(idPlan, idCobertura, data)
+
+            .then(modificado => {
+                if (!modificado) {
+                    throw new PlanCoberturaNotFoundError(idPlan, idCobertura)
+                }
+                return this.toDTO(modificado)
+            })
     }
 
 
