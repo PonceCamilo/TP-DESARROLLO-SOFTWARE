@@ -36,6 +36,13 @@ export const PlanSchema = new mongoose.Schema(
     }
 );
 
+PlanSchema.pre(/^find/, function(next) {
+
+    this.populate("coberturasServicios.servicioId")
+
+    next()
+})
+
 PlanSchema.loadClass(Plan);
 
 export const PlanModel = mongoose.model("Plan", PlanSchema);

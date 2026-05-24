@@ -36,6 +36,24 @@ export class PlanesController {
             .then(plan => res.status(200).json(plan))
     }
 
+    crearCobertura(req, res) {
+        this.planesValidator.camposCreacionCobertura(req.body)
+        this.planesValidator.nivelCoberturaValido(data)
+        this.planesService.crearCobertura(req.params.id, req.body)
+            .then(plan => res.status(201).json(plan))
+    }
+
+    eliminarCobertura(req, res) {
+        this.planesService.eliminarCobertura(req.params.id, req.params.idCobertura)
+            .then(plan => res.status(200).json(plan))
+    }
+
+    modificarCobertura(req, res) {
+        this.planesService.modificarCobertura(req.params.id, req.params.idCobertura, req.body)
+            .then(plan => res.status(200).json(plan))
+
+    }
+
     static instance() {
         this._instance ||= new this()
         return this._instance
