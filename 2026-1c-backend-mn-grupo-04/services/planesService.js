@@ -1,12 +1,15 @@
 import {PlanesRepository} from "../repositories/planesRepository.js";
-import {CoberturaNotFoundError, PlanCoberturaNotFoundError, PlanNotFoundError} from "../errors/planesErrors.js";
+import { PlanCoberturaNotFoundError, PlanNotFoundError} from "../errors/planesErrors.js";
 import {PlanesValidator} from "../validators/planesValidator.js";
+import {ServiciosValidator} from "../validators/serviciosValidator.js";
 
 export class PlanesService {
     constructor({planesRepository = PlanesRepository.instance(),
-                planesValidator = PlanesValidator.instance()} = {}) {
+                planesValidator = PlanesValidator.instance(),
+                serviciosValidator = ServiciosValidator.instance()} = {}) {
         this.planesRepository = planesRepository;
         this.planesValidator = planesValidator
+        this.serviciosValidator = serviciosValidator
     }
 
     toDTO(plan) {
@@ -58,7 +61,7 @@ export class PlanesService {
     }
 
     crearCobertura(idPlan, data) {
-        return this.planesValidator.coberturaIdUnico(idPlan, data.id)
+        return this.planesValidator.coberturaIdUnico(idPlan, data.servicioId)
             .then(() => this.planesRepository.crearCobertura(idPlan, data))
             .then(modificado => {
                 if (!modificado) throw new PlanNotFoundError(idPlan)
@@ -67,8 +70,8 @@ export class PlanesService {
     }
 
     eliminarCobertura(idPlan, idCobertura) {
-
-        return this.planesRepository.eliminarCobertura(idPlan, idCobertura)
+        return this.serviciosValidator.practicaExistente(idCobertura)
+            .then(() => this.planesRepository.eliminarCobertura(idPlan, idCobertura))
             .then(modificado => {
                 if (!modificado) {
                     throw new PlanCoberturaNotFoundError(idPlan, idCobertura)

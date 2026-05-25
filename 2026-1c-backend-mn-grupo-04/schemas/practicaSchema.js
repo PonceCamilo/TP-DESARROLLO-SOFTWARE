@@ -27,7 +27,7 @@ const practicaSchema = new mongoose.Schema({
 
 }, {
     timestamps: true,
-    collection: "medicos"
+    collection: "practicas"
 })
 
 export const PracticaModel = mongoose.model("Practica", practicaSchema)

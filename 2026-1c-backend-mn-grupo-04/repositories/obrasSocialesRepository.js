@@ -23,7 +23,7 @@ export class ObrasSocialesRepository {
 
     obtenerObrasSociales() {
 
-        return this.model.find()
+        return this.model.find({eliminado: false})
     }
 
     modificarObraSocial(idObraSocial, data) {

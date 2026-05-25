@@ -29,10 +29,15 @@ export const PlanSchema = new mongoose.Schema(
                     required: true
                 }
             }
-        ]
+        ],
+        eliminado: {
+            type: Boolean,
+            default: false
+        }
     },
     {
-        timestamps: true
+        timestamps: true,
+        collection: "planes"
     }
 );
 
@@ -40,7 +45,6 @@ PlanSchema.pre(/^find/, function(next) {
 
     this.populate("coberturasServicios.servicioId")
 
-    next()
 })
 
 PlanSchema.loadClass(Plan);

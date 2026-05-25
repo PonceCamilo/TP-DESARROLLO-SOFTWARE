@@ -55,7 +55,7 @@ export class ServiciosService {
             })
     }
 
-    crearPractica(medicoId, data) {
+    crearPractica(data) {
         return this.serviciosRepository.crearPractica(data)
             .then(practica => {return this.toDTO(practica)})
     }
@@ -73,24 +73,24 @@ export class ServiciosService {
     modificarPractica(idPractica, data) {
         return this.serviciosValidator.practicaExistente(idPractica)
             .then(() => this.serviciosRepository.modificarPractica(idPractica, data))
-            .then(modificada => this.toDTO(modificada))
+            .then(modificada => {return this.toDTO(modificada)})
     }
 
     eliminarPracticaDeMedico(medicoId, idPractica) {
         return this.medicosRepository.obtenerMedicoPorId(medicoId)
             .then(medico => {
                 if (!medico) throw new MedicoNotFoundError(medicoId)
-                const practica = medico.practicas.id(idPractica)
-                if (!practica) throw new PracticaNotFoundError(idPractica)
+                return this.serviciosValidator.practicaExistente(idPractica)
+            }).then(() => {
                 return this.medicosRepository.eliminarPracticaDeMedico(medicoId, idPractica)
-                    .then(eliminado => {this.toDTO(eliminado)})
+                    .then(eliminado => {return this.toDTO(eliminado)})
             })
     }
 
     eliminarPractica(idPractica) {
 
         return this.serviciosRepository.eliminarPracticaSoft(idPractica)
-                    .then(eliminado => {this.toDTO(eliminado)})
+                    .then(eliminado => {return this.toDTO(eliminado)})
     }
 
     static instance() {

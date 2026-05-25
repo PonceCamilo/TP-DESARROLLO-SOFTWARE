@@ -27,8 +27,8 @@ export class CoberturaMissingFieldsError extends PlanError {
 }
 
 export class PlanDuplicadaError extends PlanError{
-    constructor(obraSocial, nombre) {
-        super(409, `El plan de nombre ${nombre} ya existe para la obra social ${obraSocial}`);
+    constructor(nombre) {
+        super(409, `El plan de nombre ${nombre} ya existe para la obra social`);
     }
 }
 

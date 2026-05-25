@@ -17,7 +17,12 @@ const PacienteSchema = new Schema({
     plan: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Plan'
+    },
+    eliminado: {
+        type: Boolean,
+        default: false
     }
+
 });
 
 PacienteSchema.loadClass(Paciente)

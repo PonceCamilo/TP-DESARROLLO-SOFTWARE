@@ -27,7 +27,7 @@ export class MedicosRepository {
 
     obtenerMedicos() {
 
-        return this.model.find()
+        return this.model.find({eliminado: false})
     }
 
     modificarMedico(idMedico, data) {
@@ -85,7 +85,7 @@ export class MedicosRepository {
     eliminarPracticaDeMedico(idMedico, idPractica) {
         return this.model.findByIdAndUpdate(
             idMedico,
-            { $pull: { practicas: { _id: idPractica } } },
+            { $pull: { practicas: idPractica } },
             { returnDocument: 'after' }
         )
     }

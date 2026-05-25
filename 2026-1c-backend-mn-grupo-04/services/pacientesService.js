@@ -42,7 +42,7 @@ export class PacientesService {
         this.pacientesValidator.dniValido(data)
 
         return this.pacientesValidator.dniUnico(data).then(() => {
-            return this.usuariosValidator.usuarioUnico(data)
+            return this.usuariosValidator.usuarioUnico(data.usuario)
         }).then(() => {
             return this.pacientesValidator.planValido(data)
         }).then(() => {

@@ -28,7 +28,7 @@ export class PacientesRepository {
 
     obtenerPacientes() {
 
-        return this.model.find()
+        return this.model.find({eliminado: false})
     }
 
     modificarPaciente(idPaciente, data) {
