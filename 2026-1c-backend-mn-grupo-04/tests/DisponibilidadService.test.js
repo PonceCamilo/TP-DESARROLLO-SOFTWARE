@@ -1,6 +1,6 @@
 import { DisponibilidadesService } from "../services/disponibilidadesService.js"
 import { DisponibilidadHoraria } from "../models/DisponibilidadHoraria.js"
-import { DisponibilidadNotFoundError, DisponibilidadDeMedicoNotFoundError } from "../errors/disponibilidadesErrors.js"
+import { DisponibilidadNotFoundError, DisponibilidadDeMedicoNotFoundError, SuperposicionDeDisponibilidadesError } from "../errors/disponibilidadesErrors.js"
 
 jest.mock("../repositories/disponibilidadesRepository.js")
 
@@ -10,6 +10,7 @@ describe("DisponibilidadesService", () => {
     let mockDisponibilidadesRepository
     let mockDisponibilidadesValidator
     let mockTurnosService
+    let mockMedicosRepository
 
     beforeEach(() => {
         jest.clearAllMocks()
@@ -37,10 +38,15 @@ describe("DisponibilidadesService", () => {
 
         mockDisponibilidadesRepository.instance.mockReturnValue(mockDisponibilidadesRepository)
 
+        mockMedicosRepository = {
+            agregarDisponibilidad: jest.fn().mockResolvedValue()
+        }
+
         disponibilidadesService = new DisponibilidadesService({
             disponibilidadesRepository: mockDisponibilidadesRepository,
             disponibilidadesValidator: mockDisponibilidadesValidator,
-            turnosService: mockTurnosService
+            turnosService: mockTurnosService,
+            medicosRepository: mockMedicosRepository
         })
     })
 
@@ -125,6 +131,22 @@ describe("DisponibilidadesService", () => {
         return disponibilidadesService.crearDisponibilidad(disponibilidad2).then(result => {
             expect(mockDisponibilidadesRepository.crearDisponibilidad).toHaveBeenCalledTimes(1);
             expect(result).toEqual(disponibilidad2)
+        })
+    })
+
+    it("Falla si hay superposicion de horarios", async () => {
+        mockDisponibilidadesValidator.superposicion.mockRejectedValue(new SuperposicionDeDisponibilidadesError(disponibilidad1))
+
+        return disponibilidadesService.crearDisponibilidad(disponibilidad1).catch(error => {
+            expect(error).toBeInstanceOf(SuperposicionDeDisponibilidadesError)
+        })
+    })
+
+    it("Falla si la sede no es valida para el medico", async () => {
+        mockDisponibilidadesValidator.sedes.mockRejectedValue(new Error("El médico no trabaja en esa sede"))
+
+        return disponibilidadesService.crearDisponibilidad(disponibilidad1).catch(error => {
+            expect(error).toBeInstanceOf(Error)
         })
     })
 
