@@ -1,19 +1,16 @@
-import { PlanMissingFieldsError, PlanDuplicadaError, CoberturaMissingFieldsError, NivelCoberturaNotFoundError } from "../errors/planesErrors.js"
+import { PlanMissingFieldsError, PlanDuplicadaError, CoberturaMissingFieldsError, NivelCoberturaNotFoundError, CoberturaDuplicadaError } from "../errors/planesErrors.js"
 import {PlanesRepository} from "../repositories/planesRepository.js";
-import {ServiciosRepository} from "../repositories/serviciosRepository.js";
 import {NivelDeCobertura} from "../enums/nivelDeCobertura.js";
 
 
 export class PlanesValidator {
 
-    constructor({ planesRepository = PlanesRepository.instance(),
-                serviciosRepository = ServiciosRepository.instance()} = {}){
+    constructor({ planesRepository = PlanesRepository.instance()} = {}){
         this.planesRepository = planesRepository
-        this.serviciosRepository = serviciosRepository
     }
 
     camposCreacion(data) {
-        if (!data.nombre || !data.obraSocial)
+        if (!data.nombre || !data.obraSocialId)
             throw new PlanMissingFieldsError(data)
     }
 
@@ -33,7 +30,7 @@ export class PlanesValidator {
                 .obtenerPorObraSocialYNombre(data.obraSocial, data.nombre)
                 .then(plan => {
                     if (plan) {
-                        throw new PlanDuplicadaError(data.obraSocial, data.nombre)
+                        throw new PlanDuplicadaError( data.nombre)
                     }
                 })
         }
@@ -49,7 +46,7 @@ export class PlanesValidator {
 
                 const existe = plan.coberturasServicios.some(
                     cobertura =>
-                        cobertura.servicioId.toString() === servicioId.toString()
+                        cobertura.servicioId._id.toString() === servicioId.toString()
                 )
 
                 if (existe) {

@@ -22,7 +22,7 @@ export class PlanesRepository {
 
     obtenerPlanes() {
 
-        return this.model.find()
+        return this.model.find({eliminado: false})
     }
 
     modificarPlan(idPlan, data) {
@@ -53,45 +53,27 @@ export class PlanesRepository {
             }
         )
     }
-
     eliminarCobertura(idPlan, idCobertura) {
-
         return this.model.findByIdAndUpdate(idPlan,
             {
-                $pull: {
-                    coberturasServicios: {
-                        _id: idCobertura
-                    }
-                }
+                $pull: {coberturasServicios: {servicioId: idCobertura}}
             },
-            {
-                returnDocument: 'after'
-            }
+            { returnDocument: 'after' }
         )
     }
+
     modificarCobertura(idPlan, idCobertura, data) {
-
-        const campos = {}
-
-        if (data.servicioId !== undefined) {
-            campos["coberturasServicios.$.servicioId"] = data.servicioId
-        }
-
-        if (data.nivelCobertura !== undefined) {
-            campos["coberturasServicios.$.nivelCobertura"] = data.nivelCobertura
-        }
-
         return PlanModel.findOneAndUpdate(
             {
                 _id: idPlan,
-                "coberturasServicios._id": idCobertura
+                "coberturasServicios.servicioId": idCobertura
             },
             {
-                $set: campos
+                $set: {
+                    "coberturasServicios.$.nivelCobertura": data.nivelCobertura
+                }
             },
-            {
-                returnDocument: 'after'
-            }
+            { returnDocument: 'after' }
         )
     }
 

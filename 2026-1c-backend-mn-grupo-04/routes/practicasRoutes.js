@@ -15,3 +15,5 @@ router.route('/:idPractica')
 router.route('/medico/:idMedico')
     .patch(authenticateUser, (req,res) => serviciosController.agregarPractica(req,res))
     .delete(authenticateUser,(req, res) => serviciosController.eliminarPracticaDeMedico(req, res))
+
+export default router

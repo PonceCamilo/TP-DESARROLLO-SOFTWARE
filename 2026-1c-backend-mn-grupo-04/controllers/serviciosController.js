@@ -22,7 +22,7 @@ export class ServiciosController {
     }
 
     agregarPractica(req, res){
-        return this.serviciosService.agregarPractica(req.params.id, req.body)
+        return this.serviciosService.agregarPractica(req.params.idMedico, req.body)
             .then(medico => res.status(201).json(medico))
     }
 
@@ -49,7 +49,7 @@ export class ServiciosController {
     }
 
     eliminarPracticaDeMedico(req, res) {
-        return this.serviciosService.eliminarPracticaDeMedico(req.params.id, req.params.idPractica)
+        return this.serviciosService.eliminarPracticaDeMedico(req.params.idMedico, req.body.idPractica)
             .then(practica => res.status(200).json(practica))
     }
 
