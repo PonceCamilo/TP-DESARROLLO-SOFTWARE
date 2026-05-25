@@ -1,4 +1,4 @@
-import { UsuarioMissingFieldsError, TipoUsuarioNotFoundError, UsuarioRepetidoError } from "../errors/usuariosErrors.js"
+import { UsuarioMissingFieldsError, TipoUsuarioNotFoundError, UsuarioRepetidoError, UsuarioInexistenteError } from "../errors/usuariosErrors.js"
 import { UsuariosRepository } from "../repositories/usuariosRepository.js"
 import { TipoUsuario } from "../enums/tipoUsuario.js"
 
@@ -24,6 +24,13 @@ export class UsuariosValidator {
         return this.usuariosRepository.obtenerPorNombreUsuario(nombreUsuario).then(usuario => {
             if (usuario) {throw new UsuarioRepetidoError(nombreUsuario)}
             })
+    }
+
+    usuarioValido(nombreUsuario){
+        if(!nombreUsuario) return Promise.resolve()
+        return this.usuariosRepository.obtenerPorNombreUsuario(nombreUsuario).then(usuario => {
+            if (!usuario) {throw new UsuarioInexistenteError()}
+        })
     }
 
     static instance() {
