@@ -50,7 +50,7 @@ export class MedicosService {
         this.medicosValidator.matricula(data)
 
         return this.medicosValidator.matriculaUnica(data).then(() => {
-                return this.usuariosValidator.usuarioUnico(data.usuario)
+                return this.usuariosValidator.usuarioValido(data.usuario)
         }).then(() => {
                 return this.medicosRepository.crearMedico(data)
         }).then(nuevo => {
@@ -63,7 +63,7 @@ export class MedicosService {
         this.medicosValidator.matricula(data)
 
         return this.medicosValidator.matriculaUnica(data).then(() => {
-            return this.usuariosValidator.usuarioUnico(data.usuario)
+            return this.usuariosValidator.usuarioValido(data.usuario)
             }).then(() => {
                 return this.medicosRepository.modificarMedico(id, data)
             }).then(modificado => {
