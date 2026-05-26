@@ -2,6 +2,7 @@ import { Turno } from '../models/turno.js'
 import {EstadoTurno} from "../enums/estadoTurno.js";
 import mongoose from 'mongoose';
 import { TurnoModel } from "../schemas/turnoSchema.js";
+import { PacienteModel } from "../schemas/pacienteSchema.js";
 
 export class TurnosRepository {
 
@@ -127,9 +128,14 @@ export class TurnosRepository {
     }
 */
     obtenerTurnosEntreFechas(nombreUsuario, desde, hasta) {
-
-        return this.model.find({fechaHora: {$gte: desde, $lte: hasta}
-        })
+        return PacienteModel.findOne({ usuario: nombreUsuario })
+            .then(paciente => {
+                if (!paciente) return []
+                return this.model.find({
+                    paciente: paciente._id,
+                    fechaHora: { $gte: desde, $lte: hasta }
+                })
+            })
     }
 
     static instance() {
