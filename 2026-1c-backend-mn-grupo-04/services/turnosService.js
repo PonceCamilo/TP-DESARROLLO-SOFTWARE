@@ -45,14 +45,9 @@ export class TurnosService{
         }));
     }
 
-
-/*
-    obtenerTurnos(filtros) {
-
-        return this.turnosRepository.obtenerTurnos(filtros).then(turnos => {
-            return turnos.map(turno => this.toDTO(turno))
-        })
-    }*/
+    obtenerTurnoPorId(id) {
+        return this.turnosRepository.obtenerTurnoPorId(id);
+    }
 
     obtenerTurnosDisponibles(filtros) {
         const { idPaciente, ...query } = filtros
