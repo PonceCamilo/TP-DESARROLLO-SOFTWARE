@@ -5,15 +5,18 @@ import { DisponibilidadNotFoundError, DisponibilidadDeMedicoNotFoundError } from
 import { DisponibilidadesValidator } from "../validators/disponibilidadesValidator.js"
 
 import { TurnosService } from "./turnosService.js"
+import {MedicosRepository} from "../repositories/medicosRepository.js";
 
 export class DisponibilidadesService {
 
     constructor({disponibilidadesRepository = DisponibilidadesRepository.instance(),
                     disponibilidadesValidator = DisponibilidadesValidator.instance(),
-                    turnosService = TurnosService.instance()
+                    turnosService = TurnosService.instance(),
+                    medicosRepository = MedicosRepository.instance()
                 } = {}) {
 
         this.disponibilidadesRepository = disponibilidadesRepository
+        this.medicosRepository = medicosRepository
 
         this.disponibilidadesValidator = disponibilidadesValidator
 
@@ -56,13 +59,16 @@ export class DisponibilidadesService {
     }
 
     crearDisponibilidad(data) {
-        this.disponibilidadesValidator.sedes(data)
         this.disponibilidadesValidator.hora(data)
-        return this.disponibilidadesValidator.superposicion(data).then(() => {
-            return this.disponibilidadesRepository.crearDisponibilidad(data)
-        }).then(nueva => {
-                return this.turnosService.generarTurnos(nueva).then(() => this.toDTO(nueva))
-        })
+        return this.disponibilidadesValidator.sedes(data)
+            .then(() => this.disponibilidadesValidator.superposicion(data))
+            .then(() => this.disponibilidadesRepository.crearDisponibilidad(data))
+            .then(nueva => this.medicosRepository.agregarDisponibilidad(data.medicoId, nueva._id)
+                .then(() => nueva)
+            )
+            .then(nueva => this.turnosService.generarTurnos(nueva)
+                .then(() => this.toDTO(nueva))
+            )
     }
 
     modificarDisponibilidad(id, data) {

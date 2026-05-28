@@ -25,12 +25,6 @@ export class MatriculaInvalidaError extends MedicoError {
     }
 }
 
-export class UsuarioDuplicadoError extends MedicoError {
-    constructor(usuario) {
-        super(409, `el usuario ${usuario} ya existe`);
-    }
-}
-
 export class MatriculaDuplicadaError extends MedicoError {
     constructor(matricula) {
         super(400, `La matricula ${matricula} ya existe`);

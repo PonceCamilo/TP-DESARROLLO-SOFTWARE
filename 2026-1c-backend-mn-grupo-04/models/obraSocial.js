@@ -1,7 +1,6 @@
 export class ObraSocial{
-    constructor(idPaciente, nombre, planes) {
-        this.idPaciente = idPaciente
+    constructor(idObraSocial, nombre) {
+        this.idObraSocial = idObraSocial
         this.nombre = nombre
-        this.planes = planes
     }
 }
