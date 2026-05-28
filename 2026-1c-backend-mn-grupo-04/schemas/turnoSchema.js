@@ -29,7 +29,7 @@ const TurnoSchema = new Schema({
     },
     paciente: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Usuario',
+        ref: 'Paciente',
         required: false
     },
     estado: {
@@ -41,9 +41,9 @@ const TurnoSchema = new Schema({
 })
 
  TurnoSchema.pre(/^find/, function(next) {
-   this.populate('medico', '');
-   //this.populate('paciente', '');
-   this.populate('sede', '');
+   this.populate('medico');
+   this.populate('paciente');
+   this.populate('sede');
    //this.populate('especialidad', '');
    //this.populate('practica', '');
  });
