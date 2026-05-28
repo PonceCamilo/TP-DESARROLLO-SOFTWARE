@@ -110,9 +110,9 @@ export class TurnosRepository {
     }
 
     obtenerTurnoPorId(idTurno) {
-        const query = {_id: idTurno}
+        //const query = {_id: idTurno}
 
-        return this.model.findById(query)
+        return this.model.findById(idTurno)
     }
     /**
      * Elimina todos los documentos de la colección de turnos.

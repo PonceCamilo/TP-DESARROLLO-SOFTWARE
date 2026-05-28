@@ -24,10 +24,9 @@ export class TurnosController {
     }
 
     obtenerTurnoPorId(req, res) {
-        this.turnosValidator.validarExistenciaTurno(req.params.id)
+        //this.turnosValidator.validarExistenciaTurno(req.params.id)
 
         return this.turnosService.obtenerTurnoPorId(req.params.id).then(turno => {
-
             return res.status(200).json(turno)
         })
     }
