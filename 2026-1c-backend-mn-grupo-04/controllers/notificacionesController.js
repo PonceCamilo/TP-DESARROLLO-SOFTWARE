@@ -16,7 +16,7 @@ export class NotificacionesController{
     }
 
     marcarComoLeida(req, res){
-        return this.notificacionesService.marcarComoLeida(req.params.id)
+        return this.notificacionesService.marcarComoLeida(req.params.idNotificacion)
             .then(notificacion => res.status(200).json(notificacion))
     }
 

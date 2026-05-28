@@ -17,7 +17,12 @@ export class ServiciosController {
 
     crearPractica(req, res) {
         this.serviciosValidator.camposPractica(req.body)
-        return this.serviciosService.crearPractica(req.params.id, req.body)
+        return this.serviciosService.crearPractica(req.body)
+            .then(practica => res.status(201).json(practica))
+    }
+
+    agregarPractica(req, res){
+        return this.serviciosService.agregarPractica(req.params.idMedico, req.body)
             .then(medico => res.status(201).json(medico))
     }
 
@@ -29,7 +34,7 @@ export class ServiciosController {
 
     modificarPractica(req, res) {
         this.serviciosValidator.numerosValidos(req.body)
-        return this.serviciosService.modificarPractica(req.params.id, req.params.idPractica, req.body)
+        return this.serviciosService.modificarPractica(req.params.idPractica, req.body)
             .then(practica => res.status(200).json(practica))
     }
 
@@ -39,7 +44,12 @@ export class ServiciosController {
     }
 
     eliminarPractica(req, res) {
-        return this.serviciosService.eliminarPractica(req.params.id, req.params.idPractica)
+        return this.serviciosService.eliminarPractica(req.params.idPractica)
+            .then(practica => res.status(200).json(practica))
+    }
+
+    eliminarPracticaDeMedico(req, res) {
+        return this.serviciosService.eliminarPracticaDeMedico(req.params.idMedico, req.body.idPractica)
             .then(practica => res.status(200).json(practica))
     }
 
