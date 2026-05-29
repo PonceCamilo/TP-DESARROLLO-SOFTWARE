@@ -45,9 +45,21 @@ export class TurnosService{
         }));
     }
 
-    obtenerTurnoPorId(id) {
-        return this.turnosRepository.obtenerTurnoPorId(id);
+    obtenerTurnoPorId(idTurno) {
+        return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
+            // Si el validador ya pasó, sabemos que el turno existe, así que lo mapeamos a DTO
+            return this.toDTO(turno);
+        });
     }
+
+
+/*
+    obtenerTurnos(filtros) {
+
+        return this.turnosRepository.obtenerTurnos(filtros).then(turnos => {
+            return turnos.map(turno => this.toDTO(turno))
+        })
+    }*/
 
     obtenerTurnosDisponibles(filtros) {
         const { idPaciente, ...query } = filtros
@@ -85,6 +97,71 @@ export class TurnosService{
         })
     }
 
+    modificarEstadoTurno(idTurno, data, usuario) {
+        return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
+            if (!turno) throw new ParametrosInvalidosError();
+
+            const nuevoEstado = data.estado;
+
+            switch (nuevoEstado) {
+                case EstadoTurno.CANCELADO:
+                    this.turnosValidator.validarTurnoCancelable(turno);
+                    return this.cancelarTurno()
+                    break;
+                case EstadoTurno.CONFIRMADO:
+                    this.turnosValidator.validarTurnoConfirmable(turno.estado);
+                    break;
+                case EstadoTurno.REALIZADO:
+                    this.turnosValidator.validarTurnoRealizable(turno.estado);
+                    if (usuario.tipoUsuario === 'PACIENTE') throw new UsuarioSinPermisosError();
+                    break;
+                case EstadoTurno.RESERVADO:
+                    this.turnosValidator.validarDisponibilidadTurno(turno.estado);
+                    break;
+                default:
+                    throw new ParametrosInvalidosError();
+            }
+
+            /*return this.turnosRepository.guardarTurno(turno).then(turnoGuardado => {
+                let notificacionPromise = Promise.resolve();
+
+                if (nuevoEstado === EstadoTurno.CANCELADO) {
+                    const motivo = data.motivo || "Sin motivo especificado";
+                    const mensajeCancelado = this.notificacionesService.generarMensajeCancelado(turnoGuardado, motivo);
+                    const destinatario = (usuario.tipoUsuario === 'MEDICO') ? turnoGuardado.paciente?.usuario : turnoGuardado.medico?.usuario;
+
+                    if (destinatario) {
+                        notificacionPromise = this.notificacionesService.crearNotificacion("Sistema", destinatario, mensajeCancelado);
+                    }
+                } else if (nuevoEstado === EstadoTurno.RESERVADO) {
+                    const mensajeMedico = this.notificacionesService.generarMensajeReservaMedico(turnoGuardado);
+                    const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turnoGuardado);
+
+                    notificacionPromise = this.notificacionesService.crearNotificacion("Sistema", turnoGuardado.medico?.usuario, mensajeMedico)
+                        .then(() => this.notificacionesService.crearNotificacion("Sistema", usuario.nombreUsuario, mensajePaciente));
+                } else if (usuario.tipoUsuario === 'MEDICO' && nuevoEstado !== EstadoTurno.REALIZADO) {
+                    const mensajeCambio = this.notificacionesService.generarMensajeCambioTurno({ estado: nuevoEstado });
+                    if (turnoGuardado.paciente?.usuario) {
+                        notificacionPromise = this.notificacionesService.crearNotificacion(usuario.nombreUsuario, turnoGuardado.paciente.usuario, mensajeCambio);
+                    }
+                }
+                return  notificacionPromise.then(() => {
+                    const turnoActualizado = turnoGuardado.toObject ? turnoGuardado.toObject() : { ...turnoGuardado };
+
+                    turnoActualizado.estado = nuevoEstado;
+                    turnoActualizado.historialEstados = [ ...(turnoActualizado.historialEstados || []), nuevoEstado ];
+
+                    const datosReserva = data.turno || data;
+                    if (nuevoEstado === EstadoTurno.RESERVADO) {
+                        turnoActualizado.paciente = datosReserva.paciente || turnoActualizado.paciente;
+                        turnoActualizado.costo = datosReserva.costo || turnoActualizado.costo;
+                    }*/
+                return this.toDTO(turnoGuardado);
+            });
+
+
+}
+
     reservarTurno(turno, data, usuario) {
 
         /*this.turnosValidator.validarDisponibilidadTurno(turno.estado)
@@ -100,16 +177,31 @@ export class TurnosService{
 
         return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
             data.historialEstados = [...turno.historialEstados, data.estado]
-            switch(data.estado){
-                case EstadoTurno.CANCELADO:
-                    return this.cancelarTurno(turno, data, usuario)
-                case EstadoTurno.CONFIRMADO:
-                    return this.confirmarTurno(turno, data)
-                case EstadoTurno.REALIZADO:
-                    return this.realizarTurno(turno, data)
-                case EstadoTurno.RESERVADO:
-                    return this.reservarTurno(turno, data,usuario)
+
+            let notificacionPromise = Promise.resolve()
+
+            if(usuario.tipoUsuario === 'MEDICO' && data.estado !== EstadoTurno.REALIZADO && data.estado !== EstadoTurno.CANCELADO) {
+                const mensaje = this.notificacionesService.generarMensajeCambioTurno(data)
+                notificacionPromise = this.notificacionesService.crearNotificacion(
+                    usuario.nombreUsuario,
+                    turno.paciente.usuario,
+                    mensaje
+                )
             }
+
+            return notificacionPromise.then(() => {
+                switch(data.estado){
+                    case EstadoTurno.CANCELADO:
+                        return this.cancelarTurno(turno, data, usuario)
+                    case EstadoTurno.CONFIRMADO:
+                        return this.confirmarTurno(turno, data)
+                    case EstadoTurno.REALIZADO:
+                        if(usuario.tipoUsuario === "PACIENTE") throw new UsuarioSinPermisosError
+                        return this.realizarTurno(turno, data)
+                    case EstadoTurno.RESERVADO:
+                        return this.reservarTurno(turno, data, usuario)
+                }
+            })
         })
     }
 
@@ -117,9 +209,21 @@ export class TurnosService{
 
        // this.turnosValidator.validarTurnoCancelable(turno)
 
+        const { motivo, ...dataCambioEstado } = data
+        const mensaje = this.notificacionesService.generarMensajeCancelado(turno, motivo)
 
+        let destinatario
 
-        return this.turnosRepository.guardarTurno(dataCambioEstado).then(turnoGuardado => {
+        if (usuario.tipoUsuario === "MEDICO") {
+            destinatario = turno.paciente.usuario
+        } else {
+            destinatario = turno.medico.usuario
+        }
+
+        return this.notificacionesService.crearNotificacion("Sistema",destinatario, mensaje)
+            .then(() => {
+                return this.turnosRepository.guardarTurno(dataCambioEstado)
+            }).then(turnoGuardado => {
                 return this.toDTO(turnoGuardado)
             })
     }
@@ -140,6 +244,31 @@ export class TurnosService{
         })
     }
 
+    notificarCambioEstadoTurno(turno, data, nuevoEstado){
+        let notificacionPromise = Promise.resolve();
+
+        if (nuevoEstado === EstadoTurno.CANCELADO) {
+            const motivo = data.motivo || "Sin motivo especificado";
+            const mensajeCancelado = this.notificacionesService.generarMensajeCancelado(turnoGuardado, motivo);
+            const destinatario = (usuario.tipoUsuario === 'MEDICO') ? turnoGuardado.paciente?.usuario : turnoGuardado.medico?.usuario;
+
+            if (destinatario) {
+                notificacionPromise = this.notificacionesService.crearNotificacion("Sistema", destinatario, mensajeCancelado);
+            }
+        } else if (nuevoEstado === EstadoTurno.RESERVADO) {
+            const mensajeMedico = this.notificacionesService.generarMensajeReservaMedico(turnoGuardado);
+            const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turnoGuardado);
+
+            notificacionPromise = this.notificacionesService.crearNotificacion("Sistema", turnoGuardado.medico?.usuario, mensajeMedico)
+                .then(() => this.notificacionesService.crearNotificacion("Sistema", usuario.nombreUsuario, mensajePaciente));
+        } else if (usuario.tipoUsuario === 'MEDICO' && nuevoEstado !== EstadoTurno.REALIZADO) {
+            const mensajeCambio = this.notificacionesService.generarMensajeCambioTurno({ estado: nuevoEstado });
+            if (turnoGuardado.paciente?.usuario) {
+                notificacionPromise = this.notificacionesService.crearNotificacion(usuario.nombreUsuario, turnoGuardado.paciente.usuario, mensajeCambio);
+            }
+        }
+    }
+
 
     turnosConPrecioSegunPlanPaciente(plan, turnos) {
 
@@ -151,6 +280,8 @@ export class TurnosService{
             return turno
         })
     }
+
+
 
 
     static instance() {
