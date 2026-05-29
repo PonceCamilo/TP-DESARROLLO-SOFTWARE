@@ -9,26 +9,36 @@ export class TurnosController {
         this.turnosValidator = turnosValidator
     }
 
-    obtenerTurnos(req, res){
-        const { page, limit, ...query} = req.query;
+    obtenerTurnos(req, res, next){
+        const page = parseInt(req.query.page, 10) || 1;
+        const limit = parseInt(req.query.limit, 10) || 5;
+        const { page: _p, limit: _l, ...query} = req.query;
+
 
         this.turnosValidator.validarFiltrosTurnos(query);
 
         return this.turnosService.obtenerTurnos(query, page, limit).then(turnos => {
             return res.status(200).json(turnos)
-        })
-
-        return this.turnosService.obtenerTurnos(req.query).then(turnos => {
-            return res.status(200).json(turnos)
-        })
+        }).catch(next)
+        // no llega a devolver lo siguiente
+        //return this.turnosService.obtenerTurnos(req.query).then(turnos => {
+        //    return res.status(200).json(turnos)
+        //})
     }
 
-    obtenerTurnoPorId(req, res) {
-        //this.turnosValidator.validarExistenciaTurno(req.params.id)
+    obtenerTurnoPorId(req, res, next) {
+        return this.turnosValidator.validarExistenciaTurno(req.params.id).then(() => {
+            return this.turnosService.obtenerTurnoPorId(req.params.id);
+        }).then(turno =>{
+            return res.status(200).json(turno);
+        }).catch(next)
 
-        return this.turnosService.obtenerTurnoPorId(req.params.id).then(turno => {
-            return res.status(200).json(turno)
-        })
+        //this.turnosValidator.validarExistenciaTurno(req.params.id)
+//
+        //return this.turnosService.obtenerTurnoPorId(req.params.id).then(turno => {
+//
+        //    return res.status(200).json(turno)
+        //})
     }
 
     // generarTurnosParaMedico(req, res) {
@@ -56,7 +66,7 @@ export class TurnosController {
     modificarEstadoTurno(req, res) {
 
         this.turnosValidator.validarExistenciaEstadoTurno(req.body.estado)
-        this.turnosValidator.validarExistenciaTurno(req.params.id)
+        //this.turnosValidator.validarExistenciaTurno(req.params.id)
 
         return this.turnosService.modificarEstadoTurno(req.params.id, req.body,req.user).then(turno => {
             return res.status(200).json(turno)
