@@ -20,7 +20,12 @@ export class TurnosValidator {
     }
 
     validarExistenciaTurno(idTurno) {
-        if (this.turnosRepository.obtenerTurnoPorId(idTurno) == null) throw new TurnoNotFoundError()
+        return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
+          if(turno == null){
+              throw new TurnoNotFoundError(idTurno);
+          }
+          return turno; // no c si hace falta devolver el turno
+        });
     }
 
     validarExistenciaEstadoTurno(estado){

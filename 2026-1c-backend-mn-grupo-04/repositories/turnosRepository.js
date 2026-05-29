@@ -7,41 +7,41 @@ import { PacienteModel } from "../schemas/pacienteSchema.js";
 export class TurnosRepository {
 
     constructor(){
-        this.turnos = [];
+        //this.turnos = [];
         this.model = TurnoModel;
-        this.sigId = 1
-        this.sigIdMedico = 1
-        this._medicoIds = new Map() // usuario -> idMedico
+        //this.sigId = 1
+        //this.sigIdMedico = 1
+        //this._medicoIds = new Map() // usuario -> idMedico
     }
 
-    _asignarIdSecuencial(data = {}) {
-        const idTurno = data.idTurno == null ? this.sigId : Number(data.idTurno)
+   //_asignarIdSecuencial(data = {}) {
+   //    const idTurno = data.idTurno == null ? this.sigId : Number(data.idTurno)
 
-        if (!Number.isNaN(idTurno) && idTurno >= this.sigId) {
-            this.sigId = idTurno + 1
-        }
+   //    if (!Number.isNaN(idTurno) && idTurno >= this.sigId) {
+   //        this.sigId = idTurno + 1
+   //    }
 
-        return idTurno
-    }
+   //    return idTurno
+   //}
 
-    _prepararTurnoParaGuardar(data) {
-        const turno = data?.toObject ? data.toObject() : { ...data }
+// _prepararTurnoParaGuardar(data) {
+//     const turno = data?.toObject ? data.toObject() : { ...data }
 
-        if (turno.fechaHora) turno.fechaHora = new Date(turno.fechaHora)
-        turno.idTurno = this._asignarIdSecuencial(turno)
+//     if (turno.fechaHora) turno.fechaHora = new Date(turno.fechaHora)
+//     turno.idTurno = this._asignarIdSecuencial(turno)
 
-        // Asignar idMedico incremental, mismo medico siempre recibe el mismo id
-        if (turno.medico) {
-            const key = turno.medico.usuario
-            if (!this._medicoIds.has(key)) {
-                this._medicoIds.set(key, this.sigIdMedico++)
-            }
-            turno.medico = { ...turno.medico, idMedico: this._medicoIds.get(key) }
-        }
+//     // Asignar idMedico incremental, mismo medico siempre recibe el mismo id
+//     if (turno.medico) {
+//         const key = turno.medico.usuario
+//         if (!this._medicoIds.has(key)) {
+//             this._medicoIds.set(key, this.sigIdMedico++)
+//         }
+//         turno.medico = { ...turno.medico, idMedico: this._medicoIds.get(key) }
+//     }
 
-        delete turno._id
-        return turno
-    }
+//     delete turno._id
+//     return turno
+// }
 
 
     obtenerTurnos(filtros = {}, page = 1, limit = 5) {
@@ -59,9 +59,9 @@ export class TurnosRepository {
     }
 
     crearNuevoTurno(data){
-        const turnoData = this._prepararTurnoParaGuardar({
+        const turnoData = /*this._prepararTurnoParaGuardar(*/{
             medico: data.medico,
-            fechaHora: data.fechaHora,
+            fechaHora: data.fechaHora ? new Date(data.fechaHora) : undefined, //revisar la parte del formato de la fecha
             sede: data.sede,
             especialidad: data.especialidad,
             practica: data.practica,
@@ -69,14 +69,13 @@ export class TurnosRepository {
             historialEstados: data.historialEstados || [data.estado || EstadoTurno.DISPONIBLE],
             paciente: data.paciente || null,
             costo: data.costo || null
-        })
+        }
 
-        return TurnoModel.create(turnoData)
+        return this.model/*TurnoModel*/.create(turnoData)
     }
 
     obtenerTurnoPorId(idTurno) {
         const query = {_id: idTurno}
-
         return this.model.findById(query)
     }
     /**
@@ -88,10 +87,11 @@ export class TurnosRepository {
     }
 
     guardarTurno(data){
-        // Preguntamos si llego un id en data, si esta es un update, si no es un nuevo turno
-        const query = data.idTurno ? { _id: data.idTurno } : { _id: new this.model()._id }
-        if(data.fechaHora) data.fechaHora = new Date(data.fechaHora)
+        // Si el objeto tiene un _id, buscamos por ese _id para actualizar.
+        // Si no lo tiene, generamos un ObjectId nuevo para forzar la creación.
+        const query = data.idTurno ? { _id: data._id } : { _id: new mongoose.Types.ObjectId() }
 
+        if(data.fechaHora) data.fechaHora = new Date(data.fechaHora)
 
         return this.model.findOneAndUpdate(
             query,
@@ -100,7 +100,7 @@ export class TurnosRepository {
                 returnDocument: 'after',
                 upsert: true
             }
-        )
+        );
     }
 /*
     reservarTurno(idTurno, paciente, costo){
