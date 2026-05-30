@@ -5,10 +5,13 @@ export class PacienteRepository {
         this.pacienteModel = Paciente;
     }
 
-    buscarPorId(id) {
+    /*buscarPorId(id) {
         return this.pacienteModel.findById(id).populate('planId').exec();
-    }
+    }*/
 
+    obtenerPacientePorId(idPaciente) {
+        return this.model.findById(idPaciente);
+    }
 
     guardar(pacienteData) {
         const nuevoPaciente = new this.pacienteModel(pacienteData);

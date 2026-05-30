@@ -7,6 +7,13 @@ import {NivelDeCobertura} from "../enums/nivelDeCobertura.js";
 import {PacientesService} from "./pacientesService.js";
 import {ParametrosInvalidosError} from "../errors/turnoErrors.js";
 import {UsuarioSinPermisosError} from "../errors/usuariosErrors.js";
+import { PacienteModel } from "../schemas/pacienteSchema.js";
+import { PracticaModel } from "../schemas/practicaSchema.js";
+import { PlanModel } from "../schemas/planSchema.js";
+import { ObraSocialModel } from "../schemas/obraSocialSchema.js";
+import { MedicoModel } from "../schemas/medicoSchema.js";
+import { EspecialidadModel } from "../schemas/especialidadSchema.js";
+import { SedeModel } from "../schemas/sedeSchema.js";
 
 export class TurnosService{
 
@@ -103,17 +110,17 @@ export class TurnosService{
 
             const nuevoEstado = data.estado;
 
+
             switch (nuevoEstado) {
                 case EstadoTurno.CANCELADO:
                     this.turnosValidator.validarTurnoCancelable(turno);
-                    return this.cancelarTurno()
                     break;
                 case EstadoTurno.CONFIRMADO:
                     this.turnosValidator.validarTurnoConfirmable(turno.estado);
                     break;
                 case EstadoTurno.REALIZADO:
                     this.turnosValidator.validarTurnoRealizable(turno.estado);
-                    if (usuario.tipoUsuario === 'PACIENTE') throw new UsuarioSinPermisosError();
+                    if (usuario && usuario.tipoUsuario === 'PACIENTE') throw new UsuarioSinPermisosError();
                     break;
                 case EstadoTurno.RESERVADO:
                     this.turnosValidator.validarDisponibilidadTurno(turno.estado);
@@ -122,6 +129,95 @@ export class TurnosService{
                     throw new ParametrosInvalidosError();
             }
 
+
+            const turnoActualizado = turno.toObject ? turno.toObject() : { ...turno };
+            turnoActualizado.estado = nuevoEstado;
+            turnoActualizado.historialEstados = [ ...(turnoActualizado.historialEstados || []), nuevoEstado ];
+
+            // GUARDAMOS LOS IDs ORIGINALES PARA QUE NO SE HAGAN BUFFER
+            const medicoIdOriginal = turnoActualizado.medico?._id || turnoActualizado.medico;
+            const especialidadIdOriginal = turnoActualizado.especialidad?._id || turnoActualizado.especialidad;
+            const sedeIdOriginal = turnoActualizado.sede?._id || turnoActualizado.sede;
+
+            let procesoPreUpdatePromise = Promise.resolve();
+
+
+            if (nuevoEstado === EstadoTurno.RESERVADO) {
+                const datosReserva = data.turno || data;
+                const pacienteId = datosReserva.pacienteId || datosReserva.paciente;
+                const practicaId = datosReserva.practicaId || datosReserva.practica;
+
+                if (!pacienteId) throw new ParametrosInvalidosError("Debe especificar un paciente para reservar el turno");
+
+                procesoPreUpdatePromise = Promise.all([
+                    PacienteModel.findById(pacienteId),
+                    practicaId ? PracticaModel.findById(practicaId) : Promise.resolve(null)
+                ]).then(([pacienteDb, practicaDb]) => {
+
+                    if (!pacienteDb) throw new ParametrosInvalidosError("El paciente especificado no existe");
+
+                    const practicaFinal = practicaDb || (turnoActualizado.practica && turnoActualizado.practica.nombre ? turnoActualizado.practica : null);
+                    if (!practicaFinal) throw new ParametrosInvalidosError("El turno debe contar con una práctica asignada para calcular el costo");
+
+                    return Promise.all([
+                        pacienteDb.plan ? PlanModel.findById(pacienteDb.plan) : Promise.resolve(null),
+                        pacienteDb.obraSocial ? ObraSocialModel.findById(pacienteDb.obraSocial) : Promise.resolve(null)
+                    ]).then(([planDb, obraSocialDb]) => {
+
+
+                        let nivelCobertura = "NO_CUBIERTA";
+                        if (planDb && planDb.coberturasServicios) {
+                            const coberturaEncontrada = planDb.coberturasServicios.find(
+                                c => c.servicio && c.servicio.toString() === (practicaFinal._id || practicaId || "").toString()
+                            );
+                            if (coberturaEncontrada) nivelCobertura = coberturaEncontrada.nivelCobertura;
+                        }
+
+
+                        const costoBase = practicaFinal.costo || 0;
+                        let costoFinal = costoBase;
+                        if (nivelCobertura === "TOTAL") costoFinal = 0;
+                        else if (nivelCobertura === "PARCIAL") costoFinal = costoBase * 0.5;
+
+
+                        turnoActualizado.practica = {
+                            nombre: practicaFinal.nombre || "Consulta",
+                            tipo: practicaFinal.tipo || "Tipo",
+                            duracion: practicaFinal.duracion || 30
+                        };
+
+
+                        let pacObj = pacienteDb.toObject ? pacienteDb.toObject() : { ...pacienteDb };
+                        turnoActualizado.paciente = {
+                            _id: pacObj._id,
+                            dni: pacObj.dni || "00000000",
+                            nombre: pacObj.nombre || "Paciente",
+                            usuario: pacObj.usuario || "paciente_user",
+                            obraSocial: obraSocialDb ? { nombre: obraSocialDb.nombre } : { nombre: "Particular" },
+                            plan: planDb ? { nombre: planDb.nombre } : { nombre: "Sin Plan" }
+                        };
+
+                        turnoActualizado.costo = costoFinal;
+                    });
+                });
+            }
+
+            return procesoPreUpdatePromise.then(() => {
+                delete turnoActualizado._id;
+                const idParaActualizar = turno._id;
+
+                // EVITAMOS QUE MONGOOSE TRANSFORME LOS OBJETOS EN BUFFERS BINARIOS
+                if (medicoIdOriginal) turnoActualizado.medico = medicoIdOriginal;
+                if (especialidadIdOriginal) turnoActualizado.especialidad = especialidadIdOriginal;
+                if (sedeIdOriginal) turnoActualizado.sede = sedeIdOriginal;
+
+                return this.turnosRepository.guardarTurno({ _id: idParaActualizar, ...turnoActualizado })
+                    .then(turnoGuardado => {
+                        return this.toDTO(turnoGuardado);
+                    });
+            });
+        });
+    }
             /*return this.turnosRepository.guardarTurno(turno).then(turnoGuardado => {
                 let notificacionPromise = Promise.resolve();
 
@@ -155,12 +251,9 @@ export class TurnosService{
                     if (nuevoEstado === EstadoTurno.RESERVADO) {
                         turnoActualizado.paciente = datosReserva.paciente || turnoActualizado.paciente;
                         turnoActualizado.costo = datosReserva.costo || turnoActualizado.costo;
-                    }*/
+                    }
                 return this.toDTO(turnoGuardado);
-            });
-
-
-}
+           */
 
     reservarTurno(turno, data, usuario) {
 
@@ -171,7 +264,7 @@ export class TurnosService{
         return this.turnosRepository.guardarTurno(data).then(turnoGuardado => {
              return this.toDTO(turnoGuardado) })
     }
-
+/*
     modificarEstadoTurno(idTurno, data, usuario) {
 
 
@@ -204,7 +297,7 @@ export class TurnosService{
             })
         })
     }
-
+*/
     cancelarTurno(turno, data, usuario) {
 
        // this.turnosValidator.validarTurnoCancelable(turno)
