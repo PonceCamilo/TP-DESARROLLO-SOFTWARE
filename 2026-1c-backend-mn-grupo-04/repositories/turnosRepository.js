@@ -84,7 +84,7 @@ export class TurnosRepository {
         }
 
         return Promise.all([
-            this.model.find(query).skip(skip).limit(limit),
+            this.model.find(query).skip(skip).limit(limit).lean(),
             this.model.countDocuments(query)
         ]).then(([data, total]) => ({
             data,
@@ -124,6 +124,29 @@ export class TurnosRepository {
     }
 
     guardarTurno(data){
+
+        const query = data._id ? { _id: data._id } : { _id: new this.model()._id };
+
+
+        const datosParaActualizar = { ...data };
+        delete datosParaActualizar._id;
+
+        if(datosParaActualizar.fechaHora) {
+            datosParaActualizar.fechaHora = new Date(datosParaActualizar.fechaHora);
+        }
+
+
+        return this.model.findOneAndUpdate(
+            query,
+            datosParaActualizar,
+            {
+                returnDocument: 'after',
+                upsert: true
+            }
+        );
+    }
+/*
+    guardarTurno(data){
         // Si el objeto tiene un _id, buscamos por ese _id para actualizar.
         // Si no lo tiene, generamos un ObjectId nuevo para forzar la creación.
         //const query = data.idTurno ? { _id: data._id } : { _id: new mongoose.Types.ObjectId() }
@@ -141,6 +164,7 @@ export class TurnosRepository {
             }
         );
     }
+ */
 /*
     reservarTurno(idTurno, paciente, costo){
         return TurnoModel.findOne({ idTurno: Number(idTurno) }).then(turno => {

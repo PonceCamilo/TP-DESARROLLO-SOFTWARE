@@ -5,7 +5,16 @@ export class PacientesService {
         this.pacienteRepository = pacienteRepository;
     }
 
-    obtenerPacientePorId(id) {
+    obtenerPacientePorId(idPaciente) {
+        return this.pacientesRepository.obtenerPacientePorId(idPaciente).then(paciente => {
+            if (!paciente) {
+                // no hay errores de pacientes creados
+                throw new Error("Paciente no encontrado");
+            }
+            return paciente;
+        });
+    }
+    /*obtenerPacientePorId(id) {
         return this.pacienteRepository.findById(id)
             .then(paciente => {
                 if (!paciente) {
@@ -13,7 +22,7 @@ export class PacientesService {
                 }
                 return paciente;
             });
-    }
+    }*/
 
     obtenerPlanDePaciente(pacienteId) {
         return this.obtenerPacientePorId(pacienteId)
