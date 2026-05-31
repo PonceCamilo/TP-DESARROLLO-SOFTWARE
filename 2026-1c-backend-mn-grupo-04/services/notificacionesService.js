@@ -37,7 +37,7 @@ export class NotificacionesService {
         return this.usuariosRepository.marcarComoLeida(id)
             .then(usuario => {
                 if (!usuario) throw new NotificacionNotFoundError(id)
-                const notificacion = usuario.notificaciones.find(n => n._id.toString() === id)
+                const notificacion = usuario.notificaciones.find(n => n._id.toString() === id.toString())
                 return this.toDTO(notificacion)
             })
     }

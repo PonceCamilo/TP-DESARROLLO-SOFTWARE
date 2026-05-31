@@ -101,7 +101,9 @@ describe("NotificacionesService", () => {
         }
 
         mockUsuariosRepository.marcarComoLeida
-            .mockResolvedValue(notificacionLeida)
+            .mockResolvedValue({
+                notificaciones: [notificacionLeida]
+            })
 
         return notificacionesService
             .marcarComoLeida(2)

@@ -6,6 +6,7 @@ const router = Router()
 const serviciosController = ServiciosController.instance()
 
 router.route('/')
+    .get(authenticateUser,(req, res) => serviciosController.obtenerPracticas(req, res))
     .post(authenticateUser,(req, res) => serviciosController.crearPractica(req, res))
 
 router.route('/:idPractica')
