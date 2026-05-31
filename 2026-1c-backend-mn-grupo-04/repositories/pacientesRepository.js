@@ -1,8 +1,8 @@
-import { Paciente } from '../schemas/pacienteSchema.js';
+import { PacienteModel } from '../schemas/pacienteSchema.js';
 
 export class PacienteRepository {
     constructor() {
-        this.model = Paciente;
+        this.model = PacienteModel;
     }
 
     obtenerPacientes(filtros) {

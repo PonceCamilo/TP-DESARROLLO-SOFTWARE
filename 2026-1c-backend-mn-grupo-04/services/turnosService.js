@@ -3,7 +3,6 @@ import { TurnosRepository } from "../repositories/turnosRepository.js";
 import { NotificacionesService} from "./notificacionesService.js";
 import {EstadoTurno} from "../enums/estadoTurno.js";
 import {Agenda} from "../models/agenda.js";
-import {NivelDeCobertura} from "../enums/nivelDeCobertura.js";
 import {PacientesService} from "./pacientesService.js";
 import {ParametrosInvalidosError} from "../errors/turnoErrors.js";
 import {UsuarioSinPermisosError} from "../errors/usuariosErrors.js";
@@ -11,9 +10,7 @@ import { PacienteModel } from "../schemas/pacienteSchema.js";
 import { PracticaModel } from "../schemas/practicaSchema.js";
 import { PlanModel } from "../schemas/planSchema.js";
 import { ObraSocialModel } from "../schemas/obraSocialSchema.js";
-import { MedicoModel } from "../schemas/medicoSchema.js";
-import { EspecialidadModel } from "../schemas/especialidadSchema.js";
-import { SedeModel } from "../schemas/sedeSchema.js";
+import {MedicosService} from "./medicosService.js";
 
 export class TurnosService{
 
@@ -21,6 +18,7 @@ export class TurnosService{
                     turnosValidator = TurnosValidator.instance(),
                     agenda = Agenda.instance(),
                 pacientesService = PacientesService.instance(),
+                medicosService = MedicosService.instance(),
                 notificacionesService = NotificacionesService.instance() } = {}) {
         this.turnosRepository = turnosRepository
         this.turnosValidator = turnosValidator
@@ -47,16 +45,20 @@ export class TurnosService{
 
 
     obtenerTurnos(filtros, page = 1, limit = 5, pacienteId) {
-    //    if(pacienteId && filtros.estado == "DISPONIBLE" && filtros.practica) {
-    //        return this.pacientesService.obtenerPacientePorId(pacienteId).then(paciente => {
-    //            return this.turnosRepository.obtenerTurnos(filtros, page, limit).then(({ data, total, page, totalPages }) => ({
-    //                data: this.turnosConPrecioSegunPlanPaciente(paciente.plan, data).map(turno => this.toDTO(turno)),
-    //                total,
-    //                page,
-    //                totalPages
-    //            }));
-    //        });
-    //    } TODO: Es para detectar cuando un paciente quiere consultar turnos disponibles, si o si tiene que enviar una practica, ademas hay que hacer que se puedan obtner a los medicos que realizan esa practica
+       if(pacienteId && (filtros.estado === "DISPONIBLE") && filtros.practica) {
+
+           const { practica, ...restoFiltros } = filtros;
+           restoFiltros['medico.practicas.nombre'] = practica
+
+           return this.pacientesService.obtenerPacientePorId(pacienteId).then(paciente => {
+                   return this.turnosRepository.obtenerTurnos(restoFiltros, page, limit).then(({ data, total, page, totalPages }) => ({
+                       data: this.turnosConPrecioSegunPlanPaciente(paciente.plan, data, practica).map(turno => this.toDTO(turno)),
+                       total,
+                       page,
+                       totalPages
+                   }));
+           });
+       }
 
         return this.turnosRepository.obtenerTurnos(filtros, page, limit).then(({ data, total, page, totalPages }) => ({
             data: data.map(turno => this.toDTO(turno)),
@@ -72,7 +74,6 @@ export class TurnosService{
             return this.toDTO(turno);
         });
     }
-
 
     generarTurnos(disponibilidad) {
         return this.agenda.generarTurnosSegun(disponibilidad).then(turnos => {
@@ -354,10 +355,12 @@ export class TurnosService{
     }
 
 
-    turnosConPrecioSegunPlanPaciente(plan, turnos) {
+    turnosConPrecioSegunPlanPaciente(plan, turnos, nombrePractica) {
 
         return turnos.map(turno => {
-            const cobertura = turno.plan.obtenerCoberturaSegunServicio(turno.practica)
+            const practicaEspecifica = medico.practicas.filter(p => nombrePractica === p.nombre)
+
+            const cobertura = turno.plan.obtenerCoberturaSegunServicio(practicaEspecifica)
 
             turno.costo = cobertura.calcularPrecio()
 

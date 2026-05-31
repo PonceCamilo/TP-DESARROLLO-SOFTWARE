@@ -35,6 +35,13 @@ export class MedicosRepository {
         return this.model.find()
     }
 
+    obtenerPorPractica(nombrePractica) {
+        const query = {}
+        query['practica.nombre'] = nombrePractica
+
+        return this.model.findOne(query)
+    }
+
     modificarMedico(idMedico, data) {
 
         return this.model.findByIdAndUpdate(idMedico, data, { returnDocument: 'after' }

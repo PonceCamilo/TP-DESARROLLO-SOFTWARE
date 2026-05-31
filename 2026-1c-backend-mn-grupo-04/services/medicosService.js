@@ -32,6 +32,10 @@ export class MedicosService {
             })
     }
 
+    obtenerMedicosPorPractica(nombrePractica) {
+        return this.medicosRepository.obtenerMedicosPorPractica(nombrePractica);
+    }
+
     obtenerMedicoPorId(idMedico) {
 
         return this.medicosRepository.obtenerMedicoPorId(idMedico).then(medico => {
