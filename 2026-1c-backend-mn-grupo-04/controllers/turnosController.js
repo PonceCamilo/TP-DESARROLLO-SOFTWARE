@@ -13,12 +13,16 @@ export class TurnosController {
         const page = parseInt(req.query.page, 10) || 1;
         const limit = parseInt(req.query.limit, 10) || 5;
         const { page: _p, limit: _l, ...query} = req.query;
-        const { idPaciente } = req.body;
 
 
         this.turnosValidator.validarFiltrosTurnos(query);
 
-        return this.turnosService.obtenerTurnos(query, page, limit, idPaciente).then(turnos => {
+        if (req.body.idPaciente) {
+            return this.turnosService.obtenerTurnos(query, page, limit, req.body.idPaciente).then(turnos => {
+                return res.status(200).json(turnos)
+            }).catch(next)
+        }
+        return this.turnosService.obtenerTurnos(query, page, limit, null).then(turnos => {
             return res.status(200).json(turnos)
         }).catch(next)
         // no llega a devolver lo siguiente
@@ -33,20 +37,7 @@ export class TurnosController {
         }).then(turno =>{
             return res.status(200).json(turno);
         }).catch(next)
-
-        //this.turnosValidator.validarExistenciaTurno(req.params.id)
-//
-        //return this.turnosService.obtenerTurnoPorId(req.params.id).then(turno => {
-//
-        //    return res.status(200).json(turno)
-        //})
     }
-
-    // generarTurnosParaMedico(req, res) {
-    //     return this.turnosService.generarTurnosParaMedico(req.body.servicio, req.body.medico).then(slots => { //se podría pasar a req.query
-    //         return res.status(200).json(slots)
-    //     })
-    // }
 
     crearNuevoTurno(req, res){
         this.turnosValidator.validarFechaHora(req.body.fechaHora)

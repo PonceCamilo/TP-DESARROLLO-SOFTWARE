@@ -4,8 +4,8 @@ dotenv.config()
 
 import { cargarMuestrasTurnos } from "./index.js"
 import { MongoDBClient } from "./config/database.js";
-//import dns from "node:dns/promises";
-//dns.setServers(["1.1.1.1"]);
+import dns from "node:dns/promises";
+dns.setServers(["1.1.1.1"]);
 
 
 const PORT = 3000;

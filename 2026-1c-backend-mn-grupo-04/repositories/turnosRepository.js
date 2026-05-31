@@ -14,35 +14,6 @@ export class TurnosRepository {
         //this._medicoIds = new Map() // usuario -> idMedico
     }
 
-   //_asignarIdSecuencial(data = {}) {
-   //    const idTurno = data.idTurno == null ? this.sigId : Number(data.idTurno)
-
-   //    if (!Number.isNaN(idTurno) && idTurno >= this.sigId) {
-   //        this.sigId = idTurno + 1
-   //    }
-
-   //    return idTurno
-   //}
-
-// _prepararTurnoParaGuardar(data) {
-//     const turno = data?.toObject ? data.toObject() : { ...data }
-
-//     if (turno.fechaHora) turno.fechaHora = new Date(turno.fechaHora)
-//     turno.idTurno = this._asignarIdSecuencial(turno)
-
-//     // Asignar idMedico incremental, mismo medico siempre recibe el mismo id
-//     if (turno.medico) {
-//         const key = turno.medico.usuario
-//         if (!this._medicoIds.has(key)) {
-//             this._medicoIds.set(key, this.sigIdMedico++)
-//         }
-//         turno.medico = { ...turno.medico, idMedico: this._medicoIds.get(key) }
-//     }
-
-//     delete turno._id
-//     return turno
-// }
-
 
     obtenerTurnos(filtros = {}, page = 1, limit = 5) {
         const skip = (page - 1) * limit;
@@ -54,16 +25,20 @@ export class TurnosRepository {
             especialidad,
             practica,
             sede,
+            paciente,
             ...filtroRestantes
         } = filtros;
 
         const query = { ...filtroRestantes };
-        if(rangoFechaDesde && rangoFechaHasta){
-            const fechaDesde = new Date(rangoFechaDesde)
-            const fechaHasta = new Date(rangoFechaHasta)
-            query.fechaHoraInicio = {
-                $gte: fechaDesde,
-                $lte: fechaHasta
+        if (rangoFechaDesde || rangoFechaHasta) {
+            query.fechaHoraInicio = {};
+
+            if (rangoFechaDesde) {
+                query.fechaHoraInicio.$gte = new Date(rangoFechaDesde);
+            }
+
+            if (rangoFechaHasta) {
+                query.fechaHoraInicio.$lte = new Date(rangoFechaHasta);
             }
         }
 
@@ -81,6 +56,10 @@ export class TurnosRepository {
 
         if (sede) {
             query['sede.nombre'] = sede;
+        }
+
+        if (paciente) {
+            query['paciente._id'] = paciente;
         }
 
         return Promise.all([
@@ -151,51 +130,7 @@ export class TurnosRepository {
             }
         );
     }
-/*
-    guardarTurno(data){
-        // Si el objeto tiene un _id, buscamos por ese _id para actualizar.
-        // Si no lo tiene, generamos un ObjectId nuevo para forzar la creación.
-        //const query = data.idTurno ? { _id: data._id } : { _id: new mongoose.Types.ObjectId() }
 
-        // Preguntamos si llego un id en data, si esta es un update, si no es un nuevo turno
-        const query = data.idTurno ? { _id: data.idTurno } : { _id: new this.model()._id }
-        if(data.fechaHora) data.fechaHora = new Date(data.fechaHora)
-
-        return this.model.findOneAndUpdate(
-            query,
-            data,
-            {
-                returnDocument: 'after',
-                upsert: true
-            }
-        );
-    }
- */
-/*
-    reservarTurno(idTurno, paciente, costo){
-        return TurnoModel.findOne({ idTurno: Number(idTurno) }).then(turno => {
-            turno.paciente = paciente
-            turno.estado = EstadoTurno.RESERVADO
-            turno.historialEstados = [...turno.historialEstados, EstadoTurno.RESERVADO]
-            turno.costo = costo
-            return this.guardarTurno(turno)
-        })
-    }
-*/
-    /*
-    modificarEstadoTurno(idTurno, estado) {
-        return TurnoModel.findOne({ idTurno: Number(idTurno) }).then(turno => {
-            turno.estado = estado
-            turno.historialEstados = [...turno.historialEstados, estado]
-            return this.guardarTurno(turno)
-        })
-    }
-*/
-    /*
-    eliminarTurno(idTurno){
-        return TurnoModel.findOneAndDelete({ idTurno: Number(idTurno) }).exec()
-    }
-*/
     obtenerTurnosEntreFechas(nombreUsuario, desde, hasta) {
         return PacienteModel.findOne({ usuario: nombreUsuario })
             .then(paciente => {
@@ -206,11 +141,6 @@ export class TurnosRepository {
                 })
             })
     }
-   // obtenerTurnosEntreFechas(nombreUsuario, desde, hasta) {
-//
-   //     return this.model.find({fechaHora: {$gte: desde, $lte: hasta}
-   //     })
-   // }
 
     static instance() {
         this._instance ||= new this();
