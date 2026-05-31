@@ -21,6 +21,11 @@ export class ServiciosController {
             .then(practica => res.status(201).json(practica))
     }
 
+    obtenerPracticas(req,res) {
+        return this.serviciosService.obtenerPracticas()
+            .then(practicas => res.status(200).json(practicas))
+    }
+
     agregarPractica(req, res){
         return this.serviciosService.agregarPractica(req.params.idMedico, req.body)
             .then(medico => res.status(201).json(medico))

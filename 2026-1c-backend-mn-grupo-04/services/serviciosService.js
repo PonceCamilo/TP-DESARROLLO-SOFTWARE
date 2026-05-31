@@ -60,6 +60,13 @@ export class ServiciosService {
             .then(practica => {return this.toDTO(practica)})
     }
 
+    obtenerPracticas(){
+        return this.serviciosRepository.obtenerPracticas().then(practicas => {
+
+            return practicas.map(practica => this.toDTO(practica))
+        })
+    }
+
     agregarPractica(medicoId, data) {
         return this.serviciosValidator.practicaExistente(data.id)
             .then(() => this.medicosRepository.obtenerMedicoPorId(medicoId))

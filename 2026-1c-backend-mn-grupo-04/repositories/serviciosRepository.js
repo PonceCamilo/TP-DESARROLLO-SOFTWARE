@@ -16,6 +16,10 @@ export class ServiciosRepository {
         return nuevaPractica.save()
     }
 
+    obtenerPracticas(){
+            return this.model.find({eliminado: false})
+    }
+
     obtenerPorId(id){
         return this.model.findById(id)
     }
