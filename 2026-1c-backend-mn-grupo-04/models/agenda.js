@@ -2,6 +2,7 @@ import {TurnosRepository} from "../repositories/turnosRepository.js";
 import {EstadoTurno} from "../enums/estadoTurno.js";
 import {Turno} from "./turno.js";
 import {MedicosService} from "../services/medicosService.js";
+import {SedesRepository} from "../repositories/sedesRepository.js";
 
 /*
 * Plan ese el siguiente:
@@ -22,35 +23,11 @@ export class Agenda {
     constructor({ turnosRepository = TurnosRepository.instance() } = {}) {
         this.turnosRepository = turnosRepository
         this.medicosService = MedicosService.instance()
+        this.sedeRepository = SedesRepository.instance()
     }
 
-    /*generarTurnosParaMedico(disponibilidad, medico, duracion, diasLimite = 30) {
-        const turnosExistentes = this.turnosRepository.obtenerTurnosPorIdMedico(medico.idMedico);
-        const fechasOcupadas = new Set(
-            turnosExistentes.map(t => t.fechaHora.getTime())
-        );
-
-        const slotsDisponibles = []
-
-        for (const disp of medico.disponibilidades) {
-            const fechas = this._fechasParaDia(disp.diaSemana, diasLimite);
-
-            for (const fecha of fechas) {
-                const slots = this._generarSlotsDeDia(fecha, disp.horaDesde, disp.horaHasta, duracionTurnoEnMin);
-
-                for (const slot of slots) {
-                    if (!fechasOcupadas.has(slot.getTime())) {
-                        slotsDisponibles.push(slot)
-                    }
-                }
-            }
-        }
-
-        return slotsDisponibles;
-    }*/
-
     // 1. Ahora recibimos la especialidad también
-    generarTurnos(disponibilidad, medico, duracion, diasAGenerar = 30) {
+    generarTurnos(disponibilidad, sede, medico, duracion, diasAGenerar = 30) {
         const turnosGenerados = [];
 
         const hoy = new Date();
@@ -82,13 +59,13 @@ export class Agenda {
 
                     fechaConHoraFin.setMinutes(fechaConHoraFin.getMinutes() + duracion)
 
-                    //const fechaConHoraArg = new Date(fechaConHora).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })
-
+                    const { id, matricula, nombre, usuario } = medico
                     const nuevoTurno = {
-                        medico: disponibilidad.medicoId,
+                        medico: { id, matricula, nombre, usuario },
                         fechaHoraInicio: fechaConHoraArg.toISOString(),
                         fechaHoraFin: fechaConHoraFin.toISOString(),
-                        sede: disponibilidad.sede
+                        sede: sede,
+                        disponibilidad: disponibilidad.id
                     };
 
                     turnosGenerados.push(nuevoTurno);
@@ -110,7 +87,9 @@ export class Agenda {
             medico.practicas.forEach(p => {
                 if(p.duracion > duracionTotal) duracionTotal = p.duracion
             })
-            return this.generarTurnos(disponibilidad, medico, duracionTotal)
+            return this.sedeRepository.obtenerSedePorId(disponibilidad.sede).then(sede => {
+                return this.generarTurnos(disponibilidad, sede, medico, duracionTotal)
+            })
         })
 
     }

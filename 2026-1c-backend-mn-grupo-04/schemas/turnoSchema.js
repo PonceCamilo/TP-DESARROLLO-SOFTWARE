@@ -5,13 +5,10 @@ import {EstadoTurno} from "../enums/estadoTurno.js";
 
 const TurnoSchema = new Schema({
     medico: {
-        _id : mongoose.Schema.Types.ObjectId,
+        id : mongoose.Schema.Types.ObjectId,
         matricula: String,
         nombre: String,
-        usuario: {
-            nombre: String,
-            tipoUsuario: String
-        }
+        usuario: String
     },
     fechaHoraInicio: {
         type: Date,
@@ -63,10 +60,7 @@ const TurnoSchema = new Schema({
         plan: {
             nombre: String
         },
-        usuario: {
-            nombre: String,
-            tipoUsuario: String
-        }
+        usuario: String
         },
     estado: {
         type: String,
@@ -76,6 +70,7 @@ const TurnoSchema = new Schema({
         type: [String],
         default: [EstadoTurno.DISPONIBLE]
     },
+    disponibilidad: mongoose.Schema.Types.ObjectId,
     costo: Number
 })
 /*
