@@ -33,9 +33,12 @@ export class TurnosService{
         return {
             idTurno: turno._id,
             medico: turno.medico,
-            fechaHora: turno.fechaHora,
+            fechaHoraInicio: turno.fechaHoraInicio,
+            fechaHoraFin: turno.fechaHoraFin,
             estado: turno.estado,
             paciente: turno.paciente,
+            especialidad: turno.especialidad,
+            practica: turno.practica,
             costo: turno.costo,
             historialEstados: turno.historialEstados,
             sede: turno.sede
