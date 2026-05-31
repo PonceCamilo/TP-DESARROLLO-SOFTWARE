@@ -123,6 +123,12 @@ export class TurnosRepository {
             return this.model.deleteMany({});
     }
 
+    eliminarTurnoPorId(idTurno) {
+        return this.model.deleteOne({
+            _id: idTurno
+        })
+    }
+
     guardarTurno(data){
 
         const query = data._id ? { _id: data._id } : { _id: new this.model()._id };

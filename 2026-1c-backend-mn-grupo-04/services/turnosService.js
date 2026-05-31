@@ -46,7 +46,18 @@ export class TurnosService{
     }
 
 
-    obtenerTurnos(filtros, page = 1, limit = 5) {
+    obtenerTurnos(filtros, page = 1, limit = 5, pacienteId) {
+    //    if(pacienteId && filtros.estado == "DISPONIBLE" && filtros.practica) {
+    //        return this.pacientesService.obtenerPacientePorId(pacienteId).then(paciente => {
+    //            return this.turnosRepository.obtenerTurnos(filtros, page, limit).then(({ data, total, page, totalPages }) => ({
+    //                data: this.turnosConPrecioSegunPlanPaciente(paciente.plan, data).map(turno => this.toDTO(turno)),
+    //                total,
+    //                page,
+    //                totalPages
+    //            }));
+    //        });
+    //    } TODO: Es para detectar cuando un paciente quiere consultar turnos disponibles, si o si tiene que enviar una practica, ademas hay que hacer que se puedan obtner a los medicos que realizan esa practica
+
         return this.turnosRepository.obtenerTurnos(filtros, page, limit).then(({ data, total, page, totalPages }) => ({
             data: data.map(turno => this.toDTO(turno)),
             total,
@@ -63,30 +74,7 @@ export class TurnosService{
     }
 
 
-/*
-    obtenerTurnos(filtros) {
-
-        return this.turnosRepository.obtenerTurnos(filtros).then(turnos => {
-            return turnos.map(turno => this.toDTO(turno))
-        })
-    }*/
-
-    obtenerTurnosDisponibles(filtros) {
-        const { idPaciente, ...query } = filtros
-
-        return this.pacientesService.obtenerPlanDePaciente(idPaciente).then((plan) => {
-            return this.turnosRepository.obtenerTurnos(query).then(turnos => {
-                const turnosConPrecio = this.turnosConPrecioSegunPlanPaciente(plan, turnos)
-                return turnosConPrecio.map(turno => this.toDTO(turno))
-            })
-        })
-
-    }
-
     generarTurnos(disponibilidad) {
-        if(!disponibilidad) {
-            throw new Error('fallo aca')
-        }
         return this.agenda.generarTurnosSegun(disponibilidad).then(turnos => {
             const promesasNuevosTurnos = turnos.map(turno => {
                 return this.turnosRepository.guardarTurno(turno)
@@ -377,8 +365,16 @@ export class TurnosService{
         })
     }
 
+    //devuelve un arreglo de promesas
+    eliminarTurnosDisponibilidadModificada(idDisponibilidad) {
+        const hoy = new Date()
+        const fechaLimite = new Date('2100-12-31')
 
-
+        return this.obtenerTurnos({rangoFechaHasta: fechaLimite, rangoFechaDesde: hoy,
+            disponibilidad: idDisponibilidad}, 1, 0).then(({data}) => {
+                return data.map(turno => this.turnosRepository.eliminarTurnoPorId(turno.idTurno))
+        })
+    }
 
     static instance() {
         this._instance ||= new this()

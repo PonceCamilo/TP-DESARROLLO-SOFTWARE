@@ -5,6 +5,10 @@ export class PacientesService {
         this.pacienteRepository = pacienteRepository;
     }
 
+    obtenerPacientes(filtros) {
+        return this.pacienteRepository.obtenerPacientes(filtros);
+    }
+
     obtenerPacientePorId(idPaciente) {
         return this.pacientesRepository.obtenerPacientePorId(idPaciente).then(paciente => {
             if (!paciente) {
@@ -23,6 +27,10 @@ export class PacientesService {
                 return paciente;
             });
     }*/
+
+    obtenerPaciente(filtro) {
+        return this.pacienteRepository.obtenerPaciente(filtro);
+    }
 
     obtenerPlanDePaciente(pacienteId) {
         return this.obtenerPacientePorId(pacienteId)
