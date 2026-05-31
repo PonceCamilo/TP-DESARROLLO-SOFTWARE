@@ -13,11 +13,12 @@ export class TurnosController {
         const page = parseInt(req.query.page, 10) || 1;
         const limit = parseInt(req.query.limit, 10) || 5;
         const { page: _p, limit: _l, ...query} = req.query;
+        const { idPaciente } = req.body;
 
 
         this.turnosValidator.validarFiltrosTurnos(query);
 
-        return this.turnosService.obtenerTurnos(query, page, limit).then(turnos => {
+        return this.turnosService.obtenerTurnos(query, page, limit, idPaciente).then(turnos => {
             return res.status(200).json(turnos)
         }).catch(next)
         // no llega a devolver lo siguiente

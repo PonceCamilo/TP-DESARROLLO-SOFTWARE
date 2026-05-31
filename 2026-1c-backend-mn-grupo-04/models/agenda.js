@@ -94,37 +94,6 @@ export class Agenda {
 
     }
 
-    refrescarTurnosSegunDisponibilidadDe(medico) {
-        const ahora = new Date();
-
-        return this.turnosRepository
-            .obtenerTurnosPorIdMedico(medico.idMedico)
-            .then(turnos => {
-                const turnosFuturos = turnos.filter(
-                    turno => turno.fechaHora > ahora && turno.estado === EstadoTurno.DISPONIBLE
-                )
-
-                for (const turno of turnosFuturos) {
-                    const sigue = medico.disponibilidades.some(disp => {
-                        if (this._mapearDiaSemana(disp.diaSemana) !== turno.fechaHora.getDay()) return false
-
-                        const { horas: desdeH, minutos: desdeM } = this._parsearHora(disp.horaDesde)
-                        const { horas: hastaH, minutos: hastaM } = this._parsearHora(disp.horaHasta)
-
-                        const mins = turno.fechaHora.getHours() * 60 + turno.fechaHora.getMinutes()
-                        const desdeTotal = desdeH * 60 + desdeM
-                        const hastaTotal = hastaH * 60 + hastaM
-
-                        return mins >= desdeTotal && mins < hastaTotal
-                    })
-
-                    if (!sigue) {
-                        this.turnosRepository.eliminarTurno(turno.idTurno).then(() => {})
-                    }
-                }
-            })
-    }
-
     _parsearHora(horaStr) {
         const [horas, minutos] = horaStr.split(':').map(Number);
         return { horas, minutos };
