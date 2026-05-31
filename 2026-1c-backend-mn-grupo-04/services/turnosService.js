@@ -3,7 +3,6 @@ import { TurnosRepository } from "../repositories/turnosRepository.js";
 import { NotificacionesService} from "./notificacionesService.js";
 import {EstadoTurno} from "../enums/estadoTurno.js";
 import {Agenda} from "../models/agenda.js";
-import {NivelDeCobertura} from "../enums/nivelDeCobertura.js";
 import {PacientesService} from "./pacientesService.js";
 import {ParametrosInvalidosError} from "../errors/turnoErrors.js";
 import {UsuarioSinPermisosError} from "../errors/usuariosErrors.js";
@@ -11,17 +10,16 @@ import { PacienteModel } from "../schemas/pacienteSchema.js";
 import { PracticaModel } from "../schemas/practicaSchema.js";
 import { PlanModel } from "../schemas/planSchema.js";
 import { ObraSocialModel } from "../schemas/obraSocialSchema.js";
-import { MedicoModel } from "../schemas/medicoSchema.js";
-import { EspecialidadModel } from "../schemas/especialidadSchema.js";
-import { SedeModel } from "../schemas/sedeSchema.js";
+import {MedicosService} from "./medicosService.js";
 
 export class TurnosService{
 
     constructor({ turnosRepository = TurnosRepository.instance(),
                     turnosValidator = TurnosValidator.instance(),
                     agenda = Agenda.instance(),
-                pacientesService = PacientesService.instance(),
-                notificacionesService = NotificacionesService.instance() } = {}) {
+                    pacientesService = PacientesService.instance(),
+                    medicosService = MedicosService.instance(),
+                    notificacionesService = NotificacionesService.instance() } = {}) {
         this.turnosRepository = turnosRepository
         this.turnosValidator = turnosValidator
         this.agenda = agenda
@@ -47,16 +45,20 @@ export class TurnosService{
 
 
     obtenerTurnos(filtros, page = 1, limit = 5, pacienteId) {
-    //    if(pacienteId && filtros.estado == "DISPONIBLE" && filtros.practica) {
-    //        return this.pacientesService.obtenerPacientePorId(pacienteId).then(paciente => {
-    //            return this.turnosRepository.obtenerTurnos(filtros, page, limit).then(({ data, total, page, totalPages }) => ({
-    //                data: this.turnosConPrecioSegunPlanPaciente(paciente.plan, data).map(turno => this.toDTO(turno)),
-    //                total,
-    //                page,
-    //                totalPages
-    //            }));
-    //        });
-    //    } TODO: Es para detectar cuando un paciente quiere consultar turnos disponibles, si o si tiene que enviar una practica, ademas hay que hacer que se puedan obtner a los medicos que realizan esa practica
+        if(pacienteId && (filtros.estado === "DISPONIBLE") && filtros.practica) {
+
+            const { practica, ...restoFiltros } = filtros;
+            restoFiltros['medico.practicas.nombre'] = practica
+
+            return this.pacientesService.obtenerPacientePorId(pacienteId).then(paciente => {
+                return this.turnosRepository.obtenerTurnos(restoFiltros, page, limit).then(({ data, total, page, totalPages }) => ({
+                    data: this.turnosConPrecioSegunPlanPaciente(paciente.plan, data, practica).map(turno => this.toDTO(turno)),
+                    total,
+                    page,
+                    totalPages
+                }));
+            });
+        }
 
         return this.turnosRepository.obtenerTurnos(filtros, page, limit).then(({ data, total, page, totalPages }) => ({
             data: data.map(turno => this.toDTO(turno)),
@@ -72,7 +74,6 @@ export class TurnosService{
             return this.toDTO(turno);
         });
     }
-
 
     generarTurnos(disponibilidad) {
         return this.agenda.generarTurnosSegun(disponibilidad).then(turnos => {
@@ -209,42 +210,42 @@ export class TurnosService{
             });
         });
     }
-            /*return this.turnosRepository.guardarTurno(turno).then(turnoGuardado => {
-                let notificacionPromise = Promise.resolve();
+    /*return this.turnosRepository.guardarTurno(turno).then(turnoGuardado => {
+        let notificacionPromise = Promise.resolve();
 
-                if (nuevoEstado === EstadoTurno.CANCELADO) {
-                    const motivo = data.motivo || "Sin motivo especificado";
-                    const mensajeCancelado = this.notificacionesService.generarMensajeCancelado(turnoGuardado, motivo);
-                    const destinatario = (usuario.tipoUsuario === 'MEDICO') ? turnoGuardado.paciente?.usuario : turnoGuardado.medico?.usuario;
+        if (nuevoEstado === EstadoTurno.CANCELADO) {
+            const motivo = data.motivo || "Sin motivo especificado";
+            const mensajeCancelado = this.notificacionesService.generarMensajeCancelado(turnoGuardado, motivo);
+            const destinatario = (usuario.tipoUsuario === 'MEDICO') ? turnoGuardado.paciente?.usuario : turnoGuardado.medico?.usuario;
 
-                    if (destinatario) {
-                        notificacionPromise = this.notificacionesService.crearNotificacion("Sistema", destinatario, mensajeCancelado);
-                    }
-                } else if (nuevoEstado === EstadoTurno.RESERVADO) {
-                    const mensajeMedico = this.notificacionesService.generarMensajeReservaMedico(turnoGuardado);
-                    const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turnoGuardado);
+            if (destinatario) {
+                notificacionPromise = this.notificacionesService.crearNotificacion("Sistema", destinatario, mensajeCancelado);
+            }
+        } else if (nuevoEstado === EstadoTurno.RESERVADO) {
+            const mensajeMedico = this.notificacionesService.generarMensajeReservaMedico(turnoGuardado);
+            const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turnoGuardado);
 
-                    notificacionPromise = this.notificacionesService.crearNotificacion("Sistema", turnoGuardado.medico?.usuario, mensajeMedico)
-                        .then(() => this.notificacionesService.crearNotificacion("Sistema", usuario.nombreUsuario, mensajePaciente));
-                } else if (usuario.tipoUsuario === 'MEDICO' && nuevoEstado !== EstadoTurno.REALIZADO) {
-                    const mensajeCambio = this.notificacionesService.generarMensajeCambioTurno({ estado: nuevoEstado });
-                    if (turnoGuardado.paciente?.usuario) {
-                        notificacionPromise = this.notificacionesService.crearNotificacion(usuario.nombreUsuario, turnoGuardado.paciente.usuario, mensajeCambio);
-                    }
-                }
-                return  notificacionPromise.then(() => {
-                    const turnoActualizado = turnoGuardado.toObject ? turnoGuardado.toObject() : { ...turnoGuardado };
+            notificacionPromise = this.notificacionesService.crearNotificacion("Sistema", turnoGuardado.medico?.usuario, mensajeMedico)
+                .then(() => this.notificacionesService.crearNotificacion("Sistema", usuario.nombreUsuario, mensajePaciente));
+        } else if (usuario.tipoUsuario === 'MEDICO' && nuevoEstado !== EstadoTurno.REALIZADO) {
+            const mensajeCambio = this.notificacionesService.generarMensajeCambioTurno({ estado: nuevoEstado });
+            if (turnoGuardado.paciente?.usuario) {
+                notificacionPromise = this.notificacionesService.crearNotificacion(usuario.nombreUsuario, turnoGuardado.paciente.usuario, mensajeCambio);
+            }
+        }
+        return  notificacionPromise.then(() => {
+            const turnoActualizado = turnoGuardado.toObject ? turnoGuardado.toObject() : { ...turnoGuardado };
 
-                    turnoActualizado.estado = nuevoEstado;
-                    turnoActualizado.historialEstados = [ ...(turnoActualizado.historialEstados || []), nuevoEstado ];
+            turnoActualizado.estado = nuevoEstado;
+            turnoActualizado.historialEstados = [ ...(turnoActualizado.historialEstados || []), nuevoEstado ];
 
-                    const datosReserva = data.turno || data;
-                    if (nuevoEstado === EstadoTurno.RESERVADO) {
-                        turnoActualizado.paciente = datosReserva.paciente || turnoActualizado.paciente;
-                        turnoActualizado.costo = datosReserva.costo || turnoActualizado.costo;
-                    }
-                return this.toDTO(turnoGuardado);
-           */
+            const datosReserva = data.turno || data;
+            if (nuevoEstado === EstadoTurno.RESERVADO) {
+                turnoActualizado.paciente = datosReserva.paciente || turnoActualizado.paciente;
+                turnoActualizado.costo = datosReserva.costo || turnoActualizado.costo;
+            }
+        return this.toDTO(turnoGuardado);
+   */
 
     reservarTurno(turno, data, usuario) {
 
@@ -253,45 +254,45 @@ export class TurnosService{
         const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turno)*/
 
         return this.turnosRepository.guardarTurno(data).then(turnoGuardado => {
-             return this.toDTO(turnoGuardado) })
+            return this.toDTO(turnoGuardado) })
     }
-/*
-    modificarEstadoTurno(idTurno, data, usuario) {
+    /*
+        modificarEstadoTurno(idTurno, data, usuario) {
 
 
-        return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
-            data.historialEstados = [...turno.historialEstados, data.estado]
+            return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
+                data.historialEstados = [...turno.historialEstados, data.estado]
 
-            let notificacionPromise = Promise.resolve()
+                let notificacionPromise = Promise.resolve()
 
-            if(usuario.tipoUsuario === 'MEDICO' && data.estado !== EstadoTurno.REALIZADO && data.estado !== EstadoTurno.CANCELADO) {
-                const mensaje = this.notificacionesService.generarMensajeCambioTurno(data)
-                notificacionPromise = this.notificacionesService.crearNotificacion(
-                    usuario.nombreUsuario,
-                    turno.paciente.usuario,
-                    mensaje
-                )
-            }
-
-            return notificacionPromise.then(() => {
-                switch(data.estado){
-                    case EstadoTurno.CANCELADO:
-                        return this.cancelarTurno(turno, data, usuario)
-                    case EstadoTurno.CONFIRMADO:
-                        return this.confirmarTurno(turno, data)
-                    case EstadoTurno.REALIZADO:
-                        if(usuario.tipoUsuario === "PACIENTE") throw new UsuarioSinPermisosError
-                        return this.realizarTurno(turno, data)
-                    case EstadoTurno.RESERVADO:
-                        return this.reservarTurno(turno, data, usuario)
+                if(usuario.tipoUsuario === 'MEDICO' && data.estado !== EstadoTurno.REALIZADO && data.estado !== EstadoTurno.CANCELADO) {
+                    const mensaje = this.notificacionesService.generarMensajeCambioTurno(data)
+                    notificacionPromise = this.notificacionesService.crearNotificacion(
+                        usuario.nombreUsuario,
+                        turno.paciente.usuario,
+                        mensaje
+                    )
                 }
+
+                return notificacionPromise.then(() => {
+                    switch(data.estado){
+                        case EstadoTurno.CANCELADO:
+                            return this.cancelarTurno(turno, data, usuario)
+                        case EstadoTurno.CONFIRMADO:
+                            return this.confirmarTurno(turno, data)
+                        case EstadoTurno.REALIZADO:
+                            if(usuario.tipoUsuario === "PACIENTE") throw new UsuarioSinPermisosError
+                            return this.realizarTurno(turno, data)
+                        case EstadoTurno.RESERVADO:
+                            return this.reservarTurno(turno, data, usuario)
+                    }
+                })
             })
-        })
-    }
-*/
+        }
+    */
     cancelarTurno(turno, data, usuario) {
 
-       // this.turnosValidator.validarTurnoCancelable(turno)
+        // this.turnosValidator.validarTurnoCancelable(turno)
 
         const { motivo, ...dataCambioEstado } = data
         const mensaje = this.notificacionesService.generarMensajeCancelado(turno, motivo)
@@ -354,10 +355,12 @@ export class TurnosService{
     }
 
 
-    turnosConPrecioSegunPlanPaciente(plan, turnos) {
+    turnosConPrecioSegunPlanPaciente(plan, turnos, nombrePractica) {
 
         return turnos.map(turno => {
-            const cobertura = turno.plan.obtenerCoberturaSegunServicio(turno.practica)
+            const practicaEspecifica = medico.practicas.filter(p => nombrePractica === p.nombre)
+
+            const cobertura = turno.plan.obtenerCoberturaSegunServicio(practicaEspecifica)
 
             turno.costo = cobertura.calcularPrecio()
 
@@ -372,7 +375,7 @@ export class TurnosService{
 
         return this.obtenerTurnos({rangoFechaHasta: fechaLimite, rangoFechaDesde: hoy,
             disponibilidad: idDisponibilidad}, 1, 0).then(({data}) => {
-                return data.map(turno => this.turnosRepository.eliminarTurnoPorId(turno.idTurno))
+            return data.map(turno => this.turnosRepository.eliminarTurnoPorId(turno.idTurno))
         })
     }
 

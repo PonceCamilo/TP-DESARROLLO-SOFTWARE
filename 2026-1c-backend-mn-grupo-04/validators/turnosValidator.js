@@ -22,10 +22,10 @@ export class TurnosValidator {
 
     validarExistenciaTurno(idTurno) {
         return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
-          if(turno == null){
-              throw new TurnoNotFoundError(idTurno);
-          }
-          return turno; // no c si hace falta devolver el turno
+            if(turno == null){
+                throw new TurnoNotFoundError(idTurno);
+            }
+            return turno; // no c si hace falta devolver el turno
         });
     }
 
@@ -43,7 +43,7 @@ export class TurnosValidator {
     //    if (conflicto) throw new TurnoSinDisponibilidadError()
     //}
 
-     validarFiltrosTurnos(filtros) {
+    validarFiltrosTurnos(filtros) {
         const errores = [];
 
         const regexISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/;
@@ -138,7 +138,7 @@ export class TurnosValidator {
         if(solicitud.estado !== EstadoTurno.DISPONIBLE){
             throw new ParametrosInvalidosError()
         }
-}
+    }
 
     static instance() {
         this._instance ||= new this()

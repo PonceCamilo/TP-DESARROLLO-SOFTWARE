@@ -29,7 +29,11 @@ export class MedicosService {
         return this.medicosRepository.obtenerMedicos().then(medicos => {
 
             return medicos.map(medico => this.toDTO(medico))
-            })
+        })
+    }
+
+    obtenerMedicosPorPractica(nombrePractica) {
+        return this.medicosRepository.obtenerMedicosPorPractica(nombrePractica);
     }
 
     obtenerMedicoPorId(idMedico) {
@@ -39,7 +43,7 @@ export class MedicosService {
             if (!medico) {throw new MedicoNotFoundError(idMedico)}
 
             return this.toDTO(medico)
-            })
+        })
     }
 
     crearMedico(data) {
@@ -47,12 +51,12 @@ export class MedicosService {
         this.medicosValidator.matricula(data)
 
         return this.medicosValidator.matriculaUnica(data).then(() => {
-                return this.medicosValidator.usuarioUnico(data)
+            return this.medicosValidator.usuarioUnico(data)
         }).then(() => {
-                return this.medicosRepository.crearMedico(data)
+            return this.medicosRepository.crearMedico(data)
         }).then(nuevo => {
-                return this.toDTO(nuevo)
-            })
+            return this.toDTO(nuevo)
+        })
     }
 
     modificarMedico(id, data) {
@@ -61,20 +65,20 @@ export class MedicosService {
 
         return this.medicosValidator.matriculaUnica(data).then(() => {
             return this.medicosValidator.usuarioUnico(data)
-            }).then(() => {
-                return this.medicosRepository.modificarMedico(id, data)
-            }).then(modificado => {
-                if (!modificado) {throw new MedicoNotFoundError(id)}
-                return this.toDTO(modificado)
-            })
+        }).then(() => {
+            return this.medicosRepository.modificarMedico(id, data)
+        }).then(modificado => {
+            if (!modificado) {throw new MedicoNotFoundError(id)}
+            return this.toDTO(modificado)
+        })
     }
 
     eliminarMedico(id) {
         return this.medicosRepository.eliminarMedicoSoft(id).then(eliminado => {
-                if (!eliminado) {throw new MedicoNotFoundError(id)
-                }
-                return this.toDTO(eliminado)
-            })
+            if (!eliminado) {throw new MedicoNotFoundError(id)
+            }
+            return this.toDTO(eliminado)
+        })
     }
 
     static instance() {
