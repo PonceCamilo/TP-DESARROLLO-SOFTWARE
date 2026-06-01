@@ -82,6 +82,9 @@ const TurnoSchema = new Schema({
         type: [String],
         default: [EstadoTurno.DISPONIBLE]
     },
+    motivoCancelacion: {
+        type: String
+    },
     disponibilidad: mongoose.Schema.Types.ObjectId,
     costo: Number
 })

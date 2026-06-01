@@ -65,8 +65,8 @@ export class TurnoNoReservadoError extends TurnoError {
 }
 
 export class ParametrosInvalidosError extends TurnoError {
-    constructor() {
-        super(422, "Hay parametros invalidos");
+    constructor(message = "Hay parametros invalidos") {
+        super(422, message);
     }
 }
 
