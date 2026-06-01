@@ -165,7 +165,7 @@ export class TurnosService{
                         let nivelCobertura = "NO_CUBIERTA";
                         if (planDb && planDb.coberturasServicios) {
                             const coberturaEncontrada = planDb.coberturasServicios.find(
-                                c => c.servicio && c.servicio.toString() === (practicaFinal._id || practicaId || "").toString()
+                                c => c.servicioId && c.servicioId.toString() === (practicaFinal._id || practicaId || "").toString()
                             );
                             if (coberturaEncontrada) nivelCobertura = coberturaEncontrada.nivelCobertura;
                         }
@@ -181,6 +181,7 @@ export class TurnosService{
                             nombre: practicaFinal.nombre || "Consulta",
                             tipo: practicaFinal.tipo || "Tipo",
                             duracion: practicaFinal.duracion || 30
+                            // agregar costo? costo: practicaFinal.costo || 0
                         };
 
 
@@ -210,6 +211,9 @@ export class TurnosService{
 
                 return this.turnosRepository.guardarTurno({ _id: idParaActualizar, ...turnoActualizado })
                     .then(turnoGuardado => {
+                        // Disparamos la notificación en segundo plano de manera asíncrona
+                        this.notificarCambioEstadoTurno(turnoActualizado, data, nuevoEstado, usuario);
+
                         return this.toDTO(turnoGuardado);
                     });
             });
@@ -252,50 +256,18 @@ export class TurnosService{
                 return this.toDTO(turnoGuardado);
            */
 
-    reservarTurno(turno, data, usuario) {
+// no usar    reservarTurno(turno, data, usuario) {
+// no usar
+// no usar        this.turnosValidator.validarDisponibilidadTurno(turno.estado)
+// no usar        const mensajeMedico = this.notificacionesService.generarMensajeReservaMedico(turno)
+// no usar        const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turno)
+// no usar
+// no usar        return this.notificacionesService.crearNotificacion("Sistema",turno.medico.usuario,  mensajeMedico)
+// no usar            .then(() => { return this.notificacionesService.crearNotificacion("Sistema",usuario.nombreUsuario,  mensajePaciente)
+// no usar            }).then(() => { return this.turnosRepository.guardarTurno(data)}).then(turnoGuardado =>
+// no usar            { return this.toDTO(turnoGuardado) })
+// no usar    }
 
-        this.turnosValidator.validarDisponibilidadTurno(turno.estado)
-        const mensajeMedico = this.notificacionesService.generarMensajeReservaMedico(turno)
-        const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turno)
-
-        return this.notificacionesService.crearNotificacion("Sistema",turno.medico.usuario,  mensajeMedico)
-            .then(() => { return this.notificacionesService.crearNotificacion("Sistema",usuario.nombreUsuario,  mensajePaciente)
-            }).then(() => { return this.turnosRepository.guardarTurno(data)}).then(turnoGuardado =>
-            { return this.toDTO(turnoGuardado) })
-    }
-/*
-    modificarEstadoTurno(idTurno, data, usuario) {
-
-        return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
-            data.historialEstados = [...turno.historialEstados, data.estado]
-
-            let notificacionPromise = Promise.resolve()
-
-            if(usuario.tipoUsuario === 'MEDICO' && data.estado !== EstadoTurno.REALIZADO && data.estado !== EstadoTurno.CANCELADO) {
-                const mensaje = this.notificacionesService.generarMensajeCambioTurno(data)
-                notificacionPromise = this.notificacionesService.crearNotificacion(
-                    usuario.nombreUsuario,
-                    turno.paciente.usuario,
-                    mensaje
-                )
-            }
-
-            return notificacionPromise.then(() => {
-                switch(data.estado){
-                    case EstadoTurno.CANCELADO:
-                        return this.cancelarTurno(turno, data, usuario)
-                    case EstadoTurno.CONFIRMADO:
-                        return this.confirmarTurno(turno, data)
-                    case EstadoTurno.REALIZADO:
-                        if(usuario.tipoUsuario === "PACIENTE") throw new UsuarioSinPermisosError
-                        return this.realizarTurno(turno, data)
-                    case EstadoTurno.RESERVADO:
-                        return this.reservarTurno(turno, data, usuario)
-                }
-            })
-        })
-    }
-*/
     cancelarTurno(turno, data, usuario) {
 
         this.turnosValidator.validarTurnoCancelable(turno)
@@ -335,29 +307,37 @@ export class TurnosService{
         })
     }
 
-    notificarCambioEstadoTurno(turno, data, nuevoEstado){
+    notificarCambioEstadoTurno(turnoOriginal, data, nuevoEstado, usuario) {
         let notificacionPromise = Promise.resolve();
+        // Usamos data.turno o data por si los datos vienen anidados
+        const datosEntrantes = data.turno || data;
 
         if (nuevoEstado === EstadoTurno.CANCELADO) {
-            const motivo = data.motivo || "Sin motivo especificado";
-            const mensajeCancelado = this.notificacionesService.generarMensajeCancelado(turnoGuardado, motivo);
-            const destinatario = (usuario.tipoUsuario === 'MEDICO') ? turnoGuardado.paciente?.usuario : turnoGuardado.medico?.usuario;
+            const motivo = datosEntrantes.motivo || "Sin motivo especificado";
+            const mensajeCancelado = this.notificacionesService.generarMensajeCancelado(turnoOriginal, motivo);
+            const destinatario = (usuario && usuario.tipoUsuario === 'MEDICO') ? turnoOriginal.paciente?.usuario : turnoOriginal.medico?.usuario;
 
             if (destinatario) {
                 notificacionPromise = this.notificacionesService.crearNotificacion("Sistema", destinatario, mensajeCancelado);
             }
         } else if (nuevoEstado === EstadoTurno.RESERVADO) {
-            const mensajeMedico = this.notificacionesService.generarMensajeReservaMedico(turnoGuardado);
-            const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turnoGuardado);
+            const mensajeMedico = this.notificacionesService.generarMensajeReservaMedico(turnoOriginal);
+            const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turnoOriginal);
 
-            notificacionPromise = this.notificacionesService.crearNotificacion("Sistema", turnoGuardado.medico?.usuario, mensajeMedico)
-                .then(() => this.notificacionesService.crearNotificacion("Sistema", usuario.nombreUsuario, mensajePaciente));
-        } else if (usuario.tipoUsuario === 'MEDICO' && nuevoEstado !== EstadoTurno.REALIZADO) {
+            notificacionPromise = this.notificacionesService.crearNotificacion("Sistema", turnoOriginal.medico?.usuario, mensajeMedico)
+                .then(() => {
+                    // Notificamos al usuario que hace la reserva
+                    if(usuario) return this.notificacionesService.crearNotificacion("Sistema", usuario.nombreUsuario, mensajePaciente);
+                });
+        } else if (usuario && usuario.tipoUsuario === 'MEDICO' && nuevoEstado !== EstadoTurno.REALIZADO) {
             const mensajeCambio = this.notificacionesService.generarMensajeCambioTurno({ estado: nuevoEstado });
-            if (turnoGuardado.paciente?.usuario) {
-                notificacionPromise = this.notificacionesService.crearNotificacion(usuario.nombreUsuario, turnoGuardado.paciente.usuario, mensajeCambio);
+            if (turnoOriginal.paciente?.usuario) {
+                notificacionPromise = this.notificacionesService.crearNotificacion(usuario.nombreUsuario, turnoOriginal.paciente.usuario, mensajeCambio);
             }
         }
+
+        // Agregamos un catch por si el servicio de notificaciones falla, para que no tumbe la petición principal
+        return notificacionPromise.catch(err => console.error("Error al notificar:", err));
     }
 
 

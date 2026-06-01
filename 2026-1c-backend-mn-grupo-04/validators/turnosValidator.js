@@ -109,7 +109,7 @@ export class TurnosValidator {
         }
         const hoy = new Date();
 
-        const fechaTurno = new Date(turno.fechaHora);
+        const fechaTurno = new Date(turno.fechaHora); // fechaHoraInicio?
 
         if(fechaTurno.getTime() - hoy.getTime() < (1000 * 60 * 60)) {
             throw new TurnoNoCancelableTimeError()

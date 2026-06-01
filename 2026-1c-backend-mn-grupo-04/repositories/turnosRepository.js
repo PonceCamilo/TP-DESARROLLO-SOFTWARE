@@ -113,6 +113,14 @@ export class TurnosRepository {
         if(datosParaActualizar.fechaHora) {
             datosParaActualizar.fechaHora = new Date(datosParaActualizar.fechaHora);
         }
+        /*
+        if(datosParaActualizar.fechaHoraInicio) {
+            datosParaActualizar.fechaHoraInicio = new Date(datosParaActualizar.fechaHoraInicio);
+        }
+        if(datosParaActualizar.fechaHoraFin) {
+            datosParaActualizar.fechaHoraFin = new Date(datosParaActualizar.fechaHoraFin);
+        }
+         */
 
 
         return this.model.findOneAndUpdate(

@@ -30,7 +30,7 @@ export class TurnosController {
     }
 
     crearNuevoTurno(req, res){
-        this.turnosValidator.validarFechaHora(req.body.fechaHora)
+        this.turnosValidator.validarFechaHora(req.body.fechaHora) //fechaHoraInicio
 
         return this.turnosService.crearNuevoTurno(req.body).then(turno => {
             return res.status(201).json(turno)
@@ -43,7 +43,7 @@ export class TurnosController {
         return this.turnosService.reservarTurno(req.params.id, req.body.paciente, req.body.costo).then(turno => {
             return res.status(200).json(turno)
         })
-    }
+    } // no se está usando
 
     modificarEstadoTurno(req, res) {
 
