@@ -97,12 +97,13 @@ export class TurnosService{
     }
 
     modificarEstadoTurno(idTurno, data, usuario) {
+        // Acá sí existe this.turnosRepository y va a funcionar perfecto
         return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
-            if (!turno) throw new ParametrosInvalidosError();
+            if (!turno) throw new ParametrosInvalidosError("Turno no encontrado");
 
             const nuevoEstado = data.estado;
 
-
+            // 1. Validaciones
             switch (nuevoEstado) {
                 case EstadoTurno.CANCELADO:
                     this.turnosValidator.validarTurnoCancelable(turno);
@@ -118,96 +119,26 @@ export class TurnosService{
                     this.turnosValidator.validarDisponibilidadTurno(turno.estado);
                     break;
                 default:
-                    throw new ParametrosInvalidosError();
+                    throw new ParametrosInvalidosError("Estado no válido");
             }
 
+            // 2. Armamos un "PARCHE" solo con los campos que cambian
+            const camposAActualizar = {
+                estado: nuevoEstado,
+                historialEstados: [ ...(turno.historialEstados || []), nuevoEstado ]
+            };
 
-            const turnoActualizado = turno.toObject ? turno.toObject() : { ...turno };
-            turnoActualizado.estado = nuevoEstado;
-            turnoActualizado.historialEstados = [ ...(turnoActualizado.historialEstados || []), nuevoEstado ];
-
-            // GUARDAMOS LOS IDs ORIGINALES PARA QUE NO SE HAGAN BUFFER
-            const medicoIdOriginal = turnoActualizado.medico?._id || turnoActualizado.medico;
-            const especialidadIdOriginal = turnoActualizado.especialidad?._id || turnoActualizado.especialidad;
-            const sedeIdOriginal = turnoActualizado.sede?._id || turnoActualizado.sede;
-
-            let procesoPreUpdatePromise = Promise.resolve();
-
-
+            // 3. Inyectamos los datos de reserva si aplica
             if (nuevoEstado === EstadoTurno.RESERVADO) {
-                const datosReserva = data.turno || data;
-                const pacienteId = datosReserva.pacienteId || datosReserva.paciente;
-                const practicaId = datosReserva.practicaId || datosReserva.practica;
-
-                if (!pacienteId) throw new ParametrosInvalidosError("Debe especificar un paciente para reservar el turno");
-
-                procesoPreUpdatePromise = Promise.all([
-                    PacienteModel.findById(pacienteId),
-                    practicaId ? PracticaModel.findById(practicaId) : Promise.resolve(null)
-                ]).then(([pacienteDb, practicaDb]) => {
-
-                    if (!pacienteDb) throw new ParametrosInvalidosError("El paciente especificado no existe");
-
-                    const practicaFinal = practicaDb || (turnoActualizado.practica && turnoActualizado.practica.nombre ? turnoActualizado.practica : null);
-                    if (!practicaFinal) throw new ParametrosInvalidosError("El turno debe contar con una práctica asignada para calcular el costo");
-
-                    return Promise.all([
-                        pacienteDb.plan ? PlanModel.findById(pacienteDb.plan) : Promise.resolve(null),
-                        pacienteDb.obraSocial ? ObraSocialModel.findById(pacienteDb.obraSocial) : Promise.resolve(null)
-                    ]).then(([planDb, obraSocialDb]) => {
-
-
-                        let nivelCobertura = "NO_CUBIERTA";
-                        if (planDb && planDb.coberturasServicios) {
-                            const coberturaEncontrada = planDb.coberturasServicios.find(
-                                c => c.servicio && c.servicio.toString() === (practicaFinal._id || practicaId || "").toString()
-                            );
-                            if (coberturaEncontrada) nivelCobertura = coberturaEncontrada.nivelCobertura;
-                        }
-
-
-                        const costoBase = practicaFinal.costo || 0;
-                        let costoFinal = costoBase;
-                        if (nivelCobertura === "TOTAL") costoFinal = 0;
-                        else if (nivelCobertura === "PARCIAL") costoFinal = costoBase * 0.5;
-
-
-                        turnoActualizado.practica = {
-                            nombre: practicaFinal.nombre || "Consulta",
-                            tipo: practicaFinal.tipo || "Tipo",
-                            duracion: practicaFinal.duracion || 30
-                        };
-
-
-                        let pacObj = pacienteDb.toObject ? pacienteDb.toObject() : { ...pacienteDb };
-                        turnoActualizado.paciente = {
-                            _id: pacObj._id,
-                            dni: pacObj.dni || "00000000",
-                            nombre: pacObj.nombre || "Paciente",
-                            usuario: pacObj.usuario || "paciente_user",
-                            obraSocial: obraSocialDb ? { nombre: obraSocialDb.nombre } : { nombre: "Particular" },
-                            plan: planDb ? { nombre: planDb.nombre } : { nombre: "Sin Plan" }
-                        };
-
-                        turnoActualizado.costo = costoFinal;
-                    });
-                });
+                camposAActualizar.paciente = data.paciente;
+                camposAActualizar.costo = data.costo;
             }
 
-            return procesoPreUpdatePromise.then(() => {
-                delete turnoActualizado._id;
-                const idParaActualizar = turno._id;
-
-                // EVITAMOS QUE MONGOOSE TRANSFORME LOS OBJETOS EN BUFFERS BINARIOS
-                if (medicoIdOriginal) turnoActualizado.medico = medicoIdOriginal;
-                if (especialidadIdOriginal) turnoActualizado.especialidad = especialidadIdOriginal;
-                if (sedeIdOriginal) turnoActualizado.sede = sedeIdOriginal;
-
-                return this.turnosRepository.guardarTurno({ _id: idParaActualizar, ...turnoActualizado })
-                    .then(turnoGuardado => {
-                        return this.toDTO(turnoGuardado);
-                    });
-            });
+            // 4. Guardamos pasándole el ID original y únicamente los campos nuevos
+            return this.turnosRepository.guardarTurno({ _id: turno._id, ...camposAActualizar })
+                .then(turnoGuardado => {
+                    return this.toDTO(turnoGuardado);
+                });
         });
     }
             /*return this.turnosRepository.guardarTurno(turno).then(turnoGuardado => {

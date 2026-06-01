@@ -108,27 +108,18 @@ export class TurnosRepository {
         })
     }
 
-    guardarTurno(data){
-
-        const query = data._id ? { _id: data._id } : { _id: new this.model()._id };
-
-
-        const datosParaActualizar = { ...data };
-        delete datosParaActualizar._id;
-
-        if(datosParaActualizar.fechaHora) {
-            datosParaActualizar.fechaHora = new Date(datosParaActualizar.fechaHora);
-        }
-
-
-        return this.model.findOneAndUpdate(
-            query,
-            datosParaActualizar,
-            {
-                returnDocument: 'after',
-                upsert: true
-            }
-        );
+    guardarTurno(turnoModificado) {
+        // Usamos TurnoModel (o this.model si lo tenés inicializado en el constructor)
+        return TurnoModel.findByIdAndUpdate(
+            turnoModificado._id,
+            { $set: turnoModificado },
+            { new: true }
+        )
+            .populate('medico')
+            .populate('paciente')
+            .populate('sede')
+            .populate('practica')
+            .populate('especialidad');
     }
 
     obtenerTurnosEntreFechas(nombreUsuario, desde, hasta) {

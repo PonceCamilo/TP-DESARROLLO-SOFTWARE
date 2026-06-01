@@ -47,22 +47,35 @@ export class TurnosController {
         })
     }
 
-    reservarTurno(req, res) {
-        this.turnosValidator.validarExistenciaTurno(req.params.id)
+    reservarTurno(req, res, next) {
+        this.turnosValidator.validarExistenciaTurno(req.params.id);
 
-        return this.turnosService.reservarTurno(req.params.id, req.body.paciente, req.body.costo).then(turno => {
-            return res.status(200).json(turno)
-        })
+        // Atrapamos el ID sin importar cómo lo hayas llamado en Postman
+        const pacienteRecibido = req.body.paciente || req.body.pacienteId;
+        const costoRecibido = req.body.costo;
+
+        if (!pacienteRecibido || costoRecibido === undefined) {
+            return res.status(400).json({ message: "Error: Falta enviar el paciente o el costo en el body." });
+        }
+
+        const dataReserva = {
+            estado: "RESERVADO",
+            paciente: pacienteRecibido,
+            costo: costoRecibido
+        };
+
+        // Se lo pasa al SERVICIO
+        return this.turnosService.modificarEstadoTurno(req.params.id, dataReserva, req.user)
+            .then(turno => res.status(200).json(turno))
+            .catch(next);
     }
 
-    modificarEstadoTurno(req, res) {
+    modificarEstadoTurno(req, res, next) {
+        this.turnosValidator.validarExistenciaTurno(req.params.id);
 
-        this.turnosValidator.validarExistenciaEstadoTurno(req.body.estado)
-        //this.turnosValidator.validarExistenciaTurno(req.params.id)
-
-        return this.turnosService.modificarEstadoTurno(req.params.id, req.body,req.user).then(turno => {
-            return res.status(200).json(turno)
-        })
+        return this.turnosService.modificarEstadoTurno(req.params.id, req.body, req.user)
+            .then(turno => res.status(200).json(turno))
+            .catch(next);
     }
 
     obtenerTurnosPorIdMedico(req, res) {
