@@ -42,7 +42,27 @@ export class TurnosService{
             practica: turno.practica,
             costo: turno.costo,
             historialEstados: turno.historialEstados,
-            sede: turno.sede
+            // Compatibilidad: devolver motivoCancelacion preferentemente, si existe usar tambien 'motivo' antiguo
+            motivoCancelacion: (turno.motivoCancelacion || turno.motivo) || null,
+            sede: (function(s) {
+                // Si la sede está poblada con nombre/direccion, devolverla tal cual
+                if (!s) return s
+                if (s.nombre) return s
+                // Si la sede viene como un ObjectId serializado (buffer), convertirlo a hex string
+                if (s.buffer && Array.isArray(s.buffer.data)) {
+                    try {
+                        const buf = Buffer.from(s.buffer.data);
+                        return { _id: buf.toString('hex') }
+                    } catch (e) {
+                        return {}
+                    }
+                }
+                // Si tiene _id como objeto, convertir a string
+                if (s._id) {
+                    try { return { _id: s._id.toString() } } catch (e) { return { _id: s._id } }
+                }
+                return s
+            })(turno.sede)
         }
     }
 
@@ -130,6 +150,12 @@ export class TurnosService{
             const turnoActualizado = turno.toObject ? turno.toObject() : { ...turno };
             turnoActualizado.estado = nuevoEstado;
             turnoActualizado.historialEstados = [ ...(turnoActualizado.historialEstados || []), nuevoEstado ];
+            // Si se cancela, guardar el motivo en el turno para que se devuelva en el DTO
+            if (nuevoEstado === EstadoTurno.CANCELADO) {
+                // Aceptar tanto 'motivoCancelacion' como 'motivo' enviados por el cliente
+                const motivoFromBody = data.motivoCancelacion || data.motivo || (data.turno && (data.turno.motivoCancelacion || data.turno.motivo)) || "Sin motivo especificado";
+                turnoActualizado.motivoCancelacion = motivoFromBody;
+            }
 
             // GUARDAMOS LOS IDs ORIGINALES PARA QUE NO SE HAGAN BUFFER
             const medicoIdOriginal = turnoActualizado.medico?._id || turnoActualizado.medico;
@@ -162,19 +188,34 @@ export class TurnosService{
                     ]).then(([planDb, obraSocialDb]) => {
 
 
+                        // Determinar nivel de cobertura buscando en las coberturas del plan.
+                        // Soportamos dos formas posibles en el esquema: coberturasServicios.servicioId (populate) o coberturasServicios.servicio
                         let nivelCobertura = "NO_CUBIERTA";
-                        if (planDb && planDb.coberturasServicios) {
-                            const coberturaEncontrada = planDb.coberturasServicios.find(
-                                c => c.servicio && c.servicio.toString() === (practicaFinal._id || practicaId || "").toString()
-                            );
+                        if (planDb && Array.isArray(planDb.coberturasServicios)) {
+                            const coberturaEncontrada = planDb.coberturasServicios.find(c => {
+                                const servicioRef = c.servicioId || c.servicio;
+                                if (!servicioRef) return false;
+                                const servicioIdStr = (servicioRef._id || servicioRef).toString();
+                                const practicaIdStr = (practicaFinal._id || practicaId || "").toString();
+                                return servicioIdStr === practicaIdStr;
+                            });
                             if (coberturaEncontrada) nivelCobertura = coberturaEncontrada.nivelCobertura;
                         }
-
 
                         const costoBase = practicaFinal.costo || 0;
                         let costoFinal = costoBase;
                         if (nivelCobertura === "TOTAL") costoFinal = 0;
                         else if (nivelCobertura === "PARCIAL") costoFinal = costoBase * 0.5;
+
+                        // Si el cliente envió un costo en la reserva, verificar que coincida con el costo calculado
+                        const costoEnviado = datosReserva.costo;
+                        if (typeof costoEnviado !== 'undefined') {
+                            const enviadoNum = Number(costoEnviado);
+                            // permitir pequeñas diferencias de redondeo (por ejemplo 1 centavo)
+                            if (Number.isNaN(enviadoNum) || Math.abs(enviadoNum - costoFinal) > 0.01) {
+                                throw new ParametrosInvalidosError("El costo recibido no coincide con el costo calculado para el paciente");
+                            }
+                        }
 
 
                         turnoActualizado.practica = {
@@ -210,6 +251,18 @@ export class TurnosService{
 
                 return this.turnosRepository.guardarTurno({ _id: idParaActualizar, ...turnoActualizado })
                     .then(turnoGuardado => {
+                        // Si se canceló, enviar notificación con motivo al destinatario correspondiente
+                        if (nuevoEstado === EstadoTurno.CANCELADO) {
+                            const motivo = data.motivoCancelacion || data.motivo || (data.turno && (data.turno.motivoCancelacion || data.turno.motivo)) || "Sin motivo especificado";
+                            const mensajeCancelado = this.notificacionesService.generarMensajeCancelado(turnoGuardado, motivo);
+                            const destinatario = (usuario && usuario.tipoUsuario === 'MEDICO') ? turnoGuardado.paciente?.usuario : turnoGuardado.medico?.usuario;
+
+                            if (destinatario) {
+                                return this.notificacionesService.crearNotificacion("Sistema", destinatario, mensajeCancelado)
+                                    .then(() => this.toDTO(turnoGuardado));
+                            }
+                        }
+
                         return this.toDTO(turnoGuardado);
                     });
             });
@@ -300,7 +353,9 @@ export class TurnosService{
 
         this.turnosValidator.validarTurnoCancelable(turno)
 
-        const { motivo, ...dataCambioEstado } = data
+        // Aceptar tanto 'motivoCancelacion' como 'motivo' (también dentro de data.turno)
+        const motivo = data.motivoCancelacion || data.motivo || (data.turno && (data.turno.motivoCancelacion || data.turno.motivo)) || "Sin motivo especificado";
+        const dataCambioEstado = { ...data, motivoCancelacion: motivo };
         const mensaje = this.notificacionesService.generarMensajeCancelado(turno, motivo)
 
         let destinatario
