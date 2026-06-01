@@ -20,13 +20,19 @@ export class UsuariosRepository {
     }
 
     obtenerNotificacionesNoLeidas(nombreUsuario) {
-
-        return this.model.find({nombreUsuario, 'notificaciones.leida': false})
+        return this.model.findOne({ nombreUsuario })
+            .then(usuario => {
+                if (!usuario) return []
+                return usuario.notificaciones.filter(n => !n.leida)
+            })
     }
 
     obtenerNotificacionesLeidas(nombreUsuario) {
-
-        return this.model.find({nombreUsuario, 'notificaciones.leida': true})
+        return this.model.findOne({ nombreUsuario })
+            .then(usuario => {
+                if (!usuario) return []
+                return usuario.notificaciones.filter(n => n.leida)
+            })
     }
 
     marcarComoLeida(id) {

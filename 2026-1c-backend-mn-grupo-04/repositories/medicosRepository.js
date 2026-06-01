@@ -15,11 +15,6 @@ export class MedicosRepository {
         return nuevoMedico.save()
     }
 
-    obtenerPorUsuario(usuario) {
-
-        return this.model.findOne({ usuario })
-    }
-
     obtenerPorMatricula(matricula) {
 
         return this.model.findOne({ matricula })
@@ -32,7 +27,7 @@ export class MedicosRepository {
 
     obtenerMedicos() {
 
-        return this.model.find()
+        return this.model.find({eliminado: false})
     }
 
     obtenerPorPractica(nombrePractica) {
@@ -85,32 +80,19 @@ export class MedicosRepository {
         )
     }
 
-    agregarPractica(idMedico, practica) {
+    agregarPractica(idMedico, practicaId) {
         return this.model.findByIdAndUpdate(
             idMedico,
-            { $push: { practicas: practica } },
+            { $push: { practicas: practicaId } },
             { returnDocument: 'after' }
         )
     }
 
-    modificarPractica(idMedico, idPractica, data) {
-        const campos = {}
-        if (data.nombre) campos['practicas.$.nombre'] = data.nombre
-        if (data.tipo) campos['practicas.$.tipo'] = data.tipo
-        if (data.duracion) campos['practicas.$.duracion'] = data.duracion
-        if (data.costo) campos['practicas.$.costo'] = data.costo
 
-        return this.model.findOneAndUpdate(
-            { _id: idMedico, 'practicas._id': idPractica },
-            { $set: campos },
-            { returnDocument: 'after' }
-        )
-    }
-
-    eliminarPractica(idMedico, idPractica) {
+    eliminarPracticaDeMedico(idMedico, idPractica) {
         return this.model.findByIdAndUpdate(
             idMedico,
-            { $pull: { practicas: { _id: idPractica } } },
+            { $pull: { practicas: idPractica } },
             { returnDocument: 'after' }
         )
     }
@@ -119,6 +101,18 @@ export class MedicosRepository {
         return this.model.findByIdAndUpdate(
             medicoId,
             { $push: { sedes: sedeId } },
+            { returnDocument: 'after' }
+        )
+    }
+
+    agregarDisponibilidad(medicoId, disponibilidadId) {
+        return this.model.findByIdAndUpdate(
+            medicoId,
+            {
+                $push: {
+                    disponibilidades: disponibilidadId
+                }
+            },
             { returnDocument: 'after' }
         )
     }

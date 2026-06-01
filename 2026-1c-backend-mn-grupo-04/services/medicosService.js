@@ -3,14 +3,17 @@ import { MedicosRepository } from "../repositories/medicosRepository.js"
 import { MedicoNotFoundError } from "../errors/medicosErrors.js"
 
 import { MedicosValidator } from "../validators/medicosValidator.js"
+import {UsuariosValidator} from "../validators/usuariosValidator.js";
 
 export class MedicosService {
 
     constructor({medicosRepository = MedicosRepository.instance(),
-                    medicosValidator = MedicosValidator.instance()} = {}) {
+                    medicosValidator = MedicosValidator.instance(),
+                usuariosValidator = UsuariosValidator.instance()} = {}) {
 
         this.medicosRepository = medicosRepository
-        this.medicosValidator = medicosValidator}
+        this.medicosValidator = medicosValidator
+        this.usuariosValidator = usuariosValidator}
 
     toDTO(medico) {
         return {id: medico.id || medico._id,
@@ -51,7 +54,7 @@ export class MedicosService {
         this.medicosValidator.matricula(data)
 
         return this.medicosValidator.matriculaUnica(data).then(() => {
-                return this.medicosValidator.usuarioUnico(data)
+                return this.usuariosValidator.usuarioValido(data.usuario)
         }).then(() => {
                 return this.medicosRepository.crearMedico(data)
         }).then(nuevo => {
@@ -64,7 +67,7 @@ export class MedicosService {
         this.medicosValidator.matricula(data)
 
         return this.medicosValidator.matriculaUnica(data).then(() => {
-            return this.medicosValidator.usuarioUnico(data)
+            return this.usuariosValidator.usuarioValido(data.usuario)
             }).then(() => {
                 return this.medicosRepository.modificarMedico(id, data)
             }).then(modificado => {
