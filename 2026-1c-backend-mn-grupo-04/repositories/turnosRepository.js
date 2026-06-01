@@ -1,17 +1,11 @@
-import { Turno } from '../models/turno.js'
 import {EstadoTurno} from "../enums/estadoTurno.js";
-import mongoose from 'mongoose';
 import { TurnoModel } from "../schemas/turnoSchema.js";
 import { PacienteModel } from "../schemas/pacienteSchema.js";
 
 export class TurnosRepository {
 
     constructor(){
-        //this.turnos = [];
         this.model = TurnoModel;
-        //this.sigId = 1
-        //this.sigIdMedico = 1
-        //this._medicoIds = new Map() // usuario -> idMedico
     }
 
 

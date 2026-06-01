@@ -11,6 +11,8 @@ import { PracticaModel } from "../schemas/practicaSchema.js";
 import { PlanModel } from "../schemas/planSchema.js";
 import { ObraSocialModel } from "../schemas/obraSocialSchema.js";
 import {MedicosService} from "./medicosService.js";
+import {ServiciosService} from "./serviciosService.js";
+import {NivelDeCobertura} from "../enums/nivelDeCobertura.js";
 
 export class TurnosService{
 
@@ -18,13 +20,14 @@ export class TurnosService{
                     turnosValidator = TurnosValidator.instance(),
                     agenda = Agenda.instance(),
                 pacientesService = PacientesService.instance(),
-                medicosService = MedicosService.instance(),
+                serviciosService = ServiciosService.instance(),
                 notificacionesService = NotificacionesService.instance() } = {}) {
         this.turnosRepository = turnosRepository
         this.turnosValidator = turnosValidator
         this.agenda = agenda
         this.pacientesService = pacientesService
         this.notificacionesService = notificacionesService
+        this.serviciosService = serviciosService
     }
 
     toDTO(turno) {
@@ -44,19 +47,21 @@ export class TurnosService{
     }
 
 
-    obtenerTurnos(filtros, page = 1, limit = 5, pacienteId) {
-       if(pacienteId && (filtros.estado === "DISPONIBLE") && filtros.practica) {
+    obtenerTurnos(filtros, page = 1, limit = 5) {
+       if(filtros.pacienteId && (filtros.estado === "DISPONIBLE") && filtros.practicaId) {
 
-           const { practica, ...restoFiltros } = filtros;
-           restoFiltros['medico.practicas.nombre'] = practica
+           const { pacienteId, practicaId, ...restoFiltros } = filtros;
+           restoFiltros['medico.practicas._id'] = practicaId
 
            return this.pacientesService.obtenerPacientePorId(pacienteId).then(paciente => {
+               return this.serviciosService.obtenerPracticaPorId(practicaId).then(practica => {
                    return this.turnosRepository.obtenerTurnos(restoFiltros, page, limit).then(({ data, total, page, totalPages }) => ({
-                       data: this.turnosConPrecioSegunPlanPaciente(paciente.plan, data, practica).map(turno => this.toDTO(turno)),
+                       data: this.turnosBuscadosSegunPaciente(paciente, data, practica).map(turno => this.toDTO(turno)),
                        total,
                        page,
                        totalPages
                    }));
+               })
            });
        }
 
@@ -356,14 +361,16 @@ export class TurnosService{
     }
 
 
-    turnosConPrecioSegunPlanPaciente(plan, turnos, nombrePractica) {
-
+    turnosBuscadosSegunPaciente(paciente, turnos, practicaEspecifica) {
         return turnos.map(turno => {
-            const practicaEspecifica = medico.practicas.filter(p => nombrePractica === p.nombre)
+            const cobertura = paciente.plan.obtenerCoberturaSegunServicio(practicaEspecifica)
 
-            const cobertura = turno.plan.obtenerCoberturaSegunServicio(practicaEspecifica)
+            if(cobertura.nivelCobertura === NivelDeCobertura.TOTAL) turno.costo = 0;
+            if(cobertura.nivelCobertura === NivelDeCobertura.PARCIAL) turno.costo = practicaEspecifica.costo * 0.5;
+            if(cobertura.nivelCobertura === NivelDeCobertura.NO_CUBIERTA) turno.costo = practicaEspecifica.costo;
 
-            turno.costo = cobertura.calcularPrecio()
+            turno.paciente = paciente
+            turno.practica = practicaEspecifica
 
             return turno
         })

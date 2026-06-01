@@ -1,5 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 import { Paciente } from "../models/paciente.js";
+import {PlanSchema} from "./planSchema.js";
 
 const PacienteSchema = new Schema({
     usuario: {
@@ -26,6 +27,10 @@ const PacienteSchema = new Schema({
 });
 
 PacienteSchema.loadClass(Paciente)
+
+PacienteSchema.pre(/^find/, function(next) {
+    this.populate("plan")
+})
 
 export const PacienteModel = mongoose.model('Paciente', PacienteSchema);
 
