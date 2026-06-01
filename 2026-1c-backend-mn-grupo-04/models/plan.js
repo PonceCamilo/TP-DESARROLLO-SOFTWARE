@@ -7,6 +7,12 @@ export class Plan {
     }
 
     obtenerCoberturaSegunServicio(servicio) {
-        return this.coberturasServicios.find(cobertura => cobertura.servicio === servicio)
+
+        const cobertura = this.coberturasServicios.find(cobertura => cobertura.servicioId._id.toString() === servicio._id.toString());
+        if (!cobertura) {
+            throw new Error(`No se encontró ninguna cobertura para el servicio: ${servicio.nombre}`);
+        }
+
+        return cobertura;
     }
 }
