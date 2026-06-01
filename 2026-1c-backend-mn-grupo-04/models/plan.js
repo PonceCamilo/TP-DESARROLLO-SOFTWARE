@@ -1,7 +1,8 @@
 export class Plan {
-    constructor(id, nombre, coberturasServicios) {
+    constructor(id, nombre, obraSocial, coberturasServicios = []) {
         this.id = id
         this.nombre = nombre
+        this.obraSocial = obraSocial
         this.coberturasServicios = coberturasServicios
     }
 
