@@ -22,6 +22,13 @@ const practicaSchema = new mongoose.Schema({
     }
 })
 
+const cambioEstadoTurnoSchema = new mongoose.Schema({
+    fechaHoraIngreso : Date,
+    estado : String,
+    usuario : String,
+    motivo : String
+})
+
 const TurnoSchema = new Schema({
     medico: {
         _id : mongoose.Schema.Types.ObjectId,
@@ -79,8 +86,12 @@ const TurnoSchema = new Schema({
         default: EstadoTurno.DISPONIBLE
     },
     historialEstados: {
-        type: [String],
-        default: [EstadoTurno.DISPONIBLE]
+        type: [cambioEstadoTurnoSchema],
+        default: () => [{
+            fechaHoraIngreso: new Date(),
+            estado: EstadoTurno.DISPONIBLE,
+            motivo: "Creado para disponibilidad del médico"
+        }]
     },
     motivoCancelacion: {
         type: String
