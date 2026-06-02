@@ -104,11 +104,11 @@ export class TurnosRepository {
 
     guardarTurno(data){
 
-        const query = data._id ? { _id: data._id } : { _id: new this.model()._id };
+        const query = data.idTurno ? { _id: data.idTurno } : { _id: new this.model()._id };
 
 
         const datosParaActualizar = { ...data };
-        delete datosParaActualizar._id;
+        delete datosParaActualizar.idTurno;
 
         if(datosParaActualizar.fechaHora) {
             datosParaActualizar.fechaHora = new Date(datosParaActualizar.fechaHora);

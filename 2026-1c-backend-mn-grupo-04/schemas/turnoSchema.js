@@ -93,9 +93,6 @@ const TurnoSchema = new Schema({
             motivo: "Creado para disponibilidad del médico"
         }]
     },
-    motivoCancelacion: {
-        type: String
-    },
     disponibilidad: mongoose.Schema.Types.ObjectId,
     costo: Number
 })
