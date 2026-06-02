@@ -86,7 +86,7 @@ export class TurnosRepository {
     obtenerTurnoPorId(idTurno) {
         //const query = {_id: idTurno}
 
-        return this.model.findById(idTurno)
+        return this.model.findById(idTurno).lean()
     }
     /**
      * Elimina todos los documentos de la colección de turnos.
@@ -122,7 +122,7 @@ export class TurnosRepository {
                 returnDocument: 'after',
                 upsert: true
             }
-        );
+        ).lean();
     }
 
     obtenerTurnosEntreFechas(nombreUsuario, desde, hasta) {

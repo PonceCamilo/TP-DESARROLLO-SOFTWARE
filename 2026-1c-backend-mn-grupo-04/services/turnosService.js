@@ -13,6 +13,7 @@ import { ObraSocialModel } from "../schemas/obraSocialSchema.js";
 import {MedicosService} from "./medicosService.js";
 import {ServiciosService} from "./serviciosService.js";
 import {NivelDeCobertura} from "../enums/nivelDeCobertura.js";
+import {CambioEstadoTurno} from "../models/CambioEstadoTurno.js";
 
 export class TurnosService{
 
@@ -44,25 +45,7 @@ export class TurnosService{
             historialEstados: turno.historialEstados,
             // Compatibilidad: devolver motivoCancelacion preferentemente, si existe usar tambien 'motivo' antiguo
             motivoCancelacion: (turno.motivoCancelacion || turno.motivo) || null,
-            sede: (function(s) {
-                // Si la sede está poblada con nombre/direccion, devolverla tal cual
-                if (!s) return s
-                if (s.nombre) return s
-                // Si la sede viene como un ObjectId serializado (buffer), convertirlo a hex string
-                if (s.buffer && Array.isArray(s.buffer.data)) {
-                    try {
-                        const buf = Buffer.from(s.buffer.data);
-                        return { _id: buf.toString('hex') }
-                    } catch (e) {
-                        return {}
-                    }
-                }
-                // Si tiene _id como objeto, convertir a string
-                if (s._id) {
-                    try { return { _id: s._id.toString() } } catch (e) { return { _id: s._id } }
-                }
-                return s
-            })(turno.sede)
+            sede: turno.sede
         }
     }
 
@@ -131,22 +114,22 @@ export class TurnosService{
             switch (nuevoEstado) {
                 case EstadoTurno.CANCELADO:
                     this.turnosValidator.validarTurnoCancelable(turno);
-                    break;
+                    return this.cancelarTurno(turno, data, usuario)
                 case EstadoTurno.CONFIRMADO:
                     this.turnosValidator.validarTurnoConfirmable(turno.estado);
-                    break;
+                    return this.confirmarTurno(turno, data)
                 case EstadoTurno.REALIZADO:
                     this.turnosValidator.validarTurnoRealizable(turno.estado);
                     if (usuario && usuario.tipoUsuario === 'PACIENTE') throw new UsuarioSinPermisosError();
-                    break;
+                    return this.realizarTurno(turno, data)
                 case EstadoTurno.RESERVADO:
                     this.turnosValidator.validarDisponibilidadTurno(turno.estado);
-                    break;
+                    return this.reservarTurno(turno, data, usuario)
                 default:
                     throw new ParametrosInvalidosError();
             }
 
-
+/*
             const turnoActualizado = turno.toObject ? turno.toObject() : { ...turno };
             turnoActualizado.estado = nuevoEstado;
             turnoActualizado.historialEstados = [ ...(turnoActualizado.historialEstados || []), nuevoEstado ];
@@ -265,7 +248,7 @@ export class TurnosService{
 
                         return this.toDTO(turnoGuardado);
                     });
-            });
+            });*/
         });
     }
             /*return this.turnosRepository.guardarTurno(turno).then(turnoGuardado => {
@@ -306,15 +289,20 @@ export class TurnosService{
            */
 
     reservarTurno(turno, data, usuario) {
+        this.turnosValidator.validarCamposReservaTurnos(data);
+        data.turno.estado = data.estado;
 
-        this.turnosValidator.validarDisponibilidadTurno(turno.estado)
-        const mensajeMedico = this.notificacionesService.generarMensajeReservaMedico(turno)
-        const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turno)
+        const cambioEstadoTurno = new CambioEstadoTurno(new Date(), data.estado, usuario.nombreUsuario, "Reservación paciente : " + data.turno.paciente.nombre)
 
-        return this.notificacionesService.crearNotificacion("Sistema",turno.medico.usuario,  mensajeMedico)
-            .then(() => { return this.notificacionesService.crearNotificacion("Sistema",usuario.nombreUsuario,  mensajePaciente)
-            }).then(() => { return this.turnosRepository.guardarTurno(data)}).then(turnoGuardado =>
-            { return this.toDTO(turnoGuardado) })
+        data.turno.historialEstados.push(cambioEstadoTurno);
+        return this.turnosRepository.guardarTurno(data.turno).then(turnoGuardado => {
+            const mensajeMedico = this.notificacionesService.generarMensajeReservaMedico(turnoGuardado)
+            const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turnoGuardado)
+
+            return this.notificacionesService.crearNotificacion("Sistema",turnoGuardado.medico.usuario,  mensajeMedico)
+                .then(() => { return this.notificacionesService.crearNotificacion("Sistema",usuario.nombreUsuario, mensajePaciente)})
+                .then(() => this.toDTO(turnoGuardado))
+        })
     }
 /*
     modificarEstadoTurno(idTurno, data, usuario) {
