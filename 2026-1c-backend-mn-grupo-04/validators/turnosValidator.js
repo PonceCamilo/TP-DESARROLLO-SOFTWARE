@@ -146,6 +146,18 @@ export class TurnosValidator {
         }
     }
 
+    validarCamposCancelacionTurnos(data) {
+        if(!data.motivo) {
+            throw new ParametrosInvalidosError("Debe enviar el motivo de cancelacion")
+        }
+        if(data.motivo.length < 10) {
+            throw new ParametrosInvalidosError("Debe enviar un motivo de cancelacion más extenso y descriptivo")
+        }
+        if(data.estado !== EstadoTurno.CANCELADO) {
+            throw new ParametrosInvalidosError("Debe enviar el estado CANCELADO para cancelar el turno")
+        }
+    }
+
     validarSolicitudTurnosDisponibles(solicitud){
         if(solicitud.estado !== EstadoTurno.DISPONIBLE){
             throw new ParametrosInvalidosError()
