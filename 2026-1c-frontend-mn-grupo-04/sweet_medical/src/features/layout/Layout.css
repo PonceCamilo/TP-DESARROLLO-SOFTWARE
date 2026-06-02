@@ -1,0 +1,18 @@
+.layout-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.layout-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.layout-main {
+  flex: 1;
+  padding: 2rem;
+  background-color: var(--light-gray);
+  overflow-y: auto;
+}
