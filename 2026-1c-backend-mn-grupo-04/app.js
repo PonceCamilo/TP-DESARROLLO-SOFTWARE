@@ -1,10 +1,19 @@
 import express from "express"
+import cors from "cors"
 import router from "./routes/routes.js"
 import ErrorHandler from "./middlewares/ErrorHandler.js"
 import swaggerJsDoc from 'swagger-jsdoc'
 import swaggerUi from 'swagger-ui-express'
 
 const app = express()
+
+// Configurar CORS
+app.use(cors({
+    origin: ['http://localhost:3000', 'http://localhost:3001', 'http://127.0.0.1:3000', 'http://127.0.0.1:3001'],
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-User']
+}))
 
 app.use(express.json())
 app.use(router)

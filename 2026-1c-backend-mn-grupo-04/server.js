@@ -2,14 +2,13 @@ import app from "./app.js"
 import dotenv from "dotenv"
 dotenv.config()
 
-import { cargarMuestrasTurnos } from "./index.js"
 import { MongoDBClient } from "./config/database.js";
 import dns from "node:dns/promises";
 dns.setServers(["1.1.1.1"]);
 
 
-const PORT = 3000;
-const HOST = 'localhost';
+const PORT = process.env.PORT // debe ser el 3001;
+const HOST = process.env.HOST // Localhost;
 
 /*function iniciarServidor() {
     return cargarMuestrasTurnos().then(() => {
