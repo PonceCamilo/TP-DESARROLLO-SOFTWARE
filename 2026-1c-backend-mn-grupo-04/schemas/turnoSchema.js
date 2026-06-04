@@ -44,8 +44,8 @@ const TurnoSchema = new Schema({
    this.populate('medico');
    this.populate('paciente');
    this.populate('sede');
-   //this.populate('especialidad', '');
-   //this.populate('practica', '');
+   this.populate('especialidad', '');
+   this.populate('practica', '');
  });
 
 TurnoSchema.loadClass(Turno)

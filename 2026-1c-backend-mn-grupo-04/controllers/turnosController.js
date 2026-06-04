@@ -15,10 +15,11 @@ export class TurnosController {
         return this.turnosService.obtenerTurnos(query, page, limit).then(turnos => {
             return res.status(200).json(turnos)
         })
-
+/*
         return this.turnosService.obtenerTurnos(req.query).then(turnos => {
             return res.status(200).json(turnos)
         })
+ */
     }
 
     obtenerTurnoPorId(req, res) {
