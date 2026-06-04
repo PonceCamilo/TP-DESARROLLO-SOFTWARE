@@ -34,12 +34,14 @@ export class TurnosService{
             fechaHoraInicio: turno.fechaHoraInicio,
             fechaHoraFin: turno.fechaHoraFin,
             estado: turno.estado,
+            sede: turno.sede,
+            especialidad: turno.especialidad,
+            practica: turno.practica,
             paciente: turno.paciente,
             especialidad: turno.especialidad,
             practica: turno.practica,
             costo: turno.costo,
-            historialEstados: turno.historialEstados,
-            sede: turno.sede
+            historialEstados: turno.historialEstados
         }
     }
 

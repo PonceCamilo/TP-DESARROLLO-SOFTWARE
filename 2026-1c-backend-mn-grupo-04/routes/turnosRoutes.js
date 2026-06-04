@@ -6,7 +6,7 @@ const turnosController = TurnosController.instance();
 const router = Router();
 
 router.route('/')
-    .get(authenticateUser,(req, res, next) => turnosController.obtenerTurnos(req, res, next))
+    .get((req, res, next) => turnosController.obtenerTurnos(req, res, next))
     .post(authenticateUser,(req, res, next) => turnosController.crearNuevoTurno(req, res, next))
     .delete(authenticateUser,(req, res, next) => turnosController.borrarTodo(req, res, next))
 
