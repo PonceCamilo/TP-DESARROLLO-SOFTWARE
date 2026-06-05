@@ -57,22 +57,9 @@ const TurnoSchema = new Schema({
     },
     practica: practicaSchema,
     paciente: {
-        _id: mongoose.Schema.Types.ObjectId,
-        dni: {
-            type: String,
-            required: true
-        },
-        nombre: {
-            type: String,
-            required: true
-        },
-        obraSocial: {
-            nombre: String
-        },
-        plan: {
-            nombre: String
-        },
-        usuario: String
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Paciente',
+        required: false
     },
     estado: {
         type: String,
