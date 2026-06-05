@@ -73,7 +73,7 @@ const TurnoSchema = new Schema({
             nombre: String
         },
         usuario: String
-        },
+    },
     estado: {
         type: String,
         default: EstadoTurno.DISPONIBLE
@@ -85,18 +85,15 @@ const TurnoSchema = new Schema({
     disponibilidad: mongoose.Schema.Types.ObjectId,
     costo: Number
 })
-
 /*
- TurnoSchema.pre(/^find/, function(next) {
-   this.populate('medico');
-   this.populate('paciente');
-   this.populate('sede');
-   this.populate('especialidad', '');
-   this.populate('practica', '');
- });
+TurnoSchema.pre(/^find/, function(next) {
+    this.populate('medico');
+    this.populate('paciente');
+    this.populate('sede');
+    //this.populate('especialidad', '');
+    //this.populate('practica', '');
+});
 */
-
 TurnoSchema.loadClass(Turno)
 
 export const TurnoModel = mongoose.model('Turno', TurnoSchema)
-

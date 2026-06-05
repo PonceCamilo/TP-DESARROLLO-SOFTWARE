@@ -99,7 +99,7 @@ export class TurnosRepository {
      * Útil para limpiar el entorno antes de ejecutar tests o cargar semillas.
      */
     borrarTodo() {
-            return this.model.deleteMany({});
+        return this.model.deleteMany({});
     }
 
     eliminarTurnoPorId(idTurno) {
