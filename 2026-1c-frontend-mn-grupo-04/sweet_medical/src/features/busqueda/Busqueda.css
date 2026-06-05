@@ -203,3 +203,41 @@
   border-color: var(--primary-red);
   border-width: 2px;
 }
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-bottom: 2rem;
+}
+
+.paginacion-btn {
+  background-color: #B01C2E;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.paginacion-btn:hover:not(:disabled) {
+  background-color: #8e1624;
+}
+
+.paginacion-btn:disabled {
+  background-color: #d9a0a7;
+  cursor: not-allowed;
+}
+
+.paginacion-info {
+  font-size: 0.9rem;
+  color: #444;
+}

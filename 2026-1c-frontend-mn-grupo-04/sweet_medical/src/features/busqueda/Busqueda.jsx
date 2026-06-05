@@ -17,6 +17,9 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
   const [cargando, setCargando] = useState(true);
   // eslint-disable-next-line
   const [error, setError] = useState(null);
+  const [paginaActual, setPaginaActual] = useState(1);
+  const [totalPaginas, setTotalPaginas] = useState(1);
+  const [totalTurnos, setTotalTurnos] = useState(0);
 
   const [filtros, setFiltros] = useState({
     especialidad: '',
@@ -31,14 +34,14 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
   const sedes = [...new Set(turnos.map(t => t.sede))] || [];
 
   const normalizar = (t) => ({
-    id: t.idTurno,
-    medico: t.medico?.nombre || t.medico,
-    practica: t.practica,
-    especialidad: t.especialidad?.nombre || t.especialidad,
-    sede: t.sede?.nombre || t.sede,
-    fecha: t.fechaHora?.split('T')[0],
-    hora: t.fechaHora?.split('T')[1]?.substring(0, 5),
-    cobertura: 'no cubierta',   // TODO: calcular con obra social del paciente
+    id: t._id,
+    medico: t.medico?.nombre,
+    practica: t.practica?.nombre,
+    especialidad: t.especialidad?.nombre || t.medico?.especialidad,
+    sede: t.sede?.nombre,
+    fecha: t.fechaHoraInicio?.split('T')[0],
+    hora: t.fechaHoraInicio?.split('T')[1]?.substring(0, 5),
+    cobertura: 'no cubierta',
     costoPaciente: t.costo ?? 0,
   });
 
@@ -46,19 +49,21 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
     setCargando(true);
     setError(null);
 
-    turnosService.obtenerTurnosDisponibles()
-      .then(res => {
-        const data = res.data.map(normalizar);
-        setTurnos(data);
-        setTurnosFiltrados(data);
-      })
+    turnosService.obtenerTurnosDisponibles({}, paginaActual)
+        .then(res => {
+          const data = (res.data || []).map(normalizar);
+          setTurnos(data);
+          setTurnosFiltrados(data);
+          setTotalPaginas(res.totalPages || 1);
+          setTotalTurnos(res.total);
+        })
       .catch(err => {
         const mensaje = err.response?.data?.message || err.message || 'Error cargando turnos';
         console.error('Error cargando turnos:', err);
         setError(mensaje);
       })
       .finally(() => setCargando(false));
-  }, []);
+  }, [paginaActual]);
 
   const handleFiltro = (campo) => (e) => {
     setFiltros({ ...filtros, [campo]: e.target.value });
@@ -165,7 +170,7 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
         <p className="sin-resultados">No se encontraron turnos con los filtros seleccionados.</p>
       ) : (
         <div className="resultados-lista">
-          <p className="resultados-count">{turnosFiltrados.length} turno(s) disponible(s)</p>
+          <p className="resultados-count">{totalTurnos} turno(s) disponible(s)</p>
           {turnosFiltrados.map((turno) => {
             const cob = coberturaLabel[turno.cobertura];
             const preseleccionado = estaPreseleccionado(turno.id);
@@ -203,6 +208,41 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
           })}
         </div>
       )}
+      <div className="paginacion">
+        <button
+            className="paginacion-btn"
+            disabled={paginaActual === 1}
+            onClick={() => setPaginaActual(1)}
+        >
+          «
+        </button>
+        <button
+            className="paginacion-btn"
+            disabled={paginaActual === 1}
+            onClick={() => setPaginaActual(p => p - 1)}
+        >
+          ‹
+        </button>
+
+        <span className="paginacion-info">
+    Página <strong>{paginaActual}</strong> de <strong>{totalPaginas}</strong>
+  </span>
+
+        <button
+            className="paginacion-btn"
+            disabled={paginaActual === totalPaginas}
+            onClick={() => setPaginaActual(p => p + 1)}
+        >
+          ›
+        </button>
+        <button
+            className="paginacion-btn"
+            disabled={paginaActual === totalPaginas}
+            onClick={() => setPaginaActual(totalPaginas)}
+        >
+          »
+        </button>
+      </div>
     </div>
   );
 };

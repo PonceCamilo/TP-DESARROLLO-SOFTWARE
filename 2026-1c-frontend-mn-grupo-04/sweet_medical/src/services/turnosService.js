@@ -7,11 +7,11 @@ const turnosService = {
   /**
    * Obtener turnos disponibles con filtros opcionales
    */
-  obtenerTurnosDisponibles: (filtros = {}) => {
-    const params = new URLSearchParams();
-    params.append('page', 1);
-    params.append('limit', 5);
-    params.append('estado', 'DISPONIBLE');
+  obtenerTurnosDisponibles: (filtros = {}, page = 1) => {
+      const params = new URLSearchParams();
+      params.append('page', page);  // ← dinámico
+      params.append('limit', 5);
+      params.append('estado', 'DISPONIBLE');
 
     Object.keys(filtros).forEach(key => {
       if (filtros[key]) {
