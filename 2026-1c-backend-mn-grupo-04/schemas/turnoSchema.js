@@ -86,6 +86,7 @@ const TurnoSchema = new Schema({
     costo: Number
 })
 
+/*
  TurnoSchema.pre(/^find/, function(next) {
    this.populate('medico');
    this.populate('paciente');
@@ -93,6 +94,7 @@ const TurnoSchema = new Schema({
    this.populate('especialidad', '');
    this.populate('practica', '');
  });
+*/
 
 TurnoSchema.loadClass(Turno)
 
