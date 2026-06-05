@@ -7,7 +7,7 @@ import dns from "node:dns/promises";
 dns.setServers(["1.1.1.1"]);
 
 
-const PORT = process.env.PORT // debe ser el 3001;
+const PORT = process.env.PORT // debe ser el 3000;
 const HOST = process.env.HOST // Localhost;
 
 /*function iniciarServidor() {
