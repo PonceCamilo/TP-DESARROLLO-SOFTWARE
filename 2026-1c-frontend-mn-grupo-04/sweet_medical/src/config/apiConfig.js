@@ -4,7 +4,7 @@
 
 const API_CONFIG = {
   // Base URL de la API
-  baseURL: process.env.REACT_APP_API_URL, // debe ser el 3001
+  baseURL: process.env.PORT, // debe ser el 3001
 
   // Timeout en milisegundos
   timeout: 10000,

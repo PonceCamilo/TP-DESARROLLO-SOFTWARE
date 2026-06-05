@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-    baseURL: process.env.REACT_APP_API_URL, // debe ser el 3001
+    baseURL: process.env.PORT, // debe ser el 3001
     headers: { 'Content-Type': 'application/json' },
     timeout: 10000,
 });
