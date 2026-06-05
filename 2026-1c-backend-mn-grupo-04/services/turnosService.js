@@ -38,8 +38,6 @@ export class TurnosService{
             especialidad: turno.especialidad,
             practica: turno.practica,
             paciente: turno.paciente,
-            especialidad: turno.especialidad,
-            practica: turno.practica,
             costo: turno.costo,
             historialEstados: turno.historialEstados
         }
