@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Spinner } from 'react-bootstrap';
 import { TextField, Button, MenuItem } from '@mui/material';
 import { FaSearch, FaCalendarPlus } from 'react-icons/fa';
-import { getTurnosDisponibles, especialidades, sedes } from '../../mockdata/turnosData.js';
+import turnosService from '../../services/turnosService.js';
 import './Busqueda.css';
 
 const coberturaLabel = {
@@ -15,6 +15,7 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
   const [turnos, setTurnos] = useState([]);
   const [turnosFiltrados, setTurnosFiltrados] = useState([]);
   const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState(null);
 
   const [filtros, setFiltros] = useState({
     especialidad: '',
@@ -24,14 +25,38 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
     fechaHasta: '',
   });
 
+  // Obtener opciones dinámicas de especialidades y sedes
+  const especialidades = [...new Set(turnos.map(t => t.especialidad))] || [];
+  const sedes = [...new Set(turnos.map(t => t.sede))] || [];
+
+  const normalizar = (t) => ({
+    id: t.idTurno,
+    medico: t.medico?.nombre || t.medico,
+    practica: t.practica,
+    especialidad: t.especialidad?.nombre || t.especialidad,
+    sede: t.sede?.nombre || t.sede,
+    fecha: t.fechaHora?.split('T')[0],
+    hora: t.fechaHora?.split('T')[1]?.substring(0, 5),
+    cobertura: 'no cubierta',   // TODO: calcular con obra social del paciente
+    costoPaciente: t.costo ?? 0,
+  });
+
   useEffect(() => {
-    const cargar = async () => {
-      const data = await getTurnosDisponibles();
-      setTurnos(data);
-      setTurnosFiltrados(data);
-      setCargando(false);
-    };
-    cargar();
+    setCargando(true);
+    setError(null);
+
+    turnosService.obtenerTurnosDisponibles()
+      .then(res => {
+        const data = res.data.map(normalizar);
+        setTurnos(data);
+        setTurnosFiltrados(data);
+      })
+      .catch(err => {
+        const mensaje = err.response?.data?.message || err.message || 'Error cargando turnos';
+        console.error('Error cargando turnos:', err);
+        setError(mensaje);
+      })
+      .finally(() => setCargando(false));
   }, []);
 
   const handleFiltro = (campo) => (e) => {
@@ -84,8 +109,8 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
               fullWidth
           >
             <MenuItem value="">Todas</MenuItem>
-            {especialidades.map(e => (
-                <MenuItem key={e} value={e}>{e}</MenuItem>
+            {especialidades.map(esp => (
+              <MenuItem key={esp} value={esp}>{esp}</MenuItem>
             ))}
           </TextField>
           <TextField
@@ -97,8 +122,8 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
               fullWidth
           >
             <MenuItem value="">Todas</MenuItem>
-            {sedes.map(s => (
-                <MenuItem key={s} value={s}>{s}</MenuItem>
+            {sedes.map(sede => (
+              <MenuItem key={sede} value={sede}>{sede}</MenuItem>
             ))}
           </TextField>
           <div className="fecha-field">
