@@ -15,6 +15,7 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
   const [turnos, setTurnos] = useState([]);
   const [turnosFiltrados, setTurnosFiltrados] = useState([]);
   const [cargando, setCargando] = useState(true);
+  // eslint-disable-next-line
   const [error, setError] = useState(null);
 
   const [filtros, setFiltros] = useState({
