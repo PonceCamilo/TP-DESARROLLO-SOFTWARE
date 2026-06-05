@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaTrash, FaCalendarCheck, FaArrowLeft } from 'react-icons/fa';
 import './Preseleccion.css';
+import turnosService from '../../services/turnosService.js';
 
 const coberturaLabel = {
   total: { texto: 'Cubierto', clase: 'cobertura-total' },
@@ -11,14 +12,32 @@ const coberturaLabel = {
 
 const Preseleccion = ({ preseleccion, quitarDePreseleccion, limpiarPreseleccion }) => {
   const navigate = useNavigate();
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState(null);
 
   const total = preseleccion.reduce((acc, t) => acc + t.costoPaciente, 0);
 
   const handleConfirmar = () => {
     if (preseleccion.length === 0) return;
-    alert(`✅ Solicitud enviada para ${preseleccion.length} turno(s). Recibirás una notificación de confirmación.`);
-    limpiarPreseleccion();
-    navigate('/');
+
+    setCargando(true);
+    setError(null);
+
+    const turnoIds = preseleccion.map(t => t.id);
+
+    turnosService.reservarMultiples(turnoIds)
+      .then(() => {
+        alert(`✅ ${preseleccion.length} turno(s) reservado(s) correctamente.`);
+        limpiarPreseleccion();
+        navigate('/');
+      })
+      .catch(err => {
+        const mensaje = err.response?.data?.message || err.message || 'Hubo un error al reservar los turnos';
+        console.error('Error al reservar:', err);
+        setError(mensaje);
+        alert(`❌ ${mensaje}`);
+      })
+      .finally(() => setCargando(false));
   };
 
   return (
@@ -94,10 +113,24 @@ const Preseleccion = ({ preseleccion, quitarDePreseleccion, limpiarPreseleccion 
               <span>Total a abonar</span>
               <span>$ {total.toLocaleString('es-AR')}</span>
             </div>
-            <button className="btn-confirmar" onClick={handleConfirmar}>
-              Solicitar turnos
+            {error && (
+              <div style={{ padding: '10px', backgroundColor: '#f8d7da', borderRadius: '4px', color: '#721c24', marginBottom: '10px', marginTop: '10px' }}>
+                <p style={{ margin: 0 }}>❌ {error}</p>
+              </div>
+            )}
+            <button
+              className="btn-confirmar"
+              onClick={handleConfirmar}
+              disabled={cargando || preseleccion.length === 0}
+              style={{ opacity: cargando ? 0.6 : 1, cursor: cargando ? 'not-allowed' : 'pointer' }}
+            >
+              {cargando ? '⏳ Procesando...' : 'Solicitar turnos'}
             </button>
-            <button className="btn-limpiar" onClick={limpiarPreseleccion}>
+            <button
+              className="btn-limpiar"
+              onClick={limpiarPreseleccion}
+              disabled={cargando}
+            >
               Vaciar selección
             </button>
           </div>

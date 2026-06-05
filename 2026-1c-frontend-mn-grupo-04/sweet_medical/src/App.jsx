@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { createTheme, ThemeProvider } from '@mui/material';
 import React, { useState } from 'react';
+import { AuthProvider } from './context/AuthContext.jsx';
 import Layout from './features/layout/Layout.jsx';
 import Home from './features/home/Home.jsx';
 import Busqueda from './features/busqueda/Busqueda.jsx';
@@ -37,30 +38,32 @@ function App() {
 
   return (
     <ThemeProvider theme={theme}>
-      <Routes>
-        <Route path="/" element={<Layout preseleccion={preseleccion} />}>
-          <Route index element={<Home />} />
-          <Route
-            path="/busqueda"
-            element={
-              <Busqueda
-                agregarAPreseleccion={agregarAPreseleccion}
-                preseleccion={preseleccion}
-              />
-            }
-          />
-          <Route
-            path="/preseleccion"
-            element={
-              <Preseleccion
-                preseleccion={preseleccion}
-                quitarDePreseleccion={quitarDePreseleccion}
-                limpiarPreseleccion={limpiarPreseleccion}
-              />
-            }
-          />
-        </Route>
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<Layout preseleccion={preseleccion} />}>
+            <Route index element={<Home />} />
+            <Route
+              path="/busqueda"
+              element={
+                <Busqueda
+                  agregarAPreseleccion={agregarAPreseleccion}
+                  preseleccion={preseleccion}
+                />
+              }
+            />
+            <Route
+              path="/preseleccion"
+              element={
+                <Preseleccion
+                  preseleccion={preseleccion}
+                  quitarDePreseleccion={quitarDePreseleccion}
+                  limpiarPreseleccion={limpiarPreseleccion}
+                />
+              }
+            />
+          </Route>
+        </Routes>
+      </AuthProvider>
     </ThemeProvider>
   );
 }
