@@ -34,11 +34,12 @@ export class NotificacionesService {
     }
 
     marcarComoLeida(id) {
-
-        return this.usuariosRepository.marcarComoLeida(id).then(modificada => {
-            if (!modificada) {throw new NotificacionNotFoundError(id)}
-            return this.toDTO(modificada)
-        })
+        return this.usuariosRepository.marcarComoLeida(id)
+            .then(usuario => {
+                if (!usuario) throw new NotificacionNotFoundError(id)
+                const notificacion = usuario.notificaciones.find(n => n._id.toString() === id.toString())
+                return this.toDTO(notificacion)
+            })
     }
 
     crearNotificacion(remitente, destinatario, mensaje){
@@ -78,8 +79,7 @@ export class NotificacionesService {
 
     generarMensajeReservaMedico(turno) {
 
-        return `Estimado médico, se le asignó un nuevo turno. Paciente: ${turno.paciente.nombre}. Fecha: ${turno.fechaHora}. 
-        Sede: ${turno.sede.nombre}. Especialidad: ${turno.medico.especialidad.nombre}. Practica: ${turno.medico.practica.nombre}`
+        return `Estimado médico, se le asignó un nuevo turno. Paciente: ${turno.paciente.nombre}. Fecha: ${turno.fechaHora}. Sede: ${turno.sede.nombre}.`
     }
 
     generarMensajeReservaPaciente(turno) {

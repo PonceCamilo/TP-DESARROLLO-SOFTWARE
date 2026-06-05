@@ -130,7 +130,31 @@ export class TurnosRepository {
             }
         );
     }
-
+/*
+    reservarTurno(idTurno, paciente, costo){
+        return TurnoModel.findOne({ idTurno: Number(idTurno) }).then(turno => {
+            turno.paciente = paciente
+            turno.estado = EstadoTurno.RESERVADO
+            turno.historialEstados = [...turno.historialEstados, EstadoTurno.RESERVADO]
+            turno.costo = costo
+            return this.guardarTurno(turno)
+        })
+    }
+*/
+    /*
+    modificarEstadoTurno(idTurno, estado) {
+        return TurnoModel.findOne({ idTurno: Number(idTurno) }).then(turno => {
+            turno.estado = estado
+            turno.historialEstados = [...turno.historialEstados, estado]
+            return this.guardarTurno(turno)
+        })
+    }
+*/
+    /*
+    eliminarTurno(idTurno){
+        return TurnoModel.findOneAndDelete({ idTurno: Number(idTurno) }).exec()
+    }
+*/
     obtenerTurnosEntreFechas(nombreUsuario, desde, hasta) {
         return PacienteModel.findOne({ usuario: nombreUsuario })
             .then(paciente => {

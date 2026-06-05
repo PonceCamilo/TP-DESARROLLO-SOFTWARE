@@ -1,26 +1,33 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose"
+import { Practica } from "../models/practica.js"
 
 const practicaSchema = new mongoose.Schema({
-    nombre: {
+    nombre:{
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
-    tipo: {
+    tipo:{
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
-    duracion: {
+    duracion:{
         type: Number,
-        required: true
+        required: true,
     },
     costo: {
         type: Number,
         required: true
+    },
+    eliminado: {
+        type: Boolean,
+        default: false
     }
-}, {
-    timestamps: false,
-    versionKey: false
-});
 
-// Registramos el modelo en Mongoose con el nombre "Practica"
-export const PracticaModel = mongoose.model('Practica', practicaSchema);
+}, {
+    timestamps: true,
+    collection: "practicas"
+})
+
+export const PracticaModel = mongoose.model("Practica", practicaSchema)

@@ -6,17 +6,17 @@ export class NotificacionesController{
     }
 
     obtenerNotificacionesLeidas(req, res){
-        return this.notificacionesService.obtenerNotificacionesLeidas(req.user)
+        return this.notificacionesService.obtenerNotificacionesLeidas(req.params.user)
             .then(notificaciones => res.status(200).json(notificaciones))
     }
 
     obtenerNotificacionesNoLeidas(req, res){
-        return this.notificacionesService.obtenerNotificacionesNoLeidas(req.user)
+        return this.notificacionesService.obtenerNotificacionesNoLeidas(req.params.user)
             .then(notificaciones => res.status(200).json(notificaciones))
     }
 
     marcarComoLeida(req, res){
-        return this.notificacionesService.marcarComoLeida(req.params.id)
+        return this.notificacionesService.marcarComoLeida(req.params.idNotificacion)
             .then(notificacion => res.status(200).json(notificacion))
     }
 

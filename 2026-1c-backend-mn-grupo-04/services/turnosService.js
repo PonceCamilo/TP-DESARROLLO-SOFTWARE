@@ -249,16 +249,17 @@ export class TurnosService{
 
     reservarTurno(turno, data, usuario) {
 
-        /*this.turnosValidator.validarDisponibilidadTurno(turno.estado)
+        this.turnosValidator.validarDisponibilidadTurno(turno.estado)
         const mensajeMedico = this.notificacionesService.generarMensajeReservaMedico(turno)
-        const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turno)*/
+        const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turno)
 
-        return this.turnosRepository.guardarTurno(data).then(turnoGuardado => {
-             return this.toDTO(turnoGuardado) })
+        return this.notificacionesService.crearNotificacion("Sistema",turno.medico.usuario,  mensajeMedico)
+            .then(() => { return this.notificacionesService.crearNotificacion("Sistema",usuario.nombreUsuario,  mensajePaciente)
+            }).then(() => { return this.turnosRepository.guardarTurno(data)}).then(turnoGuardado =>
+            { return this.toDTO(turnoGuardado) })
     }
 /*
     modificarEstadoTurno(idTurno, data, usuario) {
-
 
         return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
             data.historialEstados = [...turno.historialEstados, data.estado]
@@ -292,7 +293,7 @@ export class TurnosService{
 */
     cancelarTurno(turno, data, usuario) {
 
-       // this.turnosValidator.validarTurnoCancelable(turno)
+        this.turnosValidator.validarTurnoCancelable(turno)
 
         const { motivo, ...dataCambioEstado } = data
         const mensaje = this.notificacionesService.generarMensajeCancelado(turno, motivo)

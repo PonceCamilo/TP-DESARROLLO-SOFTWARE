@@ -1,40 +1,87 @@
-import {PacienteRepository} from "../repositories/pacientesRepository.js";
+import {PacientesRepository} from "../repositories/pacientesRepository.js";
+import {PacienteNotFoundError} from "../errors/pacientesErrors.js";
+import {PacientesValidator} from "../validators/pacientesValidator.js";
+import {UsuariosValidator} from "../validators/usuariosValidator.js";
 
 export class PacientesService {
-    constructor(pacienteRepository = PacienteRepository.instance()) {
-        this.pacienteRepository = pacienteRepository;
+    constructor({pacientesRepository = PacientesRepository.instance(),
+                pacientesValidator = PacientesValidator.instance(),
+                usuariosValidator = UsuariosValidator.instance()} = {} ) {
+        this.pacientesRepository = pacientesRepository;
+        this.pacientesValidator = pacientesValidator
+        this.usuariosValidator = usuariosValidator
     }
 
-    obtenerPacientes(filtros) {
-        return this.pacienteRepository.obtenerPacientes(filtros);
+    toDTO(paciente) {
+        return {id: paciente.id || paciente._id,
+            usuario: paciente.usuario,
+            dni: paciente.dni,
+            nombre: paciente.nombre,
+            plan: paciente.plan
+        }
     }
 
-    obtenerPacientePorId(idPaciente) {
-        return this.pacientesRepository.obtenerPacientePorId(idPaciente).then(paciente => {
-            if (!paciente) {
-                // no hay errores de pacientes creados
-                throw new Error("Paciente no encontrado");
-            }
-            return paciente;
-        });
+    obtenerPacientes(){
+        return this.pacientesRepository.obtenerPacientes().then(pacientes => {
+
+            return pacientes.map(paciente => this.toDTO(paciente))
+        })
     }
-    /*obtenerPacientePorId(id) {
-        return this.pacienteRepository.findById(id)
+
+    obtenerPacientePorId(id) {
+        return this.pacientesRepository.obtenerPacientePorId(id)
             .then(paciente => {
                 if (!paciente) {
-                    throw new Error("Paciente no encontrado");
+                    throw new PacienteNotFoundError(id);
                 }
-                return paciente;
+                return this.toDTO(paciente);
             });
-    }*/
+    }
 
     obtenerPaciente(filtro) {
         return this.pacienteRepository.obtenerPaciente(filtro);
     }
 
+    crearPaciente(data){
+        this.pacientesValidator.dniValido(data)
+
+        return this.pacientesValidator.dniUnico(data).then(() => {
+            return this.usuariosValidator.usuarioValido(data.usuario)
+        }).then(() => {
+            return this.pacientesValidator.planValido(data)
+        }).then(() => {
+            return this.pacientesRepository.crearPaciente(data)
+        }).then(nuevo => {
+            return this.toDTO(nuevo)
+        })
+    }
+
+    modificarPaciente(id, data){
+        this.pacientesValidator.dniValido(data)
+
+        return this.pacientesValidator.dniUnico(data).then(() => {
+            return this.usuariosValidator.usuarioValido(data.usuario)
+        }).then(() => {
+            return this.pacientesValidator.planValido(data)
+        }).then(() => {
+            return this.pacientesRepository.modificarPaciente(id, data)
+        }).then(modificado => {
+            if (!modificado) {throw new PacienteNotFoundError(id)}
+            return this.toDTO(modificado)
+        })
+    }
+
+    eliminarPaciente(id){
+        return this.pacientesRepository.eliminarPacienteSoft(id).then(eliminado => {
+            if (!eliminado) {throw new PacienteNotFoundError(id)
+            }
+            return this.toDTO(eliminado)
+        })
+    }
+
     obtenerPlanDePaciente(pacienteId) {
         return this.obtenerPacientePorId(pacienteId)
-            .then(paciente => paciente.planId);
+            .then(paciente => paciente.planId); //paciente.plan
     }
 
     static instance() {
