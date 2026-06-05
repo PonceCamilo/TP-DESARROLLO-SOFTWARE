@@ -26,9 +26,9 @@ export const authenticateUser = (req, _res, next) => {
             const ahora = new Date()
 
             const proximas24Horas = new Date(ahora.getTime() + 24 * 60 * 60 * 1000)
-            return turnosRepository.obtenerTurnosEntreFechas(nombreUsuario, ahora, proximas24Horas).then(turnos => {
+            return turnosRepository.obtenerTurnosEntreFechas(req.user.nombreUsuario, ahora, proximas24Horas).then(turnos => {
                 if (turnos.length > 0) {
-                    return usuariosRepository.crearNotificacion(nombreUsuario, {mensaje: "Tiene turnos en las próximas 24 horas"}
+                    return usuariosRepository.crearNotificacion(req.user.nombreUsuario, {mensaje: "Tiene turnos en las próximas 24 horas"}
                     )}
                 })
         }).then(() => {

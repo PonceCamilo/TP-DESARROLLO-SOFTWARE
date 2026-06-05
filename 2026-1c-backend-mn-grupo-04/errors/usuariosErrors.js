@@ -13,6 +13,12 @@ export class UsuarioMissingFieldsError extends UsuarioError {
     }
 }
 
+export class LoginMissingFieldsError extends UsuarioError {
+    constructor() {
+        super(400, 'Faltan campos requeridos: nombreUsuario, password.');
+    }
+}
+
 export class TipoUsuarioNotFoundError extends UsuarioError {
     constructor() {
         super(400, 'El tipo de usuario ingresado no es valido');
@@ -34,6 +40,12 @@ export class DatosInvalidosError extends UsuarioError {
 export class UsuarioInexistenteError extends UsuarioError {
     constructor() {
         super(400, 'Usuario inexistente');
+    }
+}
+
+export class CredencialesInvalidasError extends UsuarioError {
+    constructor() {
+        super(401, 'Credenciales invalidas');
     }
 }
 

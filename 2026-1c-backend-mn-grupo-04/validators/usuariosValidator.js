@@ -1,4 +1,4 @@
-import { UsuarioMissingFieldsError, TipoUsuarioNotFoundError, UsuarioRepetidoError } from "../errors/usuariosErrors.js"
+import { UsuarioMissingFieldsError, TipoUsuarioNotFoundError, UsuarioRepetidoError, LoginMissingFieldsError } from "../errors/usuariosErrors.js"
 import { UsuariosRepository } from "../repositories/usuariosRepository.js"
 import { TipoUsuario } from "../enums/tipoUsuario.js"
 
@@ -11,6 +11,11 @@ export class UsuariosValidator {
     camposCreacion(data) {
         if (!data.nombreUsuario || !data.password || !data.tipoUsuario)
             throw new UsuarioMissingFieldsError(data)
+    }
+
+    camposLogin(data) {
+        if (!data.nombreUsuario || !data.password)
+            throw new LoginMissingFieldsError()
     }
 
     tipoUsuarioValido(data) {

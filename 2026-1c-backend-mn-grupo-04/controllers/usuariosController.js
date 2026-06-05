@@ -16,6 +16,12 @@ export class UsuariosController {
             .then(usuario => res.status(201).json(usuario))
     }
 
+    login(req, res, next) {
+        return this.usuariosService.login(req.body)
+            .then(usuario => res.status(200).json(usuario))
+            .catch(next)
+    }
+
     static instance() {
         this._instance ||= new this();
 

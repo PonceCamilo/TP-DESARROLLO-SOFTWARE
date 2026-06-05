@@ -1,5 +1,6 @@
 import { UsuariosRepository } from "../repositories/usuariosRepository.js"
 import { UsuariosValidator } from "../validators/usuariosValidator.js"
+import { CredencialesInvalidasError } from "../errors/usuariosErrors.js"
 
 
 export class UsuariosService {
@@ -13,7 +14,6 @@ export class UsuariosService {
     toDTO(usuario) {
         return {id: usuario.id || usuario._id,
             nombreUsuario: usuario.nombreUsuario,
-            password: usuario.password,
             tipoUsuario: usuario.tipoUsuario,
             notificaciones: usuario.notificaciones
         }
@@ -25,6 +25,18 @@ export class UsuariosService {
         return this.usuariosValidator.usuarioUnico(data.nombreUsuario).then(() => {
             return this.usuariosRepository.crearUsuario(data)}).then(nuevo => {
             return this.toDTO(nuevo)
+        })
+    }
+
+    login(data) {
+        this.usuariosValidator.camposLogin(data)
+
+        return this.usuariosRepository.obtenerPorNombreUsuario(data.nombreUsuario).then(usuario => {
+            if (!usuario || usuario.password !== data.password) {
+                throw new CredencialesInvalidasError()
+            }
+
+            return this.toDTO(usuario)
         })
     }
 
