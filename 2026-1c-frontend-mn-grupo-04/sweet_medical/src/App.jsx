@@ -6,6 +6,9 @@ import Layout from './features/layout/Layout.jsx';
 import Home from './features/home/Home.jsx';
 import Busqueda from './features/busqueda/Busqueda.jsx';
 import Preseleccion from './features/preseleccion/Preseleccion.jsx';
+import MisTurnos from './features/misTurnos/MisTurnos.jsx';
+import Sedes from './features/sedes/Sedes.jsx';
+import Login from './features/login/Login.jsx'
 
 const theme = createTheme({
   palette: {
@@ -38,10 +41,15 @@ function App() {
   return (
     <ThemeProvider theme={theme}>
       <Routes>
-        <Route path="/" element={<Layout preseleccion={preseleccion} />}>
+        {/* La pantalla de entrada (Login) es la ruta raíz. No tiene Navbar ni Sidebar. */}
+        <Route path="/" element={<Login />} />
+
+        {/* Todas las demás páginas están dentro de /app y usan el Layout */}
+        <Route path="/app" element={<Layout preseleccion={preseleccion} />}>
+          {/* El 'index' significa que /app carga el Home */}
           <Route index element={<Home />} />
           <Route
-            path="/busqueda"
+            path="busqueda"
             element={
               <Busqueda
                 agregarAPreseleccion={agregarAPreseleccion}
@@ -50,7 +58,7 @@ function App() {
             }
           />
           <Route
-            path="/preseleccion"
+            path="preseleccion"
             element={
               <Preseleccion
                 preseleccion={preseleccion}
@@ -59,6 +67,8 @@ function App() {
               />
             }
           />
+          <Route path="mis-turnos" element={<MisTurnos />} />
+          <Route path="sedes" element={<Sedes />} />
         </Route>
       </Routes>
     </ThemeProvider>
