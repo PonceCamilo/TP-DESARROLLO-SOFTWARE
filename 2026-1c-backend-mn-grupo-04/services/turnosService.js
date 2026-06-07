@@ -3,10 +3,14 @@ import { TurnosRepository } from "../repositories/turnosRepository.js";
 import { NotificacionesService} from "./notificacionesService.js";
 import {EstadoTurno} from "../enums/estadoTurno.js";
 import {Agenda} from "../models/agenda.js";
-import {NivelDeCobertura} from "../enums/nivelDeCobertura.js";
 import {PacientesService} from "./pacientesService.js";
 import {ParametrosInvalidosError} from "../errors/turnoErrors.js";
 import {UsuarioSinPermisosError} from "../errors/usuariosErrors.js";
+import { PacienteModel } from "../schemas/pacienteSchema.js";
+import { PracticaModel } from "../schemas/practicaSchema.js";
+import { PlanModel } from "../schemas/planSchema.js";
+import { ObraSocialModel } from "../schemas/obraSocialSchema.js";
+import {MedicosService} from "./medicosService.js";
 
 export class TurnosService{
 
@@ -14,6 +18,7 @@ export class TurnosService{
                     turnosValidator = TurnosValidator.instance(),
                     agenda = Agenda.instance(),
                 pacientesService = PacientesService.instance(),
+                medicosService = MedicosService.instance(),
                 notificacionesService = NotificacionesService.instance() } = {}) {
         this.turnosRepository = turnosRepository
         this.turnosValidator = turnosValidator
@@ -26,17 +31,35 @@ export class TurnosService{
         return {
             idTurno: turno._id,
             medico: turno.medico,
-            fechaHora: turno.fechaHora,
+            fechaHoraInicio: turno.fechaHoraInicio,
+            fechaHoraFin: turno.fechaHoraFin,
             estado: turno.estado,
+            sede: turno.sede,
+            especialidad: turno.especialidad,
+            practica: turno.practica,
             paciente: turno.paciente,
             costo: turno.costo,
-            historialEstados: turno.historialEstados,
-            sede: turno.sede
+            historialEstados: turno.historialEstados
         }
     }
 
 
-    obtenerTurnos(filtros, page = 1, limit = 5) {
+    obtenerTurnos(filtros, page = 1, limit = 5, pacienteId) {
+       if(pacienteId && (filtros.estado === "DISPONIBLE") && filtros.practica) {
+
+           const { practica, ...restoFiltros } = filtros;
+           restoFiltros['medico.practicas.nombre'] = practica
+
+           return this.pacientesService.obtenerPacientePorId(pacienteId).then(paciente => {
+                   return this.turnosRepository.obtenerTurnos(restoFiltros, page, limit).then(({ data, total, page, totalPages }) => ({
+                       data: this.turnosConPrecioSegunPlanPaciente(paciente.plan, data, practica).map(turno => this.toDTO(turno)),
+                       total,
+                       page,
+                       totalPages
+                   }));
+           });
+       }
+
         return this.turnosRepository.obtenerTurnos(filtros, page, limit).then(({ data, total, page, totalPages }) => ({
             data: data.map(turno => this.toDTO(turno)),
             total,
@@ -45,31 +68,14 @@ export class TurnosService{
         }));
     }
 
-
-/*
-    obtenerTurnos(filtros) {
-
-        return this.turnosRepository.obtenerTurnos(filtros).then(turnos => {
-            return turnos.map(turno => this.toDTO(turno))
-        })
-    }*/
-
-    obtenerTurnosDisponibles(filtros) {
-        const { idPaciente, ...query } = filtros
-
-        return this.pacientesService.obtenerPlanDePaciente(idPaciente).then((plan) => {
-            return this.turnosRepository.obtenerTurnos(query).then(turnos => {
-                const turnosConPrecio = this.turnosConPrecioSegunPlanPaciente(plan, turnos)
-                return turnosConPrecio.map(turno => this.toDTO(turno))
-            })
-        })
-
+    obtenerTurnoPorId(idTurno) {
+        return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
+            // Si el validador ya pasó, sabemos que el turno existe, así que lo mapeamos a DTO
+            return this.toDTO(turno);
+        });
     }
 
     generarTurnos(disponibilidad) {
-        if(!disponibilidad) {
-            throw new Error('fallo aca')
-        }
         return this.agenda.generarTurnosSegun(disponibilidad).then(turnos => {
             const promesasNuevosTurnos = turnos.map(turno => {
                 return this.turnosRepository.guardarTurno(turno)
@@ -90,6 +96,157 @@ export class TurnosService{
         })
     }
 
+    modificarEstadoTurno(idTurno, data, usuario) {
+        return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
+            if (!turno) throw new ParametrosInvalidosError();
+
+            const nuevoEstado = data.estado;
+
+
+            switch (nuevoEstado) {
+                case EstadoTurno.CANCELADO:
+                    this.turnosValidator.validarTurnoCancelable(turno);
+                    break;
+                case EstadoTurno.CONFIRMADO:
+                    this.turnosValidator.validarTurnoConfirmable(turno.estado);
+                    break;
+                case EstadoTurno.REALIZADO:
+                    this.turnosValidator.validarTurnoRealizable(turno.estado);
+                    if (usuario && usuario.tipoUsuario === 'PACIENTE') throw new UsuarioSinPermisosError();
+                    break;
+                case EstadoTurno.RESERVADO:
+                    this.turnosValidator.validarDisponibilidadTurno(turno.estado);
+                    break;
+                default:
+                    throw new ParametrosInvalidosError();
+            }
+
+
+            const turnoActualizado = turno.toObject ? turno.toObject() : { ...turno };
+            turnoActualizado.estado = nuevoEstado;
+            turnoActualizado.historialEstados = [ ...(turnoActualizado.historialEstados || []), nuevoEstado ];
+
+            // GUARDAMOS LOS IDs ORIGINALES PARA QUE NO SE HAGAN BUFFER
+            const medicoIdOriginal = turnoActualizado.medico?._id || turnoActualizado.medico;
+            const especialidadIdOriginal = turnoActualizado.especialidad?._id || turnoActualizado.especialidad;
+            const sedeIdOriginal = turnoActualizado.sede?._id || turnoActualizado.sede;
+
+            let procesoPreUpdatePromise = Promise.resolve();
+
+
+            if (nuevoEstado === EstadoTurno.RESERVADO) {
+                const datosReserva = data.turno || data;
+                const pacienteId = datosReserva.pacienteId || datosReserva.paciente;
+                const practicaId = datosReserva.practicaId || datosReserva.practica;
+
+                if (!pacienteId) throw new ParametrosInvalidosError("Debe especificar un paciente para reservar el turno");
+
+                procesoPreUpdatePromise = Promise.all([
+                    PacienteModel.findById(pacienteId),
+                    practicaId ? PracticaModel.findById(practicaId) : Promise.resolve(null)
+                ]).then(([pacienteDb, practicaDb]) => {
+
+                    if (!pacienteDb) throw new ParametrosInvalidosError("El paciente especificado no existe");
+
+                    const practicaFinal = practicaDb || (turnoActualizado.practica && turnoActualizado.practica.nombre ? turnoActualizado.practica : null);
+                    if (!practicaFinal) throw new ParametrosInvalidosError("El turno debe contar con una práctica asignada para calcular el costo");
+
+                    return Promise.all([
+                        pacienteDb.plan ? PlanModel.findById(pacienteDb.plan) : Promise.resolve(null),
+                        pacienteDb.obraSocial ? ObraSocialModel.findById(pacienteDb.obraSocial) : Promise.resolve(null)
+                    ]).then(([planDb, obraSocialDb]) => {
+
+
+                        let nivelCobertura = "NO_CUBIERTA";
+                        if (planDb && planDb.coberturasServicios) {
+                            const coberturaEncontrada = planDb.coberturasServicios.find(
+                                c => c.servicio && c.servicio.toString() === (practicaFinal._id || practicaId || "").toString()
+                            );
+                            if (coberturaEncontrada) nivelCobertura = coberturaEncontrada.nivelCobertura;
+                        }
+
+
+                        const costoBase = practicaFinal.costo || 0;
+                        let costoFinal = costoBase;
+                        if (nivelCobertura === "TOTAL") costoFinal = 0;
+                        else if (nivelCobertura === "PARCIAL") costoFinal = costoBase * 0.5;
+
+
+                        turnoActualizado.practica = {
+                            nombre: practicaFinal.nombre || "Consulta",
+                            tipo: practicaFinal.tipo || "Tipo",
+                            duracion: practicaFinal.duracion || 30
+                        };
+
+
+                        let pacObj = pacienteDb.toObject ? pacienteDb.toObject() : { ...pacienteDb };
+                        turnoActualizado.paciente = {
+                            _id: pacObj._id,
+                            dni: pacObj.dni || "00000000",
+                            nombre: pacObj.nombre || "Paciente",
+                            usuario: pacObj.usuario || "paciente_user",
+                            obraSocial: obraSocialDb ? { nombre: obraSocialDb.nombre } : { nombre: "Particular" },
+                            plan: planDb ? { nombre: planDb.nombre } : { nombre: "Sin Plan" }
+                        };
+
+                        turnoActualizado.costo = costoFinal;
+                    });
+                });
+            }
+
+            return procesoPreUpdatePromise.then(() => {
+                delete turnoActualizado._id;
+                const idParaActualizar = turno._id;
+
+                // EVITAMOS QUE MONGOOSE TRANSFORME LOS OBJETOS EN BUFFERS BINARIOS
+                if (medicoIdOriginal) turnoActualizado.medico = medicoIdOriginal;
+                if (especialidadIdOriginal) turnoActualizado.especialidad = especialidadIdOriginal;
+                if (sedeIdOriginal) turnoActualizado.sede = sedeIdOriginal;
+
+                return this.turnosRepository.guardarTurno({ _id: idParaActualizar, ...turnoActualizado })
+                    .then(turnoGuardado => {
+                        return this.toDTO(turnoGuardado);
+                    });
+            });
+        });
+    }
+            /*return this.turnosRepository.guardarTurno(turno).then(turnoGuardado => {
+                let notificacionPromise = Promise.resolve();
+
+                if (nuevoEstado === EstadoTurno.CANCELADO) {
+                    const motivo = data.motivo || "Sin motivo especificado";
+                    const mensajeCancelado = this.notificacionesService.generarMensajeCancelado(turnoGuardado, motivo);
+                    const destinatario = (usuario.tipoUsuario === 'MEDICO') ? turnoGuardado.paciente?.usuario : turnoGuardado.medico?.usuario;
+
+                    if (destinatario) {
+                        notificacionPromise = this.notificacionesService.crearNotificacion("Sistema", destinatario, mensajeCancelado);
+                    }
+                } else if (nuevoEstado === EstadoTurno.RESERVADO) {
+                    const mensajeMedico = this.notificacionesService.generarMensajeReservaMedico(turnoGuardado);
+                    const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turnoGuardado);
+
+                    notificacionPromise = this.notificacionesService.crearNotificacion("Sistema", turnoGuardado.medico?.usuario, mensajeMedico)
+                        .then(() => this.notificacionesService.crearNotificacion("Sistema", usuario.nombreUsuario, mensajePaciente));
+                } else if (usuario.tipoUsuario === 'MEDICO' && nuevoEstado !== EstadoTurno.REALIZADO) {
+                    const mensajeCambio = this.notificacionesService.generarMensajeCambioTurno({ estado: nuevoEstado });
+                    if (turnoGuardado.paciente?.usuario) {
+                        notificacionPromise = this.notificacionesService.crearNotificacion(usuario.nombreUsuario, turnoGuardado.paciente.usuario, mensajeCambio);
+                    }
+                }
+                return  notificacionPromise.then(() => {
+                    const turnoActualizado = turnoGuardado.toObject ? turnoGuardado.toObject() : { ...turnoGuardado };
+
+                    turnoActualizado.estado = nuevoEstado;
+                    turnoActualizado.historialEstados = [ ...(turnoActualizado.historialEstados || []), nuevoEstado ];
+
+                    const datosReserva = data.turno || data;
+                    if (nuevoEstado === EstadoTurno.RESERVADO) {
+                        turnoActualizado.paciente = datosReserva.paciente || turnoActualizado.paciente;
+                        turnoActualizado.costo = datosReserva.costo || turnoActualizado.costo;
+                    }
+                return this.toDTO(turnoGuardado);
+           */
+
     reservarTurno(turno, data, usuario) {
 
         this.turnosValidator.validarDisponibilidadTurno(turno.estado)
@@ -101,7 +258,7 @@ export class TurnosService{
             }).then(() => { return this.turnosRepository.guardarTurno(data)}).then(turnoGuardado =>
             { return this.toDTO(turnoGuardado) })
     }
-
+/*
     modificarEstadoTurno(idTurno, data, usuario) {
 
         return this.turnosRepository.obtenerTurnoPorId(idTurno).then(turno => {
@@ -133,7 +290,7 @@ export class TurnosService{
             })
         })
     }
-
+*/
     cancelarTurno(turno, data, usuario) {
 
         this.turnosValidator.validarTurnoCancelable(turno)
@@ -173,11 +330,38 @@ export class TurnosService{
         })
     }
 
+    notificarCambioEstadoTurno(turno, data, nuevoEstado){
+        let notificacionPromise = Promise.resolve();
 
-    turnosConPrecioSegunPlanPaciente(plan, turnos) {
+        if (nuevoEstado === EstadoTurno.CANCELADO) {
+            const motivo = data.motivo || "Sin motivo especificado";
+            const mensajeCancelado = this.notificacionesService.generarMensajeCancelado(turnoGuardado, motivo);
+            const destinatario = (usuario.tipoUsuario === 'MEDICO') ? turnoGuardado.paciente?.usuario : turnoGuardado.medico?.usuario;
+
+            if (destinatario) {
+                notificacionPromise = this.notificacionesService.crearNotificacion("Sistema", destinatario, mensajeCancelado);
+            }
+        } else if (nuevoEstado === EstadoTurno.RESERVADO) {
+            const mensajeMedico = this.notificacionesService.generarMensajeReservaMedico(turnoGuardado);
+            const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turnoGuardado);
+
+            notificacionPromise = this.notificacionesService.crearNotificacion("Sistema", turnoGuardado.medico?.usuario, mensajeMedico)
+                .then(() => this.notificacionesService.crearNotificacion("Sistema", usuario.nombreUsuario, mensajePaciente));
+        } else if (usuario.tipoUsuario === 'MEDICO' && nuevoEstado !== EstadoTurno.REALIZADO) {
+            const mensajeCambio = this.notificacionesService.generarMensajeCambioTurno({ estado: nuevoEstado });
+            if (turnoGuardado.paciente?.usuario) {
+                notificacionPromise = this.notificacionesService.crearNotificacion(usuario.nombreUsuario, turnoGuardado.paciente.usuario, mensajeCambio);
+            }
+        }
+    }
+
+
+    turnosConPrecioSegunPlanPaciente(plan, turnos, nombrePractica) {
 
         return turnos.map(turno => {
-            const cobertura = turno.plan.obtenerCoberturaSegunServicio(turno.practica)
+            const practicaEspecifica = medico.practicas.filter(p => nombrePractica === p.nombre)
+
+            const cobertura = turno.plan.obtenerCoberturaSegunServicio(practicaEspecifica)
 
             turno.costo = cobertura.calcularPrecio()
 
@@ -185,6 +369,16 @@ export class TurnosService{
         })
     }
 
+    //devuelve un arreglo de promesas
+    eliminarTurnosDisponibilidadModificada(idDisponibilidad) {
+        const hoy = new Date()
+        const fechaLimite = new Date('2100-12-31')
+
+        return this.obtenerTurnos({rangoFechaHasta: fechaLimite, rangoFechaDesde: hoy,
+            disponibilidad: idDisponibilidad}, 1, 0).then(({data}) => {
+                return data.map(turno => this.turnosRepository.eliminarTurnoPorId(turno.idTurno))
+        })
+    }
 
     static instance() {
         this._instance ||= new this()
