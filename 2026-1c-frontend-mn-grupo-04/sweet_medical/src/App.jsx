@@ -6,6 +6,7 @@ import Layout from './features/layout/Layout.jsx';
 import Home from './features/home/Home.jsx';
 import Busqueda from './features/busqueda/Busqueda.jsx';
 import Preseleccion from './features/preseleccion/Preseleccion.jsx';
+import MisTurnos from './features/misTurnos/MisTurnos.jsx';
 
 const theme = createTheme({
   palette: {
@@ -59,6 +60,7 @@ function App() {
               />
             }
           />
+          <Route path="/mis-turnos" element={<MisTurnos />} />
         </Route>
       </Routes>
     </ThemeProvider>
