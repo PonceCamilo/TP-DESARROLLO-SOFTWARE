@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { getTurnosDisponibles } from '../../mockdata/turnosData';
 import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUserMd } from 'react-icons/fa';
-import './Historial.css'; // Crearemos este archivo a continuación
+import './Historial.css';
+import '../misTurnos/MisTurnos.css'; // Importamos los estilos de las tarjetas
 
 export default function Historial() {
     const [pantallaActiva, setPantallaActiva] = useState('realizados'); // Por defecto muestra el historial
@@ -10,21 +11,29 @@ export default function Historial() {
 
     useEffect(() => {
         setCargando(true);
+        let isMounted = true;
+
         getTurnosDisponibles()
             .then(todosLosTurnos => {
-                const turnosMokeados = todosLosTurnos.map((t, idx) => ({
-                    ...t,
-                    id: t.id || `t-${idx}`,
-                    estadoReal: idx % 3 === 0 ? 'RESERVADO' : idx % 3 === 1 ? 'REALIZADO' : 'CANCELADO',
-                    motivoCancelacion: idx % 3 === 2 ? 'Superposición con otra actividad laboral.' : ''
-                }));
-                setTurnos(turnosMokeados);
-                setCargando(false);
+                if(isMounted){
+                    const turnosMokeados = todosLosTurnos.map((t, idx) => ({
+                        ...t,
+                        id: t.id || `t-${idx}`,
+                        estadoReal: idx % 3 === 0 ? 'RESERVADO' : idx % 3 === 1 ? 'REALIZADO' : 'CANCELADO',
+                        motivoCancelacion: idx % 3 === 2 ? 'Superposición con otra actividad laboral.' : ''
+                    }));
+                    setTurnos(turnosMokeados);
+                    setCargando(false);
+                }
             })
             .catch(error => {
                 console.error("Error al cargar el historial:", error);
-                setCargando(false);
+                if(isMounted){
+                    setCargando(false);
+                }
             });
+        
+        return () => { isMounted = false; }
     }, []);
 
     const turnosFiltrados = turnos.filter(turno => {
