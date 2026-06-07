@@ -38,14 +38,12 @@ export class TurnosService{
             fechaHoraInicio: turno.fechaHoraInicio,
             fechaHoraFin: turno.fechaHoraFin,
             estado: turno.estado,
-            paciente: turno.paciente,
+            sede: turno.sede,
             especialidad: turno.especialidad,
             practica: turno.practica,
+            paciente: turno.paciente,
             costo: turno.costo,
-            historialEstados: turno.historialEstados,
-            // Compatibilidad: devolver motivoCancelacion preferentemente, si existe usar tambien 'motivo' antiguo
-            motivoCancelacion: (turno.motivoCancelacion || turno.motivo) || null,
-            sede: turno.sede
+            historialEstados: turno.historialEstados
         }
     }
 
@@ -53,8 +51,8 @@ export class TurnosService{
     obtenerTurnos(filtros, page = 1, limit = 5) {
        if(filtros.pacienteId && (filtros.estado === "DISPONIBLE") && filtros.practicaId) {
 
-           const { pacienteId, practicaId, ...restoFiltros } = filtros;
-           restoFiltros['medico.practicas._id'] = practicaId
+           const { practica, ...restoFiltros } = filtros;
+           restoFiltros['medico.practicas.nombre'] = practica
 
            return this.pacientesService.obtenerPacientePorId(pacienteId).then(paciente => {
                return this.serviciosService.obtenerPracticaPorId(practicaId).then(practica => {

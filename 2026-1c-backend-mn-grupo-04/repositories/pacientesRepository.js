@@ -52,6 +52,10 @@ export class PacientesRepository {
         return nuevoPaciente.save();
     }*/
 
+    obtenerPaciente(filtro) {
+        return this.model.findOne(filtro);
+    }
+
     static instance(){
         this._instance ||= new this();
 
