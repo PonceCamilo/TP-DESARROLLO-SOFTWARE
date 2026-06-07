@@ -9,10 +9,27 @@ export default function MisTurnos() {
     // Reprogramar
     const [turnoAReprogramar, setTurnoAReprogramar] = useState(null);
     const [nuevaFecha, setNuevaFecha] = useState('');
+    const [horariosDisponibles, setHorariosDisponibles] = useState([]);
+    const [horarioSeleccionado, setHorarioSeleccionado] = useState('');
     // Cancelar
     const [turnoACancelar, setTurnoACancelar] = useState(null);
     const [motivoCancelacion, setMotivoCancelacion] = useState('');
     const [errorCancelacion, setErrorCancelacion] = useState(false);
+
+    // simulacion de busqueda de horarios
+    const handleFechaChange = (e) => {
+        const fecha = e.target.value;
+        setNuevaFecha(fecha);
+        setHorarioSeleccionado(''); // Limpia el horario previo
+
+        // Simulación de búsqueda de horarios para la fecha seleccionada
+        if (fecha) {
+            // En un futuro, esto sería una llamada a la API: fetch(`/api/medicos/${medicoId}/horarios?fecha=${fecha}`)
+            setHorariosDisponibles(['09:00', '09:30', '11:00', '11:30', '14:00']);
+        } else {
+            setHorariosDisponibles([]);
+        }
+    };
 
     useEffect(() => {
         setCargando(true);
@@ -50,15 +67,17 @@ export default function MisTurnos() {
     const abrirModalReprogramar = (turno) => {
         setTurnoAReprogramar(turno);
         setNuevaFecha('');
+        setHorarioSeleccionado('');
+        setHorariosDisponibles([]);
     };
 
     const confirmarReprogramacion = () => {
-        if (!nuevaFecha) {
-            alert("Por favor selecciona una fecha.");
+        if (!nuevaFecha || !horarioSeleccionado) {
+            alert("Por favor selecciona una fecha y un horario.");
             return;
         }
-        console.log("Reprogramando turno ", turnoAReprogramar.id, " para el ", nuevaFecha);
-        setTurnos(turnos.map(t => t.id === turnoAReprogramar.id ? { ...t, fecha: nuevaFecha } : t));
+        console.log("Reprogramando turno ", turnoAReprogramar.id, " para el ", nuevaFecha, " a las ", horarioSeleccionado);
+        setTurnos(turnos.map(t => t.id === turnoAReprogramar.id ? { ...t, fecha: nuevaFecha, hora: horarioSeleccionado } : t));
         setTurnoAReprogramar(null);
     };
 
@@ -80,6 +99,17 @@ export default function MisTurnos() {
         setTurnoACancelar(null);
     };
 
+    // condicion de que sea hasta 1 hora antes del turno
+    const esCancelable = (turno) => {
+        if (!turno.fecha || !turno.hora) return false;
+        const ahora = new Date();
+        const fechaTurno = new Date(`${turno.fecha}T${turno.hora}`);
+        const unaHoraEnMilisegundos = 60 * 60 * 1000;
+
+        // Retorna true si la diferencia es mayor a una hora
+        return (fechaTurno.getTime() - ahora.getTime()) > unaHoraEnMilisegundos;
+    };
+
     return (
         <div className="mis-turnos-container">
             <header className="mis-turnos-header">
@@ -87,7 +117,6 @@ export default function MisTurnos() {
                 <p>Consulte, reprograme o cancele sus futuras citas médicas.</p>
             </header>
 
-            {/* Las pestañas han sido eliminadas */}
             <div className="turnos-list">
                 {cargando ? (
                     Array(2).fill(0).map((_, idx) => (
@@ -115,64 +144,81 @@ export default function MisTurnos() {
                                     <p><FaClock /> {turno.hora || 'Hora pendiente'} hs</p>
                                     <p><FaMapMarkerAlt /> {turno.sede || 'Sede Central'}</p>
                                 </div>
-
-                                {turno.estadoReal === 'CANCELADO' && turno.motivoCancelacion && (
-                                    <div className="motivo-cancelacion-box">
-                                        <strong>Motivo:</strong> {turno.motivoCancelacion}
-                                    </div>
-                                )}
                             </div>
 
-                            {/* Las acciones solo aplican a turnos reservados, lo cual es perfecto para esta pantalla */}
-                            {turno.estadoReal === 'RESERVADO' && (
-                                <div className="turno-card-actions">
-                                    <button
-                                        className="action-btn btn-change"
-                                        title="Cambiar fecha u hora"
-                                        onClick={() => abrirModalReprogramar(turno)}
-                                    >
-                                        <FaExchangeAlt /> Reprogramar
-                                    </button>
-                                    <button
-                                        className="action-btn btn-cancel"
-                                        title="Cancelar turno"
-                                        onClick={() => abrirModalCancelar(turno)}
-                                    >
-                                        <FaTimes /> Cancelar Cita
-                                    </button>
-                                </div>
-                            )}
+                            <div className="turno-card-actions">
+                                <button
+                                    className="action-btn btn-change"
+                                    title="Cambiar fecha u hora"
+                                    onClick={() => abrirModalReprogramar(turno)}
+                                >
+                                    <FaExchangeAlt /> Reprogramar
+                                </button>
+                                <button
+                                    className="action-btn btn-cancel"
+                                    title={esCancelable(turno) ? "Cancelar turno" : "Solo puedes cancelar con más de 1 hora de anticipación"}
+                                    onClick={() => abrirModalCancelar(turno)}
+                                    disabled={!esCancelable(turno)}
+                                >
+                                    <FaTimes /> Cancelar Cita
+                                </button>
+                            </div>
                         </div>
                     ))
                 )}
             </div>
 
-            {/* Modal de Reprogramacion */}
+            {/* Modal de Reprogramación Mejorado */}
             {turnoAReprogramar && (
                 <div className="modal-overlay">
                     <div className="modal-content">
                         <h3>Reprogramar Cita</h3>
-                        <p>Selecciona una nueva fecha para tu turno con <strong>{turnoAReprogramar.medico?.nombre}</strong>.</p>
+                        <p>Selecciona un nuevo slot para tu turno con <strong>{turnoAReprogramar.medico?.nombre}</strong>.</p>
 
+                        {/* Selección de Fecha */}
                         <div className="form-group">
-                            <label>Nueva Fecha (Disponibilidad: Lunes a Viernes)</label>
+                            <label>1. Elige una nueva fecha</label>
                             <input
                                 type="date"
                                 className="form-control"
                                 value={nuevaFecha}
-                                onChange={(e) => setNuevaFecha(e.target.value)}
+                                onChange={handleFechaChange}
                                 min={new Date().toISOString().split('T')[0]}
                             />
                         </div>
 
+                        {/* Selección de Horario (solo si hay fecha) */}
+                        {horariosDisponibles.length > 0 && (
+                            <div className="form-group">
+                                <label>2. Elige un horario disponible</label>
+                                <div className="horarios-grid">
+                                    {horariosDisponibles.map(hora => (
+                                        <button
+                                            key={hora}
+                                            className={`btn-horario ${horarioSeleccionado === hora ? 'active' : ''}`}
+                                            onClick={() => setHorarioSeleccionado(hora)}
+                                        >
+                                            {hora} hs
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
                         <div className="modal-actions">
                             <button className="btn-secondary" onClick={() => setTurnoAReprogramar(null)}>Volver</button>
-                            <button className="btn-primary" onClick={confirmarReprogramacion}>Confirmar Cambio</button>
+                            {/* El botón de confirmar solo se activa si se eligió fecha y hora */}
+                            <button
+                                className="btn-primary"
+                                onClick={confirmarReprogramacion}
+                                disabled={!horarioSeleccionado}
+                            >
+                                Confirmar Cambio
+                            </button>
                         </div>
                     </div>
                 </div>
             )}
-
             {/* Modal de Cancelación */}
             {turnoACancelar && (
                 <div className="modal-overlay">

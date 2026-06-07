@@ -332,3 +332,39 @@
 .shake-animation {
     animation: shake 0.4s ease-in-out;
 }
+
+/* --- Estilos para Slots de Horarios --- */
+.horarios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 0.75rem;
+}
+
+.btn-horario {
+    padding: 0.6rem;
+    border: 1px solid #cbd5e0;
+    border-radius: 6px;
+    background-color: #f7fafc;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+}
+
+.btn-horario:hover {
+    background-color: #ebf8ff;
+    border-color: #3182ce;
+}
+
+.btn-horario.active {
+    background-color: #3182ce;
+    color: white;
+    border-color: #3182ce;
+}
+
+/* --- Estilos para Botones Deshabilitados --- */
+.action-btn:disabled,
+.modal-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important; /* Evita el efecto hover/active */
+}

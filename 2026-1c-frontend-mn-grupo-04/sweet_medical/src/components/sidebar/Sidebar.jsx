@@ -4,26 +4,26 @@ import { FaHome, FaIdCard, FaCalendarAlt, FaUserMd, FaStethoscope, FaClipboardLi
 import './Sidebar.css';
 
 const menuItems = [
-  { label: 'Inicio', icon: <FaHome />, path: '/app' },
+  { label: 'Inicio', icon: <FaHome />, path: '/' },
   {
     section: 'CREDENCIAL',
     items: [
-      { label: 'Credencial Virtual', icon: <FaIdCard />, path: '/app/credencial' },
+      { label: 'Credencial Virtual', icon: <FaIdCard />, path: '/credencial' },
     ]
   },
   {
     section: 'TURNOS',
     items: [
-      { label: 'Buscar Turno', icon: <FaSearch />, path: '/app/busqueda' },
-      { label: 'Mis Turnos', icon: <FaCalendarAlt />, path: '/app/mis-turnos' },
+      { label: 'Buscar Turno', icon: <FaSearch />, path: '/busqueda' },
+      { label: 'Mis Turnos', icon: <FaCalendarAlt />, path: '/mis-turnos' },
     ]
   },
   {
     section: 'ATENCIÓN MÉDICA',
     items: [
-      { label: 'Médicos', icon: <FaUserMd />, path: '/app/medicos' },
-      { label: 'Especialidades', icon: <FaStethoscope />, path: '/app/especialidades' },
-      { label: 'Historial', icon: <FaClipboardList />, path: '/app/historial' },
+      { label: 'Médicos', icon: <FaUserMd />, path: '/medicos' },
+      { label: 'Especialidades', icon: <FaStethoscope />, path: '/especialidades' },
+      { label: 'Historial', icon: <FaClipboardList />, path: '/historial' },
     ]
   },
 ];
