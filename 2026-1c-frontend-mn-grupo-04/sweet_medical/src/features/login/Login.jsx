@@ -1,46 +1,113 @@
-import React from 'react';
+import React, {useState} from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Login.css';
 
 export default function Login() {
     const navigate = useNavigate();
+    const [view, setView] = useState('login');
 
     const handleLogin = (e) => {
-        e.preventDefault(); // Evita que el formulario recargue la página
-        // En un futuro, aquí iría la lógica de autenticación
-        // Por ahora, solo navegamos a la página principal de la app
+        e.preventDefault();
         navigate('/app');
     };
+
+    // --- Vistas de renderizado ---
+
+    const renderLoginView = () => (
+        <>
+            <div className="login-branding">
+                <img src="/logo.png" alt="Sweet Medical Logo" className="login-logo" />
+                <h1 className="login-title">Sweet Medical</h1>
+                <p className="login-subtitle">Tu salud, más cerca que nunca.</p>
+            </div>
+            <form className="login-form" onSubmit={handleLogin}>
+                <div className="form-group">
+                    <label htmlFor="dni">DNI o Email</label>
+                    <input type="text" id="dni" className="form-control" defaultValue="12345678" />
+                </div>
+                <div className="form-group">
+                    <label htmlFor="password">Contraseña</label>
+                    <input type="password" id="password" className="form-control" defaultValue="password" />
+                </div>
+                <button type="submit" className="btn-login">
+                    Ingresar
+                </button>
+                <button type="button" className="link-button" onClick={() => setView('forgot')}>
+                    ¿Olvidaste tu contraseña?
+                </button>
+            </form>
+        </>
+    );
+
+    const renderRegisterView = () => (
+        <>
+            <div className="login-branding">
+                <h2 className="login-title">Crear Cuenta</h2>
+                <p className="login-subtitle">Completa tus datos para registrarte.</p>
+            </div>
+            <form className="login-form">
+                <div className="form-group">
+                    <label htmlFor="reg-name">Nombre Completo</label>
+                    <input type="text" id="reg-name" className="form-control" />
+                </div>
+                <div className="form-group">
+                    <label htmlFor="reg-email">Email</label>
+                    <input type="email" id="reg-email" className="form-control" />
+                </div>
+                <div className="form-group">
+                    <label htmlFor="reg-password">Crear Contraseña</label>
+                    <input type="password" id="reg-password" className="form-control" />
+                </div>
+                <button type="submit" className="btn-login">
+                    Registrarse
+                </button>
+                <button type="button" className="link-button" onClick={() => setView('login')}>
+                    ‹ Volver al inicio
+                </button>
+            </form>
+        </>
+    );
+
+    const renderForgotView = () => (
+        <>
+            <div className="login-branding">
+                <h2 className="login-title">Recuperar Contraseña</h2>
+                <p className="login-subtitle">Ingresa tu DNI o email para enviarte las instrucciones.</p>
+            </div>
+            <form className="login-form">
+                <div className="form-group">
+                    <label htmlFor="rec-email">DNI o Email</label>
+                    <input type="text" id="rec-email" className="form-control" />
+                </div>
+                <button type="submit" className="btn-login">
+                    Enviar Instrucciones
+                </button>
+                <button type="button" className="link-button" onClick={() => setView('login')}>
+                    ‹ Volver al inicio
+                </button>
+            </form>
+        </>
+    );
 
     return (
         <div className="login-page-wrapper">
             <div className="login-container">
-                <div className="login-branding">
-                    <img src="/logo.png" alt="Sweet Medical Logo" className="login-logo" />
-                    <h1 className="login-title">Sweet Medical</h1>
-                    <p className="login-subtitle">Tu salud, más cerca que nunca.</p>
-                </div>
+                {/* Aquí está la lógica principal: muestra una vista a la vez */}
+                {view === 'login' && renderLoginView()}
+                {view === 'register' && renderRegisterView()}
+                {view === 'forgot' && renderForgotView()}
+            </div>
 
-                <form className="login-form" onSubmit={handleLogin}>
-                    <div className="form-group">
-                        <label htmlFor="dni">DNI o Email</label>
-                        <input type="text" id="dni" className="form-control" defaultValue="12345678" />
-                    </div>
-                    <div className="form-group">
-                        <label htmlFor="password">Contraseña</label>
-                        <input type="password" id="password" className="form-control" defaultValue="password" />
-                    </div>
-                    <button type="submit" className="btn-login">
-                        Ingresar
-                    </button>
-                    <a href="#" className="forgot-password-link">
-                        ¿Olvidaste tu contraseña?
-                    </a>
-                </form>
-            </div>
-            <div className="login-footer">
-                <p>¿No tienes una cuenta? <a href="#">Regístrate aquí</a></p>
-            </div>
+            {/* El footer solo se muestra en la vista de login */}
+            {view === 'login' && (
+                <div className="login-footer">
+                    <p>¿No tienes una cuenta?
+                        <button type="button" className="link-button" onClick={() => setView('register')}>
+                            Regístrate aquí
+                        </button>
+                    </p>
+                </div>
+            )}
         </div>
     );
 }

@@ -105,3 +105,34 @@
     from { opacity: 0; }
     to { opacity: 1; }
 }
+
+/* ... al final de tu archivo Login.css ... */
+
+.link-button {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: var(--primary-red);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline;
+}
+
+.link-button:hover {
+    text-decoration: underline;
+}
+
+/* Para los botones que están solos, como "¿Olvidaste tu contraseña?" */
+.login-form .link-button {
+    display: block;
+    margin-top: 1.5rem;
+    font-size: 0.85rem;
+    color: #3182ce;
+}
+
+.login-footer .link-button {
+    margin-left: 0.5rem;
+}
