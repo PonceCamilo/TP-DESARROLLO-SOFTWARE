@@ -90,24 +90,33 @@ export default function Login() {
     );
 
     return (
-        <div className="login-page-wrapper">
-            <div className="login-container">
-                {/* Aquí está la lógica principal: muestra una vista a la vez */}
-                {view === 'login' && renderLoginView()}
-                {view === 'register' && renderRegisterView()}
-                {view === 'forgot' && renderForgotView()}
+        <div className="login-split-layout">
+            <div className="login-image-section">
+                <div className="login-image-overlay">
+                    <h2>Bienvenido a Sweet Medical</h2>
+                    <p>Gestiona tus turnos y accede a tu historial médico de forma rápida y segura.</p>
+                </div>
             </div>
 
-            {/* El footer solo se muestra en la vista de login */}
-            {view === 'login' && (
-                <div className="login-footer">
-                    <p>¿No tienes una cuenta?
-                        <button type="button" className="link-button" onClick={() => setView('register')}>
-                            Regístrate aquí
-                        </button>
-                    </p>
+            <div className="login-form-section">
+                <div className="login-container">
+                    {/* Aquí está la lógica principal: muestra una vista a la vez */}
+                    {view === 'login' && renderLoginView()}
+                    {view === 'register' && renderRegisterView()}
+                    {view === 'forgot' && renderForgotView()}
                 </div>
-            )}
+
+                {/* El footer solo se muestra en la vista de login */}
+                {view === 'login' && (
+                    <div className="login-footer">
+                        <p>¿No tienes una cuenta?
+                            <button type="button" className="link-button" onClick={() => setView('register')}>
+                                Regístrate aquí
+                            </button>
+                        </p>
+                    </div>
+                )}
+            </div>
         </div>
     );
 }
