@@ -1,21 +1,73 @@
-.login-page-wrapper {
+.login-split-layout {
+    display: flex;
+    min-height: 100vh;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* --- Sección Izquierda: Imagen de Fondo --- */
+.login-image-section {
+    flex: 1;
+    background-image: url('../../../public/fondo-login.jpeg');
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 4rem;
+}
+
+.login-image-overlay {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    padding: 2rem;
+    border-radius: 12px;
+    color: white;
+    max-width: 500px;
+    animation: fadeIn 1s ease-out;
+}
+
+.login-image-overlay h2 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    font-weight: 700;
+}
+
+.login-image-overlay p {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: #e2e8f0;
+}
+
+/* --- Sección Derecha: Formulario --- */
+.login-form-section {
+    width: 100%;
+    max-width: 500px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    min-height: 100vh;
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-    font-family: 'Poppins', sans-serif;
-    animation: fadeIn 0.5s ease-out;
+    padding: 2rem;
+
+    /* Fondo con patrón sutil */
+    background-color: #f8f9fa;
+    background-image:
+        linear-gradient(135deg, #e9ecef 25%, transparent 25%),
+        linear-gradient(225deg, #e9ecef 25%, transparent 25%),
+        linear-gradient(45deg, #e9ecef 25%, transparent 25%),
+        linear-gradient(315deg, #e9ecef 25%, transparent 25%);
+    background-position: 10px 0, 10px 0, 0 0, 0 0;
+    background-size: 20px 20px;
+    background-repeat: repeat;
+
+    animation: slideInRight 0.5s ease-out;
 }
 
 .login-container {
     background: white;
     padding: 2.5rem 3rem;
     border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-    width: 90%;
-    max-width: 400px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    width: 100%;
     text-align: center;
 }
 
@@ -93,6 +145,7 @@
     margin-top: 2rem;
     font-size: 0.9rem;
     color: #4a5568;
+    text-align: center;
 }
 
 .login-footer a {
@@ -101,13 +154,7 @@
     text-decoration: none;
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-/* ... al final de tu archivo Login.css ... */
-
+/* --- Estilos para los botones-link --- */
 .link-button {
     background: none;
     border: none;
@@ -125,14 +172,46 @@
     text-decoration: underline;
 }
 
-/* Para los botones que están solos, como "¿Olvidaste tu contraseña?" */
 .login-form .link-button {
     display: block;
     margin-top: 1.5rem;
     font-size: 0.85rem;
     color: #3182ce;
+    text-align: center;
+    width: 100%;
 }
 
 .login-footer .link-button {
     margin-left: 0.5rem;
+}
+
+/* --- Animaciones --- */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* --- Responsividad para móviles --- */
+@media (max-width: 850px) {
+    .login-split-layout {
+        flex-direction: column-reverse; /* Pone el formulario arriba y la imagen abajo en móvil */
+    }
+
+    .login-form-section {
+        max-width: 100%;
+        padding: 2rem 1rem;
+        min-height: 100vh; /* Para que el formulario ocupe toda la pantalla al principio */
+    }
+
+    .login-image-section {
+        min-height: 40vh; /* La imagen se queda abajo como adorno */
+        padding: 2rem;
+        align-items: center; /* Centra el texto */
+        text-align: center;
+    }
 }
