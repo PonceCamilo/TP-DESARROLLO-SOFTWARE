@@ -8,14 +8,14 @@ const Navbar = ({ preseleccion }) => {
   const navigate = useNavigate();
 
   const irAPreseleccion = () => {
-    navigate('/preseleccion');
+    navigate('/app/preseleccion');
   };
 
   return (
     <header className="navbar-bg">
       <nav className="navbar-sweet">
         <div className="navbar-section left">
-          <Link to="/" className="link-no-style">
+          <Link to="/app" className="link-no-style">
             <div className="brand-container">
               <img src="/logo.png" alt="Sweet Medical" className="brand-logo" />
               <h1 className="brand-text">Sweet Medical</h1>
@@ -25,7 +25,9 @@ const Navbar = ({ preseleccion }) => {
 
         <div className="navbar-section center">
           <span className="nav-link-item">Nuestros Médicos</span>
-          <span className="nav-link-item">Sucursales</span>
+          <Link to="/app/sedes" className="nav-link-item" style={{ textDecoration: 'none' }}>
+            Nuestras Sedes
+          </Link>
         </div>
 
         <div className="navbar-section right">
