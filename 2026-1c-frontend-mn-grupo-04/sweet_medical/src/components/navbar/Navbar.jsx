@@ -25,7 +25,9 @@ const Navbar = ({ preseleccion }) => {
 
         <div className="navbar-section center">
           <span className="nav-link-item">Nuestros Médicos</span>
-          <span className="nav-link-item">Sucursales</span>
+          <Link to="/sedes" className="nav-link-item" style={{ textDecoration: 'none' }}>
+            Nuestras Sedes
+          </Link>
         </div>
 
         <div className="navbar-section right">
