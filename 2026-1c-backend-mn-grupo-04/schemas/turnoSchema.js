@@ -103,4 +103,3 @@ const TurnoSchema = new Schema({
 TurnoSchema.loadClass(Turno)
 
 export const TurnoModel = mongoose.model('Turno', TurnoSchema)
-
