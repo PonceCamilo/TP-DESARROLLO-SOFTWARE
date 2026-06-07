@@ -4,7 +4,6 @@ import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUserMd, FaTimes, FaExchangeAl
 import './MisTurnos.css';
 
 export default function MisTurnos() {
-    const [pantallaActiva, setPantallaActiva] = useState('proximos');
     const [turnos, setTurnos] = useState([]);
     const [cargando, setCargando] = useState(true);
     // Reprogramar
@@ -17,16 +16,14 @@ export default function MisTurnos() {
 
     useEffect(() => {
         setCargando(true);
-        let isMounted = true; // Flag para evitar updates en un componente desmontado
+        let isMounted = true;
 
         getTurnosDisponibles()
             .then(todosLosTurnos => {
                 if (isMounted) {
-                    // Mokeamos estados para visualización de la maqueta
                     const turnosMokeados = todosLosTurnos.map((t, idx) => ({
                         ...t,
                         id: t.id || `t-${idx}`,
-                        // Distribución ficticia de estados para la interfaz
                         estadoReal: idx % 3 === 0 ? 'RESERVADO' : idx % 3 === 1 ? 'REALIZADO' : 'CANCELADO',
                         motivoCancelacion: idx % 3 === 2 ? 'Superposición con otra actividad laboral.' : ''
                     }));
@@ -35,32 +32,24 @@ export default function MisTurnos() {
                 }
             })
             .catch(error => {
-                // Opcional: Manejar el error
                 console.error("Error al cargar los turnos:", error);
                 if (isMounted) {
                     setCargando(false);
-                    // Podrías setear un estado de error aquí para mostrar un mensaje al usuario
                 }
             });
 
         return () => {
-            isMounted = false; // Cleanup para evitar memory leaks
+            isMounted = false;
         };
-
-
     }, []);
 
-    // Filtrado lógico según la pestaña seleccionada
-    const turnosFiltrados = turnos.filter(turno => {
-        if (pantallaActiva === 'proximos') return turno.estadoReal === 'RESERVADO';
-        if (pantallaActiva === 'historial') return turno.estadoReal === 'REALIZADO';
-        return turno.estadoReal === 'CANCELADO';
-    });
+    // Filtrado ahora es más simple: solo los turnos reservados.
+    const turnosFiltrados = turnos.filter(turno => turno.estadoReal === 'RESERVADO');
 
     // Funciones para reprogramar un turno Reservado
     const abrirModalReprogramar = (turno) => {
         setTurnoAReprogramar(turno);
-        setNuevaFecha('') // esto limpia el campo anterior
+        setNuevaFecha('');
     };
 
     const confirmarReprogramacion = () => {
@@ -68,12 +57,8 @@ export default function MisTurnos() {
             alert("Por favor selecciona una fecha.");
             return;
         }
-
-        // "llamada" a la API para guardar la nueva fecha
-        console.log("Reprogramando turno ", turnoAReprogramar.id, " para el ", nuevaFecha)
-
-        // simulacion de la actualizacion
-        setTurnos(turnos.map(t=> t.id === turnoAReprogramar.id ? {...t, fecha: nuevaFecha} : t));
+        console.log("Reprogramando turno ", turnoAReprogramar.id, " para el ", nuevaFecha);
+        setTurnos(turnos.map(t => t.id === turnoAReprogramar.id ? { ...t, fecha: nuevaFecha } : t));
         setTurnoAReprogramar(null);
     };
 
@@ -87,61 +72,32 @@ export default function MisTurnos() {
     const confirmarCancelacion = () => {
         if (motivoCancelacion.trim() === '') {
             setErrorCancelacion(true);
-            // Quito el error dps de la animacion para que pueda volver a dispararse
             setTimeout(() => setErrorCancelacion(false), 1500);
             return;
         }
-
-        // "llamada" a la API
         console.log("Cancelando turno ", turnoACancelar.id, " \nMotivo: ", motivoCancelacion);
-
-        setTurnos(turnos.map(t => t.id === turnoACancelar.id ? {...t, estadoReal: 'CANCELADO', motivoCancelacion} : t));
+        setTurnos(turnos.map(t => t.id === turnoACancelar.id ? { ...t, estadoReal: 'CANCELADO', motivoCancelacion } : t));
         setTurnoACancelar(null);
-    }
+    };
 
     return (
         <div className="mis-turnos-container">
             <header className="mis-turnos-header">
-                <h2>Mis Turnos Recientes</h2>
-                <p>Consulte el estado, reprograme o cancele sus citas médicas asignadas.</p>
+                <h2>Mis Turnos</h2>
+                <p>Consulte, reprograme o cancele sus futuras citas médicas.</p>
             </header>
 
-            {/* Navegación por pestañas con indicador fluido */}
-            <div className="tabs-container">
-                <button
-                    className={`tab-button ${pantallaActiva === 'proximos' ? 'active' : ''}`}
-                    onClick={() => setPantallaActiva('proximos')}
-                >
-                    Turnos Próximos
-                </button>
-                <button
-                    className={`tab-button ${pantallaActiva === 'historial' ? 'active' : ''}`}
-                    onClick={() => setPantallaActiva('historial')}
-                >
-                    Historial Médico
-                </button>
-                <button
-                    className={`tab-button ${pantallaActiva === 'cancelados' ? 'active' : ''}`}
-                    onClick={() => setPantallaActiva('cancelados')}
-                >
-                    Turnos Cancelados
-                </button>
-                <div className={`tab-indicator ${pantallaActiva}`} />
-            </div>
-
-            {/* Listado de Turnos / Skeletons */}
+            {/* Las pestañas han sido eliminadas */}
             <div className="turnos-list">
                 {cargando ? (
-                    // Efecto Esqueleto para Feedback Visual (Req. No Funcional)
-                    Array(3).fill(0).map((_, idx) => (
+                    Array(2).fill(0).map((_, idx) => (
                         <div key={idx} className="turno-card skeleton">
                             <div className="skeleton-line title"></div>
                             <div className="skeleton-line body"></div>
-                            <div className="skeleton-line body short"></div>
                         </div>
                     ))
                 ) : turnosFiltrados.length === 0 ? (
-                    <div className="no-turnos">No se encontraron turnos en esta categoría.</div>
+                    <div className="no-turnos">No tienes turnos próximos agendados.</div>
                 ) : (
                     turnosFiltrados.map(turno => (
                         <div key={turno.id} className={`turno-card status-${turno.estadoReal.toLowerCase()}`}>
@@ -167,7 +123,7 @@ export default function MisTurnos() {
                                 )}
                             </div>
 
-                            {/* Acciones interactivas con efectos hover y deshabilitación */}
+                            {/* Las acciones solo aplican a turnos reservados, lo cual es perfecto para esta pantalla */}
                             {turno.estadoReal === 'RESERVADO' && (
                                 <div className="turno-card-actions">
                                     <button
@@ -191,7 +147,7 @@ export default function MisTurnos() {
                 )}
             </div>
 
-            {/* Modal de Reprogramación */}
+            {/* Modal de Reprogramacion */}
             {turnoAReprogramar && (
                 <div className="modal-overlay">
                     <div className="modal-content">
@@ -200,13 +156,12 @@ export default function MisTurnos() {
 
                         <div className="form-group">
                             <label>Nueva Fecha (Disponibilidad: Lunes a Viernes)</label>
-                            {/* Un input type="date" nativo funciona bien para empezar */}
                             <input
                                 type="date"
                                 className="form-control"
                                 value={nuevaFecha}
                                 onChange={(e) => setNuevaFecha(e.target.value)}
-                                min={new Date().toISOString().split('T')[0]} // No permitir fechas pasadas
+                                min={new Date().toISOString().split('T')[0]}
                             />
                         </div>
 
@@ -234,7 +189,7 @@ export default function MisTurnos() {
                                 value={motivoCancelacion}
                                 onChange={(e) => {
                                     setMotivoCancelacion(e.target.value);
-                                    if(e.target.value.trim() !== '') setErrorCancelacion(false); // Limpia error al escribir
+                                    if(e.target.value.trim() !== '') setErrorCancelacion(false);
                                 }}
                                 rows="3"
                             ></textarea>

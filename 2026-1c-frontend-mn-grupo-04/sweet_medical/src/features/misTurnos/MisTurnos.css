@@ -17,55 +17,6 @@
     margin-bottom: 2rem;
 }
 
-/* --- Contenedor y Animación de Pestañas (Tabs) --- */
-.tabs-container {
-    display: flex;
-    position: relative;
-    border-bottom: 2px solid #e0e0e0;
-    margin-bottom: 2rem;
-    background-color: #fff;
-    border-radius: 8px 8px 0 0;
-}
-
-.tab-button {
-    flex: 1;
-    background: none;
-    border: none;
-    padding: 1rem;
-    font-size: 1rem;
-    font-weight: 600;
-    color: #757575;
-    cursor: pointer;
-    transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    outline: none;
-    position: relative;
-}
-
-/* Requerimiento No Funcional: Accesibilidad al navegar con teclado */
-.tab-button:focus-visible {
-    outline: 2px solid var(--primary-red);
-    border-radius: 4px;
-}
-
-.tab-button.active {
-    color: var(--primary-red);
-}
-
-/* Barra indicadora deslizante fluida */
-.tab-indicator {
-    position: absolute;
-    bottom: -2px;
-    height: 2px;
-    background-color: var(--primary-red);
-    width: 33.33%;
-    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.tab-indicator.proximos { transform: translateX(0%); }
-.tab-indicator.historial { transform: translateX(100%); }
-.tab-indicator.cancelados { transform: translateX(200%); }
-
-
 /* --- Diseño y Efectos en las Tarjetas (Cards) --- */
 .turnos-list {
     display: flex;

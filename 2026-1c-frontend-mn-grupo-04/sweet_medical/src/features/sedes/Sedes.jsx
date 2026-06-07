@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { FaMapMarkerAlt } from 'react-icons/fa';
 import './Sedes.css';
 
 export default function Sedes() {

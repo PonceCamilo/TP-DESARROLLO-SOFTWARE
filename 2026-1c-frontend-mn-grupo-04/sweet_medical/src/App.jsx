@@ -8,6 +8,7 @@ import Busqueda from './features/busqueda/Busqueda.jsx';
 import Preseleccion from './features/preseleccion/Preseleccion.jsx';
 import MisTurnos from './features/misTurnos/MisTurnos.jsx';
 import Sedes from './features/sedes/Sedes.jsx';
+import Historial from './features/historial/Historial.jsx'
 
 const theme = createTheme({
   palette: {
@@ -63,6 +64,7 @@ function App() {
           />
           <Route path="/mis-turnos" element={<MisTurnos />} />
           <Route path="/sedes" element={<Sedes />} />
+          <Route path="/historial" element={<Historial />} />
         </Route>
       </Routes>
     </ThemeProvider>
