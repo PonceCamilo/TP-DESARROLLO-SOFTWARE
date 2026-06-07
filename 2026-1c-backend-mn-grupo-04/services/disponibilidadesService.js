@@ -77,8 +77,10 @@ export class DisponibilidadesService {
         return this.disponibilidadesRepository.modificarDisponibilidad(id, data).then(modificada => {
 
             if (!modificada) {throw new DisponibilidadNotFoundError(id)}
-
-            return this.toDTO(modificada)
+            const turnosEliminados = this.turnosService.eliminarTurnosDisponibilidadModificada(id);
+            return Promise.all([turnosEliminados, turnosEliminados]).then(() => {
+                return this.turnosService.generarTurnos(modificada).then(() => this.toDTO(modificada))
+            })
         })
     }
 
