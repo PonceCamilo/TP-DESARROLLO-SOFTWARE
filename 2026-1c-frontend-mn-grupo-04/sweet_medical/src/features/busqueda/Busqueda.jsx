@@ -4,6 +4,7 @@ import { TextField, Button, MenuItem } from '@mui/material';
 import { FaSearch, FaCalendarPlus } from 'react-icons/fa';
 import turnosService from '../../services/turnosService.js';
 import './Busqueda.css';
+import practicasService from "../../services/practicasService";
 
 const coberturaLabel = {
   total: { texto: 'Cubierto', clase: 'cobertura-total' },
@@ -13,6 +14,7 @@ const coberturaLabel = {
 
 const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
   const [turnos, setTurnos] = useState([]);
+  const [practicas, setPracticas] = useState([]);
   const [turnosFiltrados, setTurnosFiltrados] = useState([]);
   const [cargando, setCargando] = useState(true);
   // eslint-disable-next-line
@@ -34,7 +36,7 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
   const sedes = [...new Set(turnos.map(t => t.sede))] || [];
 
   const normalizar = (t) => ({
-    id: t._id,
+    id: t.idTurno,
     medico: t.medico?.nombre,
     practica: t.practica?.nombre,
     especialidad: t.especialidad?.nombre || t.medico?.especialidad,
@@ -49,20 +51,25 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
     setCargando(true);
     setError(null);
 
-    turnosService.obtenerTurnosDisponibles({}, paginaActual)
+      practicasService.obtenerPracticas()
+          .then(res => {
+              setPracticas(res);
+          })
+
+    turnosService.obtenerTurnosDisponibles(filtros, paginaActual)
         .then(res => {
           const data = (res.data || []).map(normalizar);
           setTurnos(data);
           setTurnosFiltrados(data);
           setTotalPaginas(res.totalPages || 1);
-          setTotalTurnos(res.total);
+          setTotalTurnos(res.total || 0);
         })
-      .catch(err => {
-        const mensaje = err.response?.data?.message || err.message || 'Error cargando turnos';
-        console.error('Error cargando turnos:', err);
-        setError(mensaje);
-      })
-      .finally(() => setCargando(false));
+        .catch(err => {
+          const mensaje = err.response?.data?.message || err.message || 'Error cargando turnos';
+          console.error('Error cargando turnos:', err);
+          setError(mensaje);
+        })
+        .finally(() => setCargando(false));
   }, [paginaActual]);
 
   const handleFiltro = (campo) => (e) => {
@@ -70,20 +77,27 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
   };
 
   const buscar = () => {
-    let resultado = [...turnos];
-    if (filtros.especialidad)
-      resultado = resultado.filter(t => t.especialidad === filtros.especialidad);
-    if (filtros.sede)
-      resultado = resultado.filter(t => t.sede === filtros.sede);
-    if (filtros.medico)
-      resultado = resultado.filter(t =>
-        t.medico.toLowerCase().includes(filtros.medico.toLowerCase())
-      );
-    if (filtros.fechaDesde)
-      resultado = resultado.filter(t => t.fecha >= filtros.fechaDesde);
-    if (filtros.fechaHasta)
-      resultado = resultado.filter(t => t.fecha <= filtros.fechaHasta);
-    setTurnosFiltrados(resultado);
+    setCargando(true);
+    setError(null);
+
+    // Al buscar, siempre queremos traer los resultados desde la página 1
+    turnosService.obtenerTurnosDisponibles(filtros, 1)
+        .then(response => {
+          const data = (response.data || []).map(normalizar);
+          setTurnos(data);
+          setTurnosFiltrados(data);
+
+          // CORRECCIÓN: Leer totalPages y total desde 'response', no desde 'data'
+          setTotalPaginas(response.totalPages || 1);
+          setTotalTurnos(response.total || 0);
+          setPaginaActual(1); // Sincroniza la UI con la página 1
+        })
+        .catch(err => {
+          const mensaje = err.response?.data?.message || err.message || 'Error cargando turnos';
+          console.error('Error cargando turnos:', err);
+          setError(mensaje);
+        })
+        .finally(() => setCargando(false));
   };
 
   const limpiar = () => {
@@ -119,6 +133,19 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
               <MenuItem key={esp} value={esp}>{esp}</MenuItem>
             ))}
           </TextField>
+        <TextField
+            select
+            label="Practicas"
+            value={filtros.practicaId}
+            onChange={handleFiltro('practicaId')}
+            size="small"
+            fullWidth
+        >
+            <MenuItem value="">Todas</MenuItem>
+            {practicas?.map((p, i) => (
+                <MenuItem key={i} value={p.id}>{p.nombre}</MenuItem>
+            ))}
+        </TextField>
           <TextField
               select
               label="Sede"
