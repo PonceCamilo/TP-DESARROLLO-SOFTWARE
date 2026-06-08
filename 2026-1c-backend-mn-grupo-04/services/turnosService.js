@@ -52,7 +52,6 @@ export class TurnosService{
        if(filtros.pacienteId && (filtros.estado === "DISPONIBLE") && filtros.practicaId) {
 
            const { practicaId, pacienteId, ...restoFiltros } = filtros;
-           restoFiltros['medico.practicas.nombre'] = practica
 
            return this.pacientesService.obtenerPacientePorId(pacienteId).then(paciente => {
                return this.serviciosService.obtenerPracticaPorId(practicaId).then(practica => {

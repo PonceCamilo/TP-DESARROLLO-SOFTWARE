@@ -7,8 +7,11 @@ export class Plan {
     }
 
     obtenerCoberturaSegunServicio(servicio) {
-
-        const cobertura = this.coberturasServicios.find(cobertura => cobertura.servicioId._id.toString() === servicio._id.toString());
+        const cobertura = this.coberturasServicios.find(cobertura => {
+            console.log(servicio)
+            console.log(cobertura)
+            return cobertura.servicioId._id.toString() === servicio._id.toString()
+        });
         if (!cobertura) {
             throw new Error(`No se encontró ninguna cobertura para el servicio: ${servicio.nombre}`);
         }
