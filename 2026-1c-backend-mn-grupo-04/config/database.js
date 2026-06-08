@@ -11,5 +11,8 @@ export class MongoDBClient {
             console.error(`Error: ${error.message}`);
             process.exit(1);
         }
+
+        console.log('URI:', process.env.MONGODB_URI);
+        console.log('DB:', process.env.MONGODB_DB_NAME);
     }
 }
