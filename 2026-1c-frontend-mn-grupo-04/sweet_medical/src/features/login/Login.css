@@ -7,7 +7,7 @@
 /* --- Sección Izquierda: Imagen de Fondo --- */
 .login-image-section {
     flex: 1;
-    background-image: url('../../../public/fondo-login.jpeg');
+    /* La imagen se carga dinámicamente desde Login.jsx con estilos en línea */
     background-size: cover;
     background-position: center;
     position: relative;
@@ -126,11 +126,21 @@
     cursor: pointer;
     transition: background-color 0.2s, transform 0.2s;
     margin-top: 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 48px; /* Mantiene la altura incluso con el spinner */
 }
 
-.btn-login:hover {
+.btn-login:hover:not(:disabled) {
     background-color: #c53030;
     transform: scale(1.02);
+}
+
+.btn-login:disabled {
+    background-color: #e2e8f0;
+    cursor: not-allowed;
+    color: #a0aec0;
 }
 
 .forgot-password-link {
@@ -196,22 +206,88 @@
     to { opacity: 1; transform: translateX(0); }
 }
 
+/* --- Spinner de ADN 3D --- */
+.dna-spinner {
+    display: flex;
+    position: relative;
+    width: 60px; /* Escalado para el botón */
+    height: 24px;
+    justify-content: center;
+    align-items: center;
+}
+
+.dna-spinner .row {
+    position: absolute;
+    display: flex;
+    gap: 3px; /* Espacio entre los puntos */
+}
+
+.dna-spinner .row span {
+    display: block;
+    border-radius: 50%;
+    width: 5px;
+    height: 5px;
+}
+
+.dna-spinner .row.row-1 span {
+    background: #ffffff;
+    animation: vertical1 2s ease-in-out infinite;
+}
+
+.dna-spinner .row.row-2 span {
+    background: #ffb3b3; /* Un tono de rojo claro para combinar con el botón */
+    animation: vertical2 2s ease-in-out infinite;
+}
+
+.dna-spinner .row span:nth-child(1) { animation-delay: 0.15s; }
+.dna-spinner .row span:nth-child(2) { animation-delay: 0.30s; }
+.dna-spinner .row span:nth-child(3) { animation-delay: 0.45s; }
+.dna-spinner .row span:nth-child(4) { animation-delay: 0.60s; }
+.dna-spinner .row span:nth-child(5) { animation-delay: 0.75s; }
+.dna-spinner .row span:nth-child(6) { animation-delay: 0.90s; }
+.dna-spinner .row span:nth-child(7) { animation-delay: 1.05s; }
+.dna-spinner .row span:nth-child(8) { animation-delay: 1.20s; }
+.dna-spinner .row span:nth-child(9) { animation-delay: 1.35s; }
+.dna-spinner .row span:nth-child(10) { animation-delay: 1.50s; }
+
+@keyframes vertical1 {
+	0%, 100% {
+		transform: translateY(0) scale(1);
+		z-index: 2;
+	}
+	50% {
+		transform: translateY(12px) scale(0.3); /* Adaptado al alto del botón */
+		z-index: 1;
+	}
+}
+
+@keyframes vertical2 {
+	0%, 100% {
+		transform: translateY(12px) scale(0.3);
+		z-index: 1;
+	}
+	50% {
+		transform: translateY(0) scale(1);
+		z-index: 2;
+	}
+}
+
 /* --- Responsividad para móviles --- */
 @media (max-width: 850px) {
     .login-split-layout {
-        flex-direction: column-reverse; /* Pone el formulario arriba y la imagen abajo en móvil */
+        flex-direction: column-reverse;
     }
 
     .login-form-section {
         max-width: 100%;
         padding: 2rem 1rem;
-        min-height: 100vh; /* Para que el formulario ocupe toda la pantalla al principio */
+        min-height: 100vh;
     }
 
     .login-image-section {
-        min-height: 40vh; /* La imagen se queda abajo como adorno */
+        min-height: 40vh;
         padding: 2rem;
-        align-items: center; /* Centra el texto */
+        align-items: center;
         text-align: center;
     }
 }
