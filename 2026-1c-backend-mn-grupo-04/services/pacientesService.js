@@ -38,6 +38,10 @@ export class PacientesService {
             });
     }
 
+    obtenerPaciente(filtro) {
+        return this.pacienteRepository.obtenerPaciente(filtro);
+    }
+
     crearPaciente(data){
         this.pacientesValidator.dniValido(data)
 
