@@ -1,15 +1,34 @@
 import React, {useState} from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Login.css';
+import fondoLogin from '../../assets/fondo-login.jpeg';
 
 export default function Login() {
     const navigate = useNavigate();
     const [view, setView] = useState('login');
+    const [isLoading, setIsLoading] = useState(false); // Nuevo estado de carga
 
     const handleLogin = (e) => {
         e.preventDefault();
-        navigate('/app');
+        setIsLoading(true); // Iniciamos el estado de carga
+        
+        // Simulamos un retraso de red
+        setTimeout(() => {
+            setIsLoading(false);
+            navigate('/app');
+        }, 2500); // Aumentamos el tiempo para apreciar la animación
     };
+
+    const DnaSpinner = () => (
+        <div className="dna-spinner">
+            <div className="row row-1">
+                {Array.from({ length: 10 }).map((_, i) => <span key={i}></span>)}
+            </div>
+            <div className="row row-2">
+                {Array.from({ length: 10 }).map((_, i) => <span key={i}></span>)}
+            </div>
+        </div>
+    );
 
     // --- Vistas de renderizado ---
 
@@ -29,8 +48,8 @@ export default function Login() {
                     <label htmlFor="password">Contraseña</label>
                     <input type="password" id="password" className="form-control" defaultValue="password" />
                 </div>
-                <button type="submit" className="btn-login">
-                    Ingresar
+                <button type="submit" className="btn-login" disabled={isLoading}>
+                    {isLoading ? <DnaSpinner /> : 'Ingresar'}
                 </button>
                 <button type="button" className="link-button" onClick={() => setView('forgot')}>
                     ¿Olvidaste tu contraseña?
@@ -91,7 +110,10 @@ export default function Login() {
 
     return (
         <div className="login-split-layout">
-            <div className="login-image-section">
+            <div 
+                className="login-image-section" 
+                style={{ backgroundImage: `url(${fondoLogin})` }}
+            >
                 <div className="login-image-overlay">
                     <h2>Bienvenido a Sweet Medical</h2>
                     <p>Gestiona tus turnos y accede a tu historial médico de forma rápida y segura.</p>
