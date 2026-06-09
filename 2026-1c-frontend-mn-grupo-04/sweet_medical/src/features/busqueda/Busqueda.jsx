@@ -27,7 +27,7 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
       medico: '',
       rangoFechaDesde: '',
       rangoFechaHasta: '',
-      practicaId: '',
+      practica: '',
   });
 
   useEffect(() => {
@@ -46,7 +46,7 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
   };
 
   const buscar = () => {
-      if (!filtros.practicaId) {
+      if (!filtros.practica) {
           setErrorPractica(true);
           setCargando(false);
           return;
@@ -65,6 +65,8 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
               ? `${filtros.rangoFechaHasta}T23:59:59`
               : '',
       };
+
+      console.log("Filtros enviados al backend:", filtrosConFecha); // <-- Agregá esto
 
     // Al buscar, siempre queremos traer los resultados desde la página 1
     turnosService.obtenerTurnosDisponibles(filtrosConFecha, paginaActual)
@@ -86,7 +88,7 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
   };
 
   const limpiar = () => {
-    setFiltros({sede: '', medico: '', rangoFechaDesde: '', rangoFechaHasta: '' });
+    setFiltros({sede: '', medico: '', rangoFechaDesde: '', rangoFechaHasta: '', practica: '' });
     setTurnosFiltrados(turnos);
     setError(null);
   };
@@ -107,27 +109,27 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
               size="small"
               fullWidth
           >
-              <MenuItem value="">Todos</MenuItem>
-              {medicos.map(m => (
-                  <MenuItem key={m._id} value={m.nombre}>{m.nombre}</MenuItem>
+              <MenuItem value={""}>Todas</MenuItem>
+              {medicos.map((m, i) => (
+                  <MenuItem key={i} value={m.nombre}>{m.nombre}</MenuItem>
               ))}
           </TextField>
             <TextField
                 select
                 label="Practicas"
-                value={filtros.practicaId}
-                onChange={(e) => { handleFiltro('practicaId')(e); setErrorPractica(false); }}
+                value={filtros.practica}
+                onChange={(e) => { handleFiltro('practica')(e); setErrorPractica(false); }}
                 size="small"
                 fullWidth
                 error={errorPractica}
                 helperText={errorPractica ? 'Seleccioná una práctica' : ''}
                 required={true}
             >
-            <MenuItem value={""}>Todas</MenuItem>
-            {practicas?.map((p, i) => (
-                <MenuItem key={i} value={p.id}>{p.nombre}</MenuItem>
-            ))}
-        </TextField>
+                <MenuItem value={""}>Todas</MenuItem>
+                {practicas.map((p, i) => (
+                    <MenuItem key={i} value={p.nombre}>{p.nombre}</MenuItem>
+                ))}
+            </TextField>
           <TextField
               select
               label="Sede"
@@ -136,10 +138,10 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
               size="small"
               fullWidth
           >
-              <MenuItem value="">Todas</MenuItem>
-              {sedes.map(sede => (
-                  <MenuItem key={sede._id} value={sede.nombre}>{sede.nombre}</MenuItem>
-            ))}
+              <MenuItem value={""}>Todas</MenuItem>
+              {sedes.map((s, i) => (
+                  <MenuItem key={i} value={s.nombre}>{s.nombre}</MenuItem>
+              ))}
           </TextField>
           <div className="fecha-field">
             <label className="fecha-label">Fecha desde</label>
