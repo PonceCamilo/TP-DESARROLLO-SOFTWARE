@@ -46,12 +46,14 @@ const Navbar = ({ preseleccion, onMenuClick }) => {
             <button className="nav-icon-btn" title="Notificaciones">
               <FaBell color="white" size={20} />
             </button>
-            <button className="nav-icon-btn cart-btn" onClick={irAPreseleccion} title="Turnos preseleccionados">
-              <FaCalendarCheck color="white" size={20} />
-              {preseleccion.length > 0 && (
-                  <span className="cart-count">{preseleccion.length}</span>
-              )}
-            </button>
+            {usuario?.rol !== 'medico' && (
+                <button className="nav-icon-btn cart-btn" onClick={irAPreseleccion} title="Turnos preseleccionados">
+                  <FaCalendarCheck color="white" size={20} />
+                  {preseleccion.length > 0 && (
+                      <span className="cart-count">{preseleccion.length}</span>
+                  )}
+                </button>
+            )}
             <button className="nav-icon-btn" onClick={handleLogout} title="Cerrar sesión">
               <FaSignOutAlt color="white" size={20} />
             </button>
