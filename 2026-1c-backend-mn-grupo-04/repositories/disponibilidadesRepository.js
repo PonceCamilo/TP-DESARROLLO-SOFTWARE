@@ -1,83 +1,54 @@
-import { DisponibilidadHoraria } from "../models/DisponibilidadHoraria.js"
+import { DisponibilidadModel } from "../schemas/disponibilidadHorariaSchema.js"
 
 export class DisponibilidadesRepository {
 
     constructor() {
-        this.disponibilidades = [{"id":0, "medicoId": 13, "diaSemana": "LUNES", "horaDesde": "14:00", "horaHasta": "20:00"}]
-        this.sigId = 1
+        this.model = DisponibilidadModel
     }
 
-    obtenerDisponibilidades(){
-        return new Promise((resolve) => {
-            asincronico(() => { resolve(this.disponibilidades) })
-        })
+    obtenerDisponibilidades() {
+
+        return this.model.find({eliminado: false})
     }
 
-    obtenerDisponibilidadesPorMedicoId(medicoId){
-        return new Promise((resolve) => {
-            asincronico(() => { resolve(this.disponibilidades.filter((disponibilidad) => disponibilidad.medicoId === medicoId)) })
-        })
+    obtenerDisponibilidadesPorMedicoId(medicoId) {
+
+        return this.model.find({medicoId, eliminado: false})
     }
 
-    obtenerDisponibilidadPorId(id){
-        return new Promise((resolve) => {
-            asincronico(() => { resolve(this.disponibilidades.find((disponibilidad) => disponibilidad.id === id)) })
-        })
+    obtenerDisponibilidadPorId(id) {
+
+        return this.model.findById(id)
     }
 
-    crearDisponibilidad(data){
+    crearDisponibilidad(data) {
 
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const nueva = new DisponibilidadHoraria({
-                    id: this.sigId++,
-                    medicoId: data.medicoId,
-                    diaSemana: data.diaSemana,
-                    horaDesde:data.horaDesde,
-                    horaHasta: data.horaHasta
-                },)
-                this.disponibilidades.push(nueva)
-                resolve(nueva)
-            })
+        const nuevaDisponibilidad =
+            new this.model(data)
 
-        })
+        return nuevaDisponibilidad.save()
     }
 
-    modificarDisponibilidad(id, data){
-        return new Promise((resolve) => {
-            asincronico(() => {
-                this.obtenerDisponibilidadPorId(id).then(disponibilidad => {
-                    if (!disponibilidad) resolve(null)
-                    if (data.medicoId) disponibilidad.medicoId = data.medicoId
-                    if (data.diaSemana) disponibilidad.diaSemana = data.diaSemana
-                    if (data.horaDesde) disponibilidad.horaDesde = data.horaDesde
-                    if (data.horaHasta) disponibilidad.horaHasta = data.horaHasta
-                    resolve(disponibilidad)
-                })
-            })
-        })
+    modificarDisponibilidad(id, data) {
+
+        return this.model.findByIdAndUpdate(id, data, { returnDocument: 'after' }
+        )
     }
 
-    eliminarDisponibilidad(id){
-        return new Promise((resolve) => {
-            asincronico(() => {
-                const disponibilidadIndex = this.disponibilidades.findIndex(disponibilidad => disponibilidad.id === id)
+    eliminarDisponibilidad(id) {
 
-                if (disponibilidadIndex === -1) {
-                    resolve(null)
-                } else {
-                    resolve(this.disponibilidades.splice(disponibilidadIndex, 1)[0])
-                }
-            })
-        })
+        return this.model.findByIdAndDelete(id)
     }
+
+    eliminarDisponibilidadSoft(id) {
+
+        return this.model.findByIdAndUpdate(id,{eliminado: true}, { returnDocument: 'after' })
+    }
+
     static instance() {
-        this._instance ||= new this();
 
-        return this._instance;
+        this._instance ||= new this()
+
+        return this._instance
     }
-}
-
-function asincronico(callback) {
-    setTimeout(callback, 300)
 }

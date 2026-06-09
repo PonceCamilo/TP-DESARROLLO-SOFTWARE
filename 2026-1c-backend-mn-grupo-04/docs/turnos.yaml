@@ -1,0 +1,218 @@
+openapi: 3.0.1
+info:
+  title: API Turnos
+  version: "1.0.0"
+
+servers:
+  - url: http://localhost:3000
+
+tags:
+  - name: Turnos
+    description: Gestión de turnos médicos
+
+paths:
+  /turnos:
+    get:
+      summary: Obtiene todos los turnos con paginación
+      tags:
+        - Turnos
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          description: Número de página.
+          example: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 5
+          description: Cantidad de resultados por página
+          example: 5
+        - in: query
+          name: medico
+          schema:
+            type: string
+          description: Filtar por ID médico.
+          example: "645a1b..."
+        - in: query
+          name: paciente
+          schema:
+            type: string
+          description: Filtrar por ID de paciente
+          example: "645a1b..."
+      responses:
+        "200":
+          description: Lista de turnos obtenida con éxito.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: "645a1b..."
+                  total:
+                    type: integer
+                    description: Total de turnos encontrados
+                    example: 42
+                  page:
+                    type: integer
+                    description: Página actual
+                    example: 1
+                  totalPages:
+                    type: integer
+                    description: Total de páginas
+                    example: 9
+    post:
+      summary: Crea un nuevo turno
+      tags:
+        - Turnos
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - medico
+                - fechaHora
+                - sede
+                - especialidad
+                - practica
+              properties:
+                medico:
+                  type: string
+                  description: Datos del médico
+                  example: "645a1b..."
+                fechaHora:
+                  type: string
+                  format: date-time
+                  description: Debe ser una fecha futura
+                  example: "2026-06-01T10:00:00.000Z"
+                sede:
+                  type: string
+                  example: "645a1b..."
+                especialidad:
+                  type: string
+                  example: "645a1b..."
+                practica:
+                  type: string
+                  example: "645a1b..."
+      responses:
+        "201":
+          description: Turno creado con éxito.
+        "409":
+          description: Fecha inválida o fecha pasada.
+    delete:
+      summary: Elimina todos los turnos registrados
+      tags:
+        - Turnos
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
+      responses:
+        "204":
+          description: Todos los turnos fueron eliminados correctamente.
+
+  /turnos/muestras:
+    post:
+      summary: Carga datos iniciales de turnos
+      tags:
+        - Turnos
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
+      responses:
+        "201":
+          description: Muestras de turnos cargadas correctamente.
+
+  /turnos/{id}:
+    get:
+      summary: Obtiene un turno por su ID
+      tags:
+        - Turnos
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: ID del turno a buscar
+      responses:
+        "200":
+          description: Datos del turno encontrados con éxito.
+        "404":
+          description: Turno no encontrado.
+    patch:
+      summary: Modifica el estado de un turno
+      tags:
+        - Turnos
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - estado
+              properties:
+                estado:
+                  type: string
+                  enum:
+                    - RESERVADO
+                    - CONFIRMADO
+                    - CANCELADO
+                    - REALIZADO
+                  example: "CANCELADO"
+      responses:
+        "200":
+          description: Estado del turno modificado correctamente.
+        "404":
+          description: Turno no encontrado o estado inválido.

@@ -1,0 +1,48 @@
+openapi: 3.0.1
+info:
+  title: API Usuarios
+  version: "1.0.0"
+
+servers:
+  - url: http://localhost:3000
+
+tags:
+  - name: Usuarios
+    description: Gestión de usuarios
+
+paths:
+  /usuarios:
+    post:
+      summary: Crea un nuevo usuario
+      tags:
+        - Usuarios
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nombreUsuario
+                - password
+                - tipoUsuario
+              properties:
+                nombreUsuario:
+                  type: string
+                  example: "drhouse"
+                password:
+                  type: string
+                  example: "1234"
+                tipoUsuario:
+                  type: string
+                  enum:
+                    - MEDICO
+                    - PACIENTE
+                  example: "MEDICO"
+      responses:
+        "201":
+          description: Usuario creado correctamente.
+        "400":
+          description: Faltan campos requeridos o tipo de usuario inválido.
+        "409":
+          description: El nombre de usuario ya existe.

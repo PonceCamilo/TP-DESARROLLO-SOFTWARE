@@ -1,6 +1,6 @@
 import { DisponibilidadesService } from "../services/disponibilidadesService.js"
 import { DisponibilidadHoraria } from "../models/DisponibilidadHoraria.js"
-import { DisponibilidadNotFoundError, MedicoNotFoundError, DiaSemanaNotFoundError } from "../errors/disponibilidadesErrors.js"
+import { DisponibilidadNotFoundError, DisponibilidadDeMedicoNotFoundError, SuperposicionDeDisponibilidadesError } from "../errors/disponibilidadesErrors.js"
 
 jest.mock("../repositories/disponibilidadesRepository.js")
 
@@ -8,6 +8,9 @@ describe("DisponibilidadesService", () => {
 
     let disponibilidadesService
     let mockDisponibilidadesRepository
+    let mockDisponibilidadesValidator
+    let mockTurnosService
+    let mockMedicosRepository
 
     beforeEach(() => {
         jest.clearAllMocks()
@@ -18,14 +21,32 @@ describe("DisponibilidadesService", () => {
             obtenerDisponibilidadPorId: jest.fn(),
             crearDisponibilidad: jest.fn(),
             modificarDisponibilidad: jest.fn(),
-            eliminarDisponibilidad: jest.fn(),
+            eliminarDisponibilidadSoft: jest.fn(),
             instance: jest.fn()
+        }
+
+        mockDisponibilidadesValidator = {
+            hora: jest.fn(),
+            diaDeSemana: jest.fn(),
+            superposicion: jest.fn().mockResolvedValue(),
+            sedes: jest.fn().mockResolvedValue()
+        }
+
+        mockTurnosService = {
+            generarTurnos: jest.fn().mockResolvedValue()
         }
 
         mockDisponibilidadesRepository.instance.mockReturnValue(mockDisponibilidadesRepository)
 
+        mockMedicosRepository = {
+            agregarDisponibilidad: jest.fn().mockResolvedValue()
+        }
+
         disponibilidadesService = new DisponibilidadesService({
-            disponibilidadesRepository: mockDisponibilidadesRepository
+            disponibilidadesRepository: mockDisponibilidadesRepository,
+            disponibilidadesValidator: mockDisponibilidadesValidator,
+            turnosService: mockTurnosService,
+            medicosRepository: mockMedicosRepository
         })
     })
 
@@ -34,14 +55,16 @@ describe("DisponibilidadesService", () => {
         medicoId: 10,
         diaSemana: "LUNES",
         horaDesde: "10:00",
-        horaHasta: "12:00"
+        horaHasta: "12:00",
+        sede: "6a03dd7f83c9ae0d26bd8d11"
     })
     const disponibilidad2 = new DisponibilidadHoraria({
         id: 2,
         medicoId: 20,
         diaSemana: "MARTES",
         horaDesde: "19:00",
-        horaHasta: "23:00"
+        horaHasta: "23:00",
+        sede: "6a03dd7f83c9ae0d26bd8d11"
     })
 
     const disponibilidad3 = new DisponibilidadHoraria({
@@ -49,7 +72,8 @@ describe("DisponibilidadesService", () => {
         medicoId: 10,
         diaSemana: "MARTES",
         horaDesde: "10:00",
-        horaHasta: "12:00"
+        horaHasta: "12:00",
+        sede: "6a03dd7f83c9ae0d26bd8d11"
     })
 
     const disponibilidades = [disponibilidad1, disponibilidad2]
@@ -66,11 +90,11 @@ describe("DisponibilidadesService", () => {
 
 
     it("Devuelve disponibilidades por medico", async () => {
-        mockDisponibilidadesRepository.obtenerDisponibilidadesPorMedicoId.mockResolvedValue(disponibilidad1)
+        mockDisponibilidadesRepository.obtenerDisponibilidadesPorMedicoId.mockResolvedValue([disponibilidad1])
 
         return disponibilidadesService.obtenerDisponibilidadesPorMedicoId(10).then(result => {
             expect(mockDisponibilidadesRepository.obtenerDisponibilidadesPorMedicoId).toHaveBeenCalledTimes(1);
-            expect(result).toEqual(disponibilidad1)
+            expect(result).toEqual([disponibilidad1])
         })
     })
 
@@ -78,7 +102,7 @@ describe("DisponibilidadesService", () => {
         mockDisponibilidadesRepository.obtenerDisponibilidadesPorMedicoId.mockResolvedValue([])
 
         return disponibilidadesService.obtenerDisponibilidadesPorMedicoId(11).catch(error => {
-            expect(error).toBeInstanceOf(MedicoNotFoundError)
+            expect(error).toBeInstanceOf(DisponibilidadDeMedicoNotFoundError)
         })
     })
 
@@ -110,14 +134,21 @@ describe("DisponibilidadesService", () => {
         })
     })
 
-    it("Falla si el dia de semana es invalido", async () => {
-        const data = { ...disponibilidad1, diaSemana: "INVALIDO" }
+    it("Falla si hay superposicion de horarios", async () => {
+        mockDisponibilidadesValidator.superposicion.mockRejectedValue(new SuperposicionDeDisponibilidadesError(disponibilidad1))
 
-        return disponibilidadesService.crearDisponibilidad(data).catch(error => {
-            expect(error).toBeInstanceOf(DiaSemanaNotFoundError)
+        return disponibilidadesService.crearDisponibilidad(disponibilidad1).catch(error => {
+            expect(error).toBeInstanceOf(SuperposicionDeDisponibilidadesError)
         })
     })
 
+    it("Falla si la sede no es valida para el medico", async () => {
+        mockDisponibilidadesValidator.sedes.mockRejectedValue(new Error("El médico no trabaja en esa sede"))
+
+        return disponibilidadesService.crearDisponibilidad(disponibilidad1).catch(error => {
+            expect(error).toBeInstanceOf(Error)
+        })
+    })
 
     it("Modifica disponibilidad correctamente", async () => {
         mockDisponibilidadesRepository.modificarDisponibilidad.mockResolvedValue(disponibilidad3)
@@ -138,7 +169,7 @@ describe("DisponibilidadesService", () => {
 
 
     it("Elimina disponibilidad correctamente", async () => {
-        mockDisponibilidadesRepository.eliminarDisponibilidad.mockResolvedValue(disponibilidad2)
+        mockDisponibilidadesRepository.eliminarDisponibilidadSoft.mockResolvedValue(disponibilidad2)
 
         return disponibilidadesService.eliminarDisponibilidad(1).then(result => {
             expect(result).toEqual(disponibilidad2)
@@ -146,7 +177,7 @@ describe("DisponibilidadesService", () => {
     })
 
     it("Falla si no existe la disponibilidad a eliminar", async () => {
-        mockDisponibilidadesRepository.eliminarDisponibilidad.mockResolvedValue(null)
+        mockDisponibilidadesRepository.eliminarDisponibilidadSoft.mockResolvedValue(null)
 
         return disponibilidadesService.eliminarDisponibilidad(5).catch(error => {
             expect(error).toBeInstanceOf(DisponibilidadNotFoundError)

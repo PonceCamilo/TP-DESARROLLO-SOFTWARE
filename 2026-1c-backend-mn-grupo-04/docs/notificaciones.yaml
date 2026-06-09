@@ -1,0 +1,88 @@
+openapi: 3.0.1
+info:
+  title: API Notificaciones
+  version: "1.0.0"
+
+servers:
+  - url: http://localhost:3000
+
+tags:
+  - name: Notificaciones
+    description: Gestion de notificaciones de usuarios
+
+paths:
+
+  /notificaciones/{user}:
+    get:
+      summary: Obtiene las notificaciones no leidas de un usuario
+      tags:
+        - Notificaciones
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
+        - in: path
+          name: user
+          required: true
+          schema:
+            type: string
+          description: Nombre de usuario
+          example: "drhouse"
+      responses:
+        "200":
+          description: Lista de notificaciones no leidas obtenida con exito.
+        "404":
+          description: Usuario no encontrado.
+
+  /notificaciones/leidas/{user}:
+    get:
+      summary: Obtiene las notificaciones leidas de un usuario
+      tags:
+        - Notificaciones
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
+        - in: path
+          name: user
+          required: true
+          schema:
+            type: string
+          description: Nombre de usuario
+          example: "drhouse"
+      responses:
+        "200":
+          description: Lista de notificaciones leidas obtenida con exito.
+        "404":
+          description: Usuario no encontrado.
+
+  /notificaciones/{idNotificacion}:
+    patch:
+      summary: Marca una notificacion como leida
+      tags:
+        - Notificaciones
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
+        - in: path
+          name: idNotificacion
+          required: true
+          schema:
+            type: string
+          description: ID de la notificacion a marcar como leida
+          example: "645a1b..."
+      responses:
+        "200":
+          description: Notificacion marcada como leida correctamente.
+        "404":
+          description: Notificacion no encontrada.
