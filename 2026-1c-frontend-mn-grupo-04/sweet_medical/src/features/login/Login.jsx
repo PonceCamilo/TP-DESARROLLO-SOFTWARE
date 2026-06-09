@@ -28,7 +28,7 @@ export default function Login() {
                 return;
             }
 
-            if (usuario.rol === 'medico') {
+            if (usuario.rol === 'MEDICO') {
                 navigate('/app/medico');
             } else {
                 navigate('/app');
