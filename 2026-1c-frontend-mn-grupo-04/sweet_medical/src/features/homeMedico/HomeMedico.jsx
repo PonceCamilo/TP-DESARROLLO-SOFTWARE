@@ -18,7 +18,6 @@ const HomeMedico = () => {
     const navigate = useNavigate();
     const { usuario } = useAuth();
 
-    // Turnos del médico logueado (medicoId: 1 = Dr. Martín González)
     const turnosMedico = mockTurnosDisponibles.filter((t) => t.medicoId === 1);
 
     return (
@@ -78,7 +77,7 @@ const HomeMedico = () => {
             <section className="home-medico-section">
                 <h3 className="home-medico-section-title">Acciones Rápidas</h3>
                 <div className="acciones-medico-grid">
-                    <div className="accion-medico-card" onClick={() => navigate('/app/mis-turnos')}>
+                    <div className="accion-medico-card" onClick={() => navigate('/app/medico/mis-turnos')}>
                         <FaCalendarCheck className="accion-medico-icon" />
                         <span className="accion-medico-label">Ver Mis Turnos</span>
                         <span className="accion-medico-arrow">›</span>
