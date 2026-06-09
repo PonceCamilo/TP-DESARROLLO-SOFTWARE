@@ -11,12 +11,6 @@ import './Sidebar.css';
 const menuItemsPaciente = [
   { label: 'Inicio', icon: <FaHome />, path: '/app' },
   {
-    section: 'CREDENCIAL',
-    items: [
-      { label: 'Credencial Virtual', icon: <FaIdCard />, path: '/app/credencial' },
-    ]
-  },
-  {
     section: 'TURNOS',
     items: [
       { label: 'Buscar Turno', icon: <FaSearch />, path: '/app/busqueda' },
@@ -26,8 +20,7 @@ const menuItemsPaciente = [
   {
     section: 'ATENCIÓN MÉDICA',
     items: [
-      { label: 'Médicos', icon: <FaUserMd />, path: '/app/medicos' },
-      { label: 'Especialidades', icon: <FaStethoscope />, path: '/app/especialidades' },
+      { label: 'Mi plan', icon: <FaIdCard />, path: '/app/mi-plan' },
       { label: 'Historial', icon: <FaClipboardList />, path: '/app/historial' },
     ]
   },
