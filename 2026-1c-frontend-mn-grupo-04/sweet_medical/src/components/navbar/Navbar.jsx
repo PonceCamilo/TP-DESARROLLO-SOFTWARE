@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FaBars, FaBell, FaCalendarCheck, FaSignOutAlt } from 'react-icons/fa';
+import { FaBars, FaBell, FaCalendarCheck, FaSignOutAlt, FaUserMd, FaHospital } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import './Navbar.css';
 import '../../index.css';
@@ -34,7 +34,6 @@ const Navbar = ({ preseleccion, onMenuClick }) => {
               </div>
             </Link>
           </div>
-          {/* en moviles esta sección no se ve*/}
           <div className="navbar-section center">
             <span className="nav-link-item">Nuestros Médicos</span>
             <Link to="/app/sedes" className="nav-link-item" style={{ textDecoration: 'none' }}>

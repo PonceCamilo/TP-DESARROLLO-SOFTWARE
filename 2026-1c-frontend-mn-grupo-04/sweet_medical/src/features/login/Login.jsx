@@ -17,8 +17,6 @@ export default function Login() {
         e.preventDefault();
         setError('');
         setIsLoading(true);
-
-        // Simulamos un retraso de red
         setTimeout(() => {
             const usuario = login(dni, password);
             setIsLoading(false);
