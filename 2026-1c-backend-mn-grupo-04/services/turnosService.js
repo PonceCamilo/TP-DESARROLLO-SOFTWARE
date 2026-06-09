@@ -116,7 +116,7 @@ export class TurnosService{
                     return this.confirmarTurno(turno, data, usuario)
                 case EstadoTurno.REALIZADO:
                     this.turnosValidator.validarTurnoRealizable(turno.estado);
-                    if (usuario && usuario.tipoUsuario === 'PACIENTE') throw new UsuarioSinPermisosError();
+                    if (usuario?.tipoUsuario === 'PACIENTE') throw new UsuarioSinPermisosError();
                     return this.realizarTurno(turno, data, usuario)
                 case EstadoTurno.RESERVADO:
                     this.turnosValidator.validarDisponibilidadTurno(turno.estado);
@@ -127,12 +127,18 @@ export class TurnosService{
         });
     }
 
-
     reservarTurno(data, usuario) {
         this.turnosValidator.validarCamposReservaTurnos(data);
         data.turno.estado = data.estado;
+        data.turno.paciente = this.pacientesService.obtenerPacientes().then(pacientes => {
+            const paciente = pacientes.find(p => p.usuario === usuario.nombreUsuario)
+            if (!paciente) {
+                throw new ParametrosInvalidosError("El usuario no corresponde a un paciente válido")
+            }
+            return paciente
+        })
 
-        const cambioEstadoTurno = new CambioEstadoTurno(new Date(), data.estado, usuario.nombreUsuario, "Reservación paciente : " + data.turno.paciente.nombre)
+        const cambioEstadoTurno = new CambioEstadoTurno(new Date(), data.estado, usuario.nombreUsuario, "Reservación paciente : " + usuario.nombreUsuario)
 
         data.turno.historialEstados.push(cambioEstadoTurno);
         return this.turnosRepository.guardarTurno(data.turno).then(turnoGuardado => {

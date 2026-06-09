@@ -138,9 +138,12 @@ export class TurnosValidator {
         if(!data.turno){
             throw new TurnoNoReservadoError("Debe los datos del turno a reservar")
         }
+        /*
         if(!data.turno.paciente) {
             throw new TurnoNoReservadoError("Debe enviar los datos del paciente dentro del turno")
         }
+
+         */
         if(!data.turno.practica) {
             throw new TurnoNoReservadoError("Debe enviar los datos de la practica dentro del turno")
         }
