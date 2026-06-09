@@ -28,54 +28,62 @@ const menuItems = [
   },
 ];
 
-const Sidebar = () => {
+const Sidebar = ({isOpen, onClose}) => {
   const location = useLocation();
 
   return (
-    <aside className="sidebar">
-      <div className="sidebar-user">
-        <div className="user-avatar">P</div>
-        <div className="user-info">
-          <span className="user-name">Paciente</span>
-          <span className="user-plan">Plan Básico</span>
+    <>
+      <div
+        className={`sidebar-overlay ${isOpen ? 'open' : ''}`}
+        onClick={onClose}
+      ></div>
+      <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
+        <div className="sidebar-user">
+          <div className="user-avatar">P</div>
+          <div className="user-info">
+            <span className="user-name">Paciente</span>
+            <span className="user-plan">Plan Básico</span>
+          </div>
         </div>
-      </div>
 
-      <nav className="sidebar-nav">
-        {menuItems.map((item, idx) => {
-          if (item.section) {
+        <nav className="sidebar-nav">
+          {menuItems.map((item, idx) => {
+            if (item.section) {
+              return (
+                <div key={idx}>
+                  <p className="sidebar-section-label">{item.section}</p>
+                  {item.items.map((sub, subIdx) => (
+                    <Link
+                      key={subIdx}
+                      to={sub.path}
+                      className={`sidebar-link ${location.pathname === sub.path ? 'active' : ''}`}
+                      onClick={onClose}
+                    >
+                      <span className="sidebar-icon">{sub.icon}</span>
+                      {sub.label}
+                    </Link>
+                  ))}
+                </div>
+              );
+            }
             return (
-              <div key={idx}>
-                <p className="sidebar-section-label">{item.section}</p>
-                {item.items.map((sub, subIdx) => (
-                  <Link
-                    key={subIdx}
-                    to={sub.path}
-                    className={`sidebar-link ${location.pathname === sub.path ? 'active' : ''}`}
-                  >
-                    <span className="sidebar-icon">{sub.icon}</span>
-                    {sub.label}
-                  </Link>
-                ))}
-              </div>
+              <Link
+                key={idx}
+                to={item.path}
+                className={`sidebar-link ${location.pathname === item.path ? 'active' : ''}`}
+                onClick={onClose}
+              >
+                <span className="sidebar-icon">{item.icon}</span>
+                {item.label}
+              </Link>
             );
-          }
-          return (
-            <Link
-              key={idx}
-              to={item.path}
-              className={`sidebar-link ${location.pathname === item.path ? 'active' : ''}`}
-            >
-              <span className="sidebar-icon">{item.icon}</span>
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
-      <div className="sidebar-footer">
-        <img src="/cuervo.png" alt="Sweet Medical" className="sidebar-footer-logo" />
-      </div>
-    </aside>
+          })}
+        </nav>
+        <div className="sidebar-footer">
+          <img src="/cuervo.png" alt="Sweet Medical" className="sidebar-footer-logo" />
+        </div>
+      </aside>
+    </>
   );
 };
 

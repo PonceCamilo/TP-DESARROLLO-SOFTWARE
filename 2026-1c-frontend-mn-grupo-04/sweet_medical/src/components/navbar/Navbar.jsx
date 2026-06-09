@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FaBell, FaCalendarCheck, FaSignOutAlt } from 'react-icons/fa';
+import { FaBars, FaBell, FaCalendarCheck, FaSignOutAlt } from 'react-icons/fa';
 import './Navbar.css';
 import '../../index.css';
 
-const Navbar = ({ preseleccion }) => {
+const Navbar = ({ preseleccion, onMenuClick }) => {
   const navigate = useNavigate();
 
   const irAPreseleccion = () => {
@@ -20,14 +20,17 @@ const Navbar = ({ preseleccion }) => {
     <header className="navbar-bg">
       <nav className="navbar-sweet">
         <div className="navbar-section left">
-          <Link to="/app" className="link-no-style">
+          <button className="nav-icon-btn hamburger-btn" onClick={onMenuClick}>
+            <FaBars color="white" size={20} />
+          </button>
+          <Link to="/" className="link-no-style">
             <div className="brand-container">
               <img src="/logo.png" alt="Sweet Medical" className="brand-logo" />
               <h1 className="brand-text">Sweet Medical</h1>
             </div>
           </Link>
         </div>
-
+        {/* en moviles esta sección no se ve*/}
         <div className="navbar-section center">
           <span className="nav-link-item">Nuestros Médicos</span>
           <Link to="/app/sedes" className="nav-link-item" style={{ textDecoration: 'none' }}>
