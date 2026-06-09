@@ -24,8 +24,8 @@ const Home = () => {
         <h3 className="home-section-title">Agenda</h3>
         <div className="turnos-carousel">
           {mockTurnosPaciente.map((turno) => (
-            <div key={turno.id} className="turno-card">
-              <div className="turno-card-body">
+            <div key={turno.id} className="agenda-card">
+              <div className="agenda-card-body">
                 <p className="turno-medico">{turno.medico}</p>
                 <p className="turno-especialidad">{turno.especialidad}</p>
                 <p className="turno-nro">Nº {turno.nroAutorizacion}</p>
@@ -33,7 +33,7 @@ const Home = () => {
                   {turno.estado}
                 </span>
               </div>
-              <div className="turno-card-footer">
+              <div className="agenda-card-footer">
                 {formatFecha(turno.fecha)} — {turno.hora}
               </div>
             </div>

@@ -37,7 +37,7 @@
   border-radius: 4px;
 }
 
-.turno-card {
+.agenda-card {
   min-width: 160px;
   background: white;
   border-radius: 10px;
@@ -47,7 +47,7 @@
   box-shadow: 0 1px 4px rgba(0,0,0,0.06);
 }
 
-.turno-card-body {
+.agenda-card-body {
   padding: 1rem;
 }
 
@@ -80,7 +80,7 @@
 .estado-pendiente { color: var(--warning-orange); }
 .estado-cancelado { color: var(--danger-red); }
 
-.turno-card-footer {
+.agenda-card-footer {
   background-color: var(--primary-red);
   color: white;
   font-size: 0.75rem;

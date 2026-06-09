@@ -23,7 +23,7 @@ const Navbar = ({ preseleccion, onMenuClick }) => {
           <button className="nav-icon-btn hamburger-btn" onClick={onMenuClick}>
             <FaBars color="white" size={20} />
           </button>
-          <Link to="/" className="link-no-style">
+          <Link to="/app" className="link-no-style">
             <div className="brand-container">
               <img src="/logo.png" alt="Sweet Medical" className="brand-logo" />
               <h1 className="brand-text">Sweet Medical</h1>
