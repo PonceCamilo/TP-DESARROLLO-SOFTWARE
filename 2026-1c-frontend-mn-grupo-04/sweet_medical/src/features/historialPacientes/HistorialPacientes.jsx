@@ -3,7 +3,7 @@ import { getPacientePorDni, getTurnosPorIdPaciente } from '../../mockdata/histor
 import {
     FaCalendarAlt, FaClock, FaMapMarkerAlt,
     FaUserInjured, FaSearch, FaTimes, FaIdCard,
-    FaStethoscope, FaMoneyBillWave
+    FaStethoscope, FaUserMd
 } from 'react-icons/fa';
 import './HistorialPacientes.css';
 import '../misTurnos/MisTurnos.css';
@@ -189,18 +189,10 @@ export default function HistorialPacientes() {
                                         </div>
 
                                         <div className="detalles-turno">
+                                            <p><FaUserMd /> {turno.medico?.nombre || 'Médico no registrado'}</p>
                                             <p><FaCalendarAlt /> {formatearFecha(turno.fechaHoraInicio)}</p>
                                             <p><FaClock /> {formatearHora(turno.fechaHoraInicio)} hs</p>
                                             <p><FaMapMarkerAlt /> {turno.sede?.nombre || 'Sede'}</p>
-                                            {turno.costo !== null && turno.costo !== undefined && (
-                                                <p>
-                                                    <FaMoneyBillWave />
-                                                    {turno.costo === 0
-                                                        ? <span className="costo-cubierto">Sin cargo (cobertura total)</span>
-                                                        : <span className="costo-parcial">${turno.costo.toLocaleString('es-AR')}</span>
-                                                    }
-                                                </p>
-                                            )}
                                         </div>
 
                                     </div>
