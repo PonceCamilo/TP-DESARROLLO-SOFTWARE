@@ -24,6 +24,13 @@ const menuItemsPaciente = [
       { label: 'Historial', icon: <FaClipboardList />, path: '/app/historial' },
     ]
   },
+  {
+    section: 'INSTITUCIONAL',
+    items: [
+      { label: 'Nuestros Médicos', icon: <FaUserMd />, path: '/app/medicos' },
+      { label: 'Nuestras Sedes', icon: <FaStethoscope />, path: '/app/sedes' },
+    ]
+  }
 ];
 
 const menuItemsMedico = [
@@ -53,8 +60,6 @@ const Sidebar = ({ isOpen, onClose }) => {
   const { usuario } = useAuth();
 
   const menuItems = usuario?.rol === 'medico' ? menuItemsMedico : menuItemsPaciente;
-
-
 
   const avatarLetra = usuario?.nombre ? usuario.nombre.charAt(0).toUpperCase() : '?';
   const subtitulo = usuario?.rol === 'medico' ? usuario.especialidad : usuario?.plan;
@@ -107,7 +112,6 @@ const Sidebar = ({ isOpen, onClose }) => {
               );
             })}
           </nav>
-
 
           <div className="sidebar-footer">
             <img src="/cuervo.png" alt="Sweet Medical" className="sidebar-footer-logo" />

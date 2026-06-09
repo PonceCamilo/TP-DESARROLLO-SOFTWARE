@@ -2,10 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { getTurnosDisponibles } from '../../mockdata/turnosData';
 import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUserMd } from 'react-icons/fa';
 import './Historial.css';
-import '../misTurnos/MisTurnos.css'; // Importamos los estilos de las tarjetas
+import '../misTurnos/MisTurnos.css';
 
 export default function Historial() {
-    const [pantallaActiva, setPantallaActiva] = useState('realizados'); // Por defecto muestra el historial
+    const [pantallaActiva, setPantallaActiva] = useState('realizados');
     const [turnos, setTurnos] = useState([]);
     const [cargando, setCargando] = useState(true);
 

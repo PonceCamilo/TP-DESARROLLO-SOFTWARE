@@ -1,0 +1,340 @@
+.miplan-container {
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    animation: fadeIn 0.4s ease-out;
+}
+
+.miplan-header {
+    margin-bottom: 2rem;
+    border-bottom: 2px solid var(--border-gray);
+    padding-bottom: 1rem;
+}
+
+.miplan-header h2 {
+    color: var(--text-dark);
+    font-size: 1.8rem;
+    margin-bottom: 0.25rem;
+}
+
+.miplan-subtitle {
+    color: var(--text-gray);
+    font-size: 0.95rem;
+}
+
+.miplan-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 2.5rem;
+    align-items: start;
+}
+
+/* --- Estilos de la sección izquierda: Credencial --- */
+.miplan-card-section h3,
+.miplan-info-section h3 {
+    font-size: 1.2rem;
+    color: var(--text-dark);
+    margin-top: 0;
+    margin-bottom: 1.25rem;
+    font-weight: 600;
+}
+
+.digital-credential-card {
+    background: linear-gradient(135deg, var(--primary-red) 0%, #a81515 100%);
+    color: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 10px 20px rgba(168, 21, 21, 0.25);
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1.58 / 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    transition: transform 0.3s ease;
+}
+
+.digital-credential-card:hover {
+    transform: translateY(-4px);
+}
+
+.digital-credential-card::before {
+    content: '';
+    position: absolute;
+    right: -20px;
+    bottom: -20px;
+    width: 150px;
+    height: 150px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.credential-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.credential-logo-block {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+}
+
+.credential-mini-logo {
+    width: 28px;
+    height: 28px;
+    filter: brightness(0) invert(1);
+}
+
+.credential-chip-icon {
+    opacity: 0.8;
+}
+
+.credential-patient-name {
+    font-size: 1.3rem;
+    margin: 0 0 1rem 0;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+}
+
+.credential-row {
+    display: flex;
+    margin-bottom: 0.4rem;
+    font-size: 0.85rem;
+}
+
+.credential-label {
+    width: 90px;
+    opacity: 0.7;
+}
+
+.credential-value {
+    font-weight: 500;
+}
+
+.font-mono {
+    font-family: 'Courier New', Courier, monospace;
+    letter-spacing: 1px;
+}
+
+.credential-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 0.75rem;
+}
+
+.credential-sublabel {
+    font-size: 0.65rem;
+    opacity: 0.6;
+    display: block;
+    margin-bottom: 0.15rem;
+    letter-spacing: 0.5px;
+}
+
+.credential-plan-badge {
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.credential-expiry {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.credential-info-box {
+    background-color: #f1f3f5;
+    border-left: 4px solid var(--text-gray);
+    padding: 1rem;
+    border-radius: 0 8px 8px 0;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+}
+
+.credential-info-box p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-dark);
+    line-height: 1.4;
+}
+
+.info-icon {
+    color: var(--text-gray);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+/* --- Estilos de la sección derecha: Buscador + Controles --- */
+.cobertura-search-card {
+    background-color: white;
+    border: 1px solid var(--border-gray);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.search-instruction {
+    color: var(--text-gray);
+    font-size: 0.85rem;
+    margin-bottom: 1.25rem;
+}
+
+.search-form-plan {
+    margin-bottom: 1.5rem;
+}
+
+.search-controls-row {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+}
+
+.filter-select-wrapper,
+.search-input-wrapper {
+    position: relative;
+    flex: 1;
+}
+
+.filter-select-wrapper {
+    flex: 0.8;
+}
+
+.input-search-icon,
+.input-filter-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-gray);
+    pointer-events: none;
+}
+
+.plan-search-input,
+.plan-filter-select {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 2.5rem;
+    border: 1px solid var(--border-gray);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    outline: none;
+    background-color: white;
+    transition: border-color 0.2s;
+}
+
+.plan-filter-select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236c757d' viewBox='0 0 16 16'><path d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/></svg>");
+    background-repeat: no-repeat;
+    background-position: calc(100% - 1rem) center;
+    padding-right: 2.5rem;
+}
+
+.plan-search-input:focus,
+.plan-filter-select:focus {
+    border-color: var(--primary-red);
+}
+
+/* Contenedor adaptativo para scroll de las prácticas */
+.practicas-list-container {
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* Scrollbar estetizada para navegadores webkit */
+.practicas-list-container::-webkit-scrollbar {
+    width: 6px;
+}
+.practicas-list-container::-webkit-scrollbar-thumb {
+    background-color: #e0e0e0;
+    border-radius: 4px;
+}
+
+/* Estructura de las Cajas de resultados */
+.search-result-box {
+    border-radius: 8px;
+    padding: 1.1rem;
+    border: 1px solid var(--border-gray);
+    border-left: 5px solid #dee2e6;
+    background-color: #fafafa;
+}
+
+.result-completo { background-color: #f4faf6; border-left-color: #137333; }
+.result-parcial { background-color: #fffdf5; border-left-color: #b06000; }
+.result-no-cubierto { background-color: #fff5f5; border-left-color: #c5221f; }
+.result-auditoria { background-color: #f8f9fa; border-left-color: #5f6368; }
+
+.result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.result-header h4 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+.badge-cobertura {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.status-completo { background-color: #137333; color: white; }
+.status-parcial { background-color: #f9ab00; color: #202124; }
+.status-no-cubierto { background-color: #c5221f; color: white; }
+.status-auditoria { background-color: #5f6368; color: white; }
+
+.result-notes {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #4a4a4a;
+    line-height: 1.4;
+}
+
+/* --- Keyframes & Responsivo --- */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 992px) {
+    .miplan-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .search-controls-row {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    .filter-select-wrapper {
+        flex: 1;
+    }
+}
