@@ -1,0 +1,226 @@
+import React, { useState } from 'react';
+import { getPacientePorDni, getTurnosPorIdPaciente } from '../../mockdata/historialPacientesData';
+import {
+    FaCalendarAlt, FaClock, FaMapMarkerAlt,
+    FaUserInjured, FaSearch, FaTimes, FaIdCard,
+    FaStethoscope, FaMoneyBillWave
+} from 'react-icons/fa';
+import './HistorialPacientes.css';
+import '../misTurnos/MisTurnos.css';
+
+export default function HistorialPacientes() {
+    const [busquedaDni, setBusquedaDni]     = useState('');
+    const [buscando, setBuscando]           = useState(false);
+    const [errorBusqueda, setErrorBusqueda] = useState('');
+
+    const [paciente, setPaciente]   = useState(null);
+    const [turnos, setTurnos]       = useState([]);
+    const [buscado, setBuscado]     = useState(false);
+
+    const handleBuscar = (e) => {
+        e.preventDefault();
+        const dni = busquedaDni.trim();
+
+        if (!dni) {
+            setErrorBusqueda('Ingresá el DNI del paciente para buscar.');
+            return;
+        }
+        if (!/^\d{7,8}$/.test(dni)) {
+            setErrorBusqueda('El DNI debe tener entre 7 y 8 dígitos numéricos.');
+            return;
+        }
+
+        setErrorBusqueda('');
+        setBuscando(true);
+        setPaciente(null);
+        setTurnos([]);
+        setBuscado(false);
+
+        getPacientePorDni(dni)
+            .then(pacienteEncontrado => {
+                setPaciente(pacienteEncontrado);
+                return getTurnosPorIdPaciente(pacienteEncontrado.idPaciente);
+            })
+            .then(turnosEncontrados => {
+                setTurnos(turnosEncontrados);
+            })
+            .catch(error => {
+                console.error('Búsqueda fallida:', error);
+            })
+            .finally(() => {
+                setBuscando(false);
+                setBuscado(true);
+            });
+    };
+
+    const handleLimpiar = () => {
+        setBusquedaDni('');
+        setErrorBusqueda('');
+        setPaciente(null);
+        setTurnos([]);
+        setBuscado(false);
+    };
+
+    const formatearFecha = (fechaHoraStr) => {
+        if (!fechaHoraStr) return 'Fecha no disponible';
+        return new Date(fechaHoraStr).toLocaleDateString('es-AR', {
+            day: '2-digit', month: '2-digit', year: 'numeric'
+        });
+    };
+
+    const formatearHora = (fechaHoraStr) => {
+        if (!fechaHoraStr) return '--:--';
+        return new Date(fechaHoraStr).toLocaleTimeString('es-AR', {
+            hour: '2-digit', minute: '2-digit'
+        });
+    };
+
+    return (
+        <div className="historial-pac-container">
+
+            <header className="historial-pac-header">
+                <h2>Historial de Pacientes</h2>
+                <p>Buscá el historial de turnos realizados de un paciente ingresando su DNI.</p>
+            </header>
+
+            <div className="historial-pac-search-card">
+                <form className="historial-pac-search-form" onSubmit={handleBuscar} noValidate>
+                    <div className="search-input-wrapper">
+                        <FaIdCard className="search-input-icon" />
+                        <input
+                            type="text"
+                            className={`search-input ${errorBusqueda ? 'input-error' : ''}`}
+                            placeholder="DNI del paciente (ej: 28456123)"
+                            value={busquedaDni}
+                            onChange={(e) => {
+                                setBusquedaDni(e.target.value.replace(/\D/g, '').slice(0, 8));
+                                if (errorBusqueda) setErrorBusqueda('');
+                            }}
+                            maxLength={8}
+                            inputMode="numeric"
+                        />
+                        {busquedaDni && (
+                            <button
+                                type="button"
+                                className="search-clear-btn"
+                                onClick={handleLimpiar}
+                                title="Limpiar búsqueda"
+                            >
+                                <FaTimes />
+                            </button>
+                        )}
+                    </div>
+                    <button type="submit" className="search-submit-btn" disabled={buscando}>
+                        {buscando ? <span className="spinner" /> : <FaSearch />}
+                        <span>{buscando ? 'Buscando...' : 'Buscar'}</span>
+                    </button>
+                </form>
+                {errorBusqueda && (
+                    <p className="search-error-msg">{errorBusqueda}</p>
+                )}
+            </div>
+
+            {buscando && (
+                <div className="turnos-list">
+                    {Array(2).fill(0).map((_, idx) => (
+                        <div key={idx} className="turno-card skeleton">
+                            <div className="skeleton-line title"></div>
+                            <div className="skeleton-line body"></div>
+                        </div>
+                    ))}
+                </div>
+            )}
+
+            {buscado && !buscando && (
+                <div className="historial-pac-results">
+
+                    {!paciente && (
+                        <div className="no-turnos">
+                            <FaUserInjured className="no-turnos-icon" />
+                            <p>No se encontró ningún paciente con el DNI <strong>{busquedaDni}</strong>.</p>
+                            <p className="no-turnos-sub">Verificá que el número sea correcto.</p>
+                        </div>
+                    )}
+
+                    {paciente && (
+                        <div className="paciente-info-card">
+                            <div className="paciente-info-avatar">
+                                {paciente.nombre.charAt(0).toUpperCase()}
+                            </div>
+                            <div className="paciente-info-datos">
+                                <h3>{paciente.nombre}</h3>
+                                <div className="paciente-info-chips">
+                                    <span className="chip chip-dni">
+                                        <FaIdCard /> DNI {paciente.dni}
+                                    </span>
+                                    <span className="chip chip-obra">
+                                        {paciente.obraSocial} — {paciente.plan}
+                                    </span>
+                                </div>
+                            </div>
+                            <div className="paciente-info-stat">
+                                <span className="stat-number">{turnos.length}</span>
+                                <span className="stat-label">
+                                    {turnos.length === 1 ? 'turno realizado' : 'turnos realizados'}
+                                </span>
+                            </div>
+                        </div>
+                    )}
+
+                    {paciente && turnos.length === 0 && (
+                        <div className="no-turnos">
+                            <FaUserInjured className="no-turnos-icon" />
+                            <p>El paciente no tiene turnos realizados registrados.</p>
+                        </div>
+                    )}
+
+                    {turnos.length > 0 && (
+                        <div className="turnos-list">
+                            {turnos.map(turno => (
+                                <div key={turno.idTurno} className="turno-card status-realizado">
+                                    <div className="turno-card-body">
+
+                                        <div className="doctor-info">
+                                            <FaStethoscope className="icon-md" />
+                                            <div>
+                                                <h3>{turno.practica}</h3>
+                                                <span className="insignia-especialidad">{turno.especialidad}</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="detalles-turno">
+                                            <p><FaCalendarAlt /> {formatearFecha(turno.fechaHoraInicio)}</p>
+                                            <p><FaClock /> {formatearHora(turno.fechaHoraInicio)} hs</p>
+                                            <p><FaMapMarkerAlt /> {turno.sede?.nombre || 'Sede'}</p>
+                                            {turno.costo !== null && turno.costo !== undefined && (
+                                                <p>
+                                                    <FaMoneyBillWave />
+                                                    {turno.costo === 0
+                                                        ? <span className="costo-cubierto">Sin cargo (cobertura total)</span>
+                                                        : <span className="costo-parcial">${turno.costo.toLocaleString('es-AR')}</span>
+                                                    }
+                                                </p>
+                                            )}
+                                        </div>
+
+                                    </div>
+
+                                    <div className="turno-card-badge badge-realizado">
+                                        Realizado
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {!buscado && !buscando && (
+                <div className="historial-pac-empty-state">
+                    <FaUserInjured className="empty-state-icon" />
+                    <p>Ingresá el DNI de un paciente para ver su historial de turnos realizados.</p>
+                </div>
+            )}
+        </div>
+    );
+}
