@@ -15,7 +15,7 @@ export class TurnosRepository {
         const {
             rangoFechaDesde,
             rangoFechaHasta,
-            medicoId,
+            medico,
             especialidad,
             practica,
             sede,
@@ -36,8 +36,8 @@ export class TurnosRepository {
             }
         }
 
-        if (medicoId) {
-            query['medico._id'] = medicoId;
+        if (medico) {
+            query['medico.nombre'] = medico;
         }
 
         if (especialidad) {
