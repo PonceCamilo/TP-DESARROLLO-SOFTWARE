@@ -15,6 +15,7 @@ export default function MisTurnosMedico() {
     const [nuevaFecha, setNuevaFecha] = useState('');
     const [horariosDisponibles, setHorariosDisponibles] = useState([]);
     const [horarioSeleccionado, setHorarioSeleccionado] = useState('');
+    const [notificacionEnviada, setNotificacionEnviada] = useState(false);
 
 
     const [turnoACancelar, setTurnoACancelar] = useState(null);
@@ -47,7 +48,7 @@ export default function MisTurnosMedico() {
     const abrirModalCompletar = (turno) => setTurnoACompletar(turno);
 
     const confirmarRealizado = () => {
-        // En el futuro: PATCH /api/turnos/${turnoACompletar.id}/estado  { estado: 'REALIZADO' }
+
         console.log('Marcando turno como realizado:', turnoACompletar.id);
         setTurnos(prev =>
             prev.map(t => t.id === turnoACompletar.id ? { ...t, estadoReal: 'REALIZADO' } : t)
@@ -73,6 +74,7 @@ export default function MisTurnosMedico() {
         setNuevaFecha('');
         setHorarioSeleccionado('');
         setHorariosDisponibles([]);
+        setNotificacionEnviada(false);
     };
 
     const confirmarReprogramacion = () => {
@@ -81,11 +83,13 @@ export default function MisTurnosMedico() {
             return;
         }
 
-        console.log('Reprogramando turno', turnoAReprogramar.id, 'para', nuevaFecha, 'a las', horarioSeleccionado);
-        setTurnos(prev =>
-            prev.map(t => t.id === turnoAReprogramar.id ? { ...t, fecha: nuevaFecha, hora: horarioSeleccionado } : t)
-        );
+        console.log('Notificando reprogramación sugerida al paciente del turno:', turnoAReprogramar.id, '| Fecha sugerida:', nuevaFecha, '| Hora sugerida:', horarioSeleccionado);
+        setNotificacionEnviada(true);
+    };
+
+    const cerrarModalReprogramar = () => {
         setTurnoAReprogramar(null);
+        setNotificacionEnviada(false);
     };
 
 
@@ -172,7 +176,7 @@ export default function MisTurnosMedico() {
                                 </button>
                                 <button
                                     className="action-btn btn-change"
-                                    title="Cambiar fecha u hora"
+                                    title="Sugerir un nuevo horario al paciente"
                                     onClick={() => abrirModalReprogramar(turno)}
                                 >
                                     <FaExchangeAlt /> Reprogramar
@@ -216,59 +220,80 @@ export default function MisTurnosMedico() {
                 </div>
             )}
 
-            {/* Modal: Reprogramar */}
+
             {turnoAReprogramar && (
                 <div className="modal-overlay">
                     <div className="modal-content">
-                        <h3>Reprogramar Turno</h3>
-                        <p>
-                            Seleccioná un nuevo slot para el turno de{' '}
-                            <strong>{turnoAReprogramar.paciente?.nombre}</strong>.
-                        </p>
+                        {!notificacionEnviada ? (
+                            <>
+                                <h3>Reprogramar Turno</h3>
+                                <p>
+                                    Seleccioná el nuevo horario que querés sugerir a{' '}
+                                    <strong>{turnoAReprogramar.paciente?.nombre}</strong>.
+                                    Se le enviará una notificación para que confirme el cambio.
+                                </p>
 
-                        <div className="form-group">
-                            <label>1. Elegí una nueva fecha</label>
-                            <input
-                                type="date"
-                                className="form-control"
-                                value={nuevaFecha}
-                                onChange={handleFechaChange}
-                                min={new Date().toISOString().split('T')[0]}
-                            />
-                        </div>
-
-                        {horariosDisponibles.length > 0 && (
-                            <div className="form-group">
-                                <label>2. Elegí un horario disponible</label>
-                                <div className="horarios-grid">
-                                    {horariosDisponibles.map(hora => (
-                                        <button
-                                            key={hora}
-                                            className={`btn-horario ${horarioSeleccionado === hora ? 'active' : ''}`}
-                                            onClick={() => setHorarioSeleccionado(hora)}
-                                        >
-                                            {hora} hs
-                                        </button>
-                                    ))}
+                                <div className="form-group">
+                                    <label>1. Elegí una nueva fecha</label>
+                                    <input
+                                        type="date"
+                                        className="form-control"
+                                        value={nuevaFecha}
+                                        onChange={handleFechaChange}
+                                        min={new Date().toISOString().split('T')[0]}
+                                    />
                                 </div>
-                            </div>
-                        )}
 
-                        <div className="modal-actions">
-                            <button className="btn-secondary" onClick={() => setTurnoAReprogramar(null)}>Volver</button>
-                            <button
-                                className="btn-primary"
-                                onClick={confirmarReprogramacion}
-                                disabled={!horarioSeleccionado}
-                            >
-                                Confirmar Cambio
-                            </button>
-                        </div>
+                                {horariosDisponibles.length > 0 && (
+                                    <div className="form-group">
+                                        <label>2. Elegí un horario disponible</label>
+                                        <div className="horarios-grid">
+                                            {horariosDisponibles.map(hora => (
+                                                <button
+                                                    key={hora}
+                                                    className={`btn-horario ${horarioSeleccionado === hora ? 'active' : ''}`}
+                                                    onClick={() => setHorarioSeleccionado(hora)}
+                                                >
+                                                    {hora} hs
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                <div className="modal-actions">
+                                    <button className="btn-secondary" onClick={cerrarModalReprogramar}>Volver</button>
+                                    <button
+                                        className="btn-primary"
+                                        onClick={confirmarReprogramacion}
+                                        disabled={!horarioSeleccionado}
+                                    >
+                                        Enviar notificación
+                                    </button>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <div className="notificacion-enviada">
+                                    <FaCheckCircle className="notificacion-icon" />
+                                    <h3>¡Notificación enviada!</h3>
+                                    <p>
+                                        Se le avisó a <strong>{turnoAReprogramar.paciente?.nombre}</strong> que
+                                        sugerís reprogramar el turno para el <strong>{nuevaFecha}</strong> a
+                                        las <strong>{horarioSeleccionado} hs</strong>.
+                                    </p>
+                                    <p className="warning-text">El turno actual se mantiene sin cambios hasta que el paciente confirme.</p>
+                                </div>
+                                <div className="modal-actions">
+                                    <button className="btn-primary" onClick={cerrarModalReprogramar}>Entendido</button>
+                                </div>
+                            </>
+                        )}
                     </div>
                 </div>
             )}
 
-            {/* Modal: Cancelar */}
+
             {turnoACancelar && (
                 <div className="modal-overlay">
                     <div className="modal-content">

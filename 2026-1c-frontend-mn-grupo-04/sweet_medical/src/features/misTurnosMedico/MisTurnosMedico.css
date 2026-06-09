@@ -1,5 +1,6 @@
 @import '../misTurnos/MisTurnos.css';
 
+/* Botón: Marcar como Realizado */
 .btn-done {
     background-color: #f0fff4;
     color: #276749;
@@ -11,6 +12,7 @@
     transform: scale(1.02);
 }
 
+/* Botón confirmar en el modal de realizado */
 .btn-done-confirm {
     display: flex;
     align-items: center;
@@ -27,4 +29,24 @@
 
 .btn-done-confirm:hover {
     background-color: #276749;
+}
+
+/* Pantalla de confirmación dentro del modal de reprogramar */
+.notificacion-enviada {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1rem 0;
+    gap: 0.75rem;
+}
+
+.notificacion-enviada h3 {
+    margin: 0;
+    color: #276749;
+}
+
+.notificacion-icon {
+    font-size: 3rem;
+    color: #38a169;
 }
