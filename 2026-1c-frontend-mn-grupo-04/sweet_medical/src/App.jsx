@@ -11,6 +11,7 @@ import Preseleccion from './features/preseleccion/Preseleccion.jsx';
 import MisTurnos from './features/misTurnos/MisTurnos.jsx';
 import MisTurnosMedico from './features/misTurnosMedico/MisTurnosMedico.jsx';
 import Sedes from './features/sedes/Sedes.jsx';
+import SedesMedico from './features/sedesMedico/SedesMedico.jsx';
 import Historial from './features/historial/Historial.jsx';
 import Login from './features/login/Login.jsx';
 import HistorialPacientes from './features/historialPacientes/HistorialPacientes.jsx';
@@ -82,7 +83,7 @@ function App() {
             <Route path="/app/medico" element={<Layout preseleccion={preseleccion} />}>
               <Route index element={<HomeMedico />} />
               <Route path="mis-turnos" element={<MisTurnosMedico />} />
-              <Route path="sedes" element={<Sedes />} />
+              <Route path="sedes" element={<SedesMedico />} />
               <Route path="historial" element={<Historial />} />
               <Route path="historial-pacientes" element={<HistorialPacientes />} />
               <Route path="disponibilidades" element={<Disponibilidades />} />
