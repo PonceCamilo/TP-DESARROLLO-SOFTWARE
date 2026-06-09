@@ -1,9 +1,14 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FaHome, FaIdCard, FaCalendarAlt, FaClipboardList, FaSearch } from 'react-icons/fa';
+import {
+  FaHome, FaIdCard, FaCalendarAlt, FaUserMd,
+  FaStethoscope, FaClipboardList, FaSearch,
+  FaCalendarCheck, FaUserInjured
+} from 'react-icons/fa';
+import { useAuth } from '../../context/AuthContext';
 import './Sidebar.css';
 
-const menuItems = [
+const menuItemsPaciente = [
   { label: 'Inicio', icon: <FaHome />, path: '/app' },
   {
     section: 'TURNOS',
@@ -21,62 +26,94 @@ const menuItems = [
   },
 ];
 
-const Sidebar = ({isOpen, onClose}) => {
+const menuItemsMedico = [
+  { label: 'Inicio', icon: <FaHome />, path: '/app/medico' },
+  {
+    section: 'AGENDA',
+    items: [
+      { label: 'Mis Turnos', icon: <FaCalendarCheck />, path: '/app/medico/mis-turnos' },
+    ]
+  },
+  {
+    section: 'PACIENTES',
+    items: [
+      { label: 'Historial de Pacientes', icon: <FaUserInjured />, path: '/app/medico/historial' },
+    ]
+  },
+  {
+    section: 'CONFIGURACIÓN',
+    items: [
+      { label: 'Mis Sedes', icon: <FaStethoscope />, path: '/app/medico/sedes' },
+    ]
+  },
+];
+
+const Sidebar = ({ isOpen, onClose }) => {
   const location = useLocation();
+  const { usuario } = useAuth();
+
+  const menuItems = usuario?.rol === 'medico' ? menuItemsMedico : menuItemsPaciente;
+
+
+
+  const avatarLetra = usuario?.nombre ? usuario.nombre.charAt(0).toUpperCase() : '?';
+  const subtitulo = usuario?.rol === 'medico' ? usuario.especialidad : usuario?.plan;
 
   return (
-    <>
-      <div
-        className={`sidebar-overlay ${isOpen ? 'open' : ''}`}
-        onClick={onClose}
-      ></div>
-      <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
-        <div className="sidebar-user">
-          <div className="user-avatar">P</div>
-          <div className="user-info">
-            <span className="user-name">Paciente</span>
-            <span className="user-plan">Plan Básico</span>
+      <>
+        <div
+            className={`sidebar-overlay ${isOpen ? 'open' : ''}`}
+            onClick={onClose}
+        ></div>
+        <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
+          <div className="sidebar-user">
+            <div className="user-avatar">{avatarLetra}</div>
+            <div className="user-info">
+              <span className="user-name">{usuario?.nombre || 'Usuario'}</span>
+              <span className="user-plan">{subtitulo}</span>
+            </div>
           </div>
-        </div>
 
-        <nav className="sidebar-nav">
-          {menuItems.map((item, idx) => {
-            if (item.section) {
+          <nav className="sidebar-nav">
+            {menuItems.map((item, idx) => {
+              if (item.section) {
+                return (
+                    <div key={idx}>
+                      <p className="sidebar-section-label">{item.section}</p>
+                      {item.items.map((sub, subIdx) => (
+                          <Link
+                              key={subIdx}
+                              to={sub.path}
+                              className={`sidebar-link ${location.pathname === sub.path ? 'active' : ''}`}
+                              onClick={onClose}
+                          >
+                            <span className="sidebar-icon">{sub.icon}</span>
+                            {sub.label}
+                          </Link>
+                      ))}
+                    </div>
+                );
+              }
               return (
-                <div key={idx}>
-                  <p className="sidebar-section-label">{item.section}</p>
-                  {item.items.map((sub, subIdx) => (
-                    <Link
-                      key={subIdx}
-                      to={sub.path}
-                      className={`sidebar-link ${location.pathname === sub.path ? 'active' : ''}`}
+                  <Link
+                      key={idx}
+                      to={item.path}
+                      className={`sidebar-link ${location.pathname === item.path ? 'active' : ''}`}
                       onClick={onClose}
-                    >
-                      <span className="sidebar-icon">{sub.icon}</span>
-                      {sub.label}
-                    </Link>
-                  ))}
-                </div>
+                  >
+                    <span className="sidebar-icon">{item.icon}</span>
+                    {item.label}
+                  </Link>
               );
-            }
-            return (
-              <Link
-                key={idx}
-                to={item.path}
-                className={`sidebar-link ${location.pathname === item.path ? 'active' : ''}`}
-                onClick={onClose}
-              >
-                <span className="sidebar-icon">{item.icon}</span>
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="sidebar-footer">
-          <img src="/cuervo.png" alt="Sweet Medical" className="sidebar-footer-logo" />
-        </div>
-      </aside>
-    </>
+            })}
+          </nav>
+
+
+          <div className="sidebar-footer">
+            <img src="/cuervo.png" alt="Sweet Medical" className="sidebar-footer-logo" />
+          </div>
+        </aside>
+      </>
   );
 };
 

@@ -1,21 +1,38 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import './Login.css';
 import fondoLogin from '../../assets/fondo-login.png';
 
 export default function Login() {
     const navigate = useNavigate();
+    const { login } = useAuth();
     const [view, setView] = useState('login');
     const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [dni, setDni] = useState('12345678');
+    const [password, setPassword] = useState('password');
 
     const handleLogin = (e) => {
         e.preventDefault();
+        setError('');
         setIsLoading(true);
-        
+
         // Simulamos un retraso de red
         setTimeout(() => {
+            const usuario = login(dni, password);
             setIsLoading(false);
-            navigate('/app');
+
+            if (!usuario) {
+                setError('DNI/Email o contraseña incorrectos.');
+                return;
+            }
+
+            if (usuario.rol === 'medico') {
+                navigate('/app/medico');
+            } else {
+                navigate('/app');
+            }
         }, 1000);
     };
 
@@ -29,12 +46,25 @@ export default function Login() {
             <form className="login-form" onSubmit={handleLogin}>
                 <div className="form-group">
                     <label htmlFor="dni">DNI o Email</label>
-                    <input type="text" id="dni" className="form-control" defaultValue="12345678" />
+                    <input
+                        type="text"
+                        id="dni"
+                        className="form-control"
+                        value={dni}
+                        onChange={(e) => setDni(e.target.value)}
+                    />
                 </div>
                 <div className="form-group">
                     <label htmlFor="password">Contraseña</label>
-                    <input type="password" id="password" className="form-control" defaultValue="password" />
+                    <input
+                        type="password"
+                        id="password"
+                        className="form-control"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                    />
                 </div>
+                {error && <p className="login-error">{error}</p>}
                 <button type="submit" className={`btn-login ${isLoading ? 'btn-loading' : ''}`} disabled={isLoading}>
                     {isLoading ? 'Ingresando...' : 'Ingresar'}
                 </button>
@@ -42,6 +72,12 @@ export default function Login() {
                     ¿Olvidaste tu contraseña?
                 </button>
             </form>
+            <div className="login-hints">
+                <p className="login-hints-title">Usuarios de prueba:</p>
+                <p>👤 Paciente — DNI: <strong>12345678</strong></p>
+                <p>🩺 Médico &nbsp;&nbsp;— DNI: <strong>87654321</strong></p>
+                <p>🔑 Contraseña: <strong>password</strong></p>
+            </div>
         </>
     );
 
@@ -97,8 +133,8 @@ export default function Login() {
 
     return (
         <div className="login-split-layout">
-            <div 
-                className="login-image-section" 
+            <div
+                className="login-image-section"
                 style={{ backgroundImage: `url(${fondoLogin})` }}
             >
                 <div className="login-image-overlay">
