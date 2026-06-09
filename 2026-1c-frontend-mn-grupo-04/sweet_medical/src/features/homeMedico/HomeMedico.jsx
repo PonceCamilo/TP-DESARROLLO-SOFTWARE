@@ -27,7 +27,6 @@ const HomeMedico = () => {
                 <h2 className="home-medico-greeting">
                     ¡Bienvenido/a, {usuario?.nombre}!
                 </h2>
-                <span className="home-medico-badge">{usuario?.especialidad}</span>
             </div>
 
             <div className="home-medico-stats">
@@ -70,9 +69,6 @@ const HomeMedico = () => {
                                     <p className="turno-practica">{turno.practica}</p>
                                     <p className="turno-sede">{turno.sede}</p>
                                 </div>
-                                <span className={`turno-cobertura cobertura-${turno.cobertura.replace(' ', '-')}`}>
-                  {turno.cobertura}
-                </span>
                             </div>
                         ))
                     )}
