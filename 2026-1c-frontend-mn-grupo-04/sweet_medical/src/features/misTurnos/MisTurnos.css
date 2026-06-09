@@ -24,7 +24,7 @@
     gap: 1.25rem;
 }
 
-.mis-turnos-container .turno-card {
+.turno-card {
     background: #fff;
     border-radius: 7px;
     border: 1px solid #e2e8f0;
@@ -40,13 +40,13 @@
 }
 
 /* Efecto Elevación (Hover) */
-.mis-turnos-container .turno-card:hover {
+.turno-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
 }
 
 /* Bordes Semánticos según el estado */
-.mis-turnos-container .turno-card::before {
+.turno-card::before {
     content: '';
     position: absolute;
     left: 0;
@@ -55,11 +55,11 @@
     width: 5px;
 }
 
-.mis-turnos-container .turno-card.status-reservado::before { background-color: #3182ce; }
-.mis-turnos-container .turno-card.status-realizado::before { background-color: var(--success-green, #38a169); }
-.mis-turnos-container .turno-card.status-cancelado::before { background-color: var(--primary-red); }
+.turno-card.status-reservado::before { background-color: #3182ce; } /* Azul Informativo */
+.turno-card.status-realizado::before { background-color: var(--success-green, #38a169); } /* Verde Éxito */
+.turno-card.status-cancelado::before { background-color: var(--primary-red); } /* Rojo Alerta/Anulado */
 
-.mis-turnos-container .turno-card-body {
+.turno-card-body {
     flex: 1;
 }
 
@@ -160,12 +160,12 @@
 }
 
 /* --- Efecto Esqueleto (Skeleton Screen) --- */
-.mis-turnos-container .turno-card.skeleton {
+.turno-card.skeleton {
     pointer-events: none;
     border-color: #edf2f7;
 }
 
-.mis-turnos-container .turno-card.skeleton::before {
+.turno-card.skeleton::before {
     background-color: #e2e8f0;
 }
 
