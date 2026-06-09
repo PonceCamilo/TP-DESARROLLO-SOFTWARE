@@ -2,14 +2,16 @@ import { Routes, Route } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { createTheme, ThemeProvider } from '@mui/material';
 import React, { useState } from 'react';
+import { AuthProvider } from './context/AuthContext';
 import Layout from './features/layout/Layout.jsx';
 import Home from './features/home/Home.jsx';
+import HomeMedico from './features/homeMedico/HomeMedico.jsx';
 import Busqueda from './features/busqueda/Busqueda.jsx';
 import Preseleccion from './features/preseleccion/Preseleccion.jsx';
 import MisTurnos from './features/misTurnos/MisTurnos.jsx';
 import Sedes from './features/sedes/Sedes.jsx';
 import Historial from './features/historial/Historial.jsx';
-import Login from './features/login/Login.jsx'
+import Login from './features/login/Login.jsx';
 
 const theme = createTheme({
   palette: {
@@ -40,40 +42,49 @@ function App() {
   };
 
   return (
-    <ThemeProvider theme={theme}>
-      <Routes>
-        {/* La pantalla de entrada (Login) es la ruta raíz. No tiene Navbar ni Sidebar. */}
-        <Route path="/" element={<Login />} />
+      <AuthProvider>
+        <ThemeProvider theme={theme}>
+          <Routes>
+            {/* Pantalla de entrada: sin Navbar ni Sidebar */}
+            <Route path="/" element={<Login />} />
 
-        {/* Todas las demás páginas están dentro de /app y usan el Layout */}
-        <Route path="/app" element={<Layout preseleccion={preseleccion} />}>
-          {/* El 'index' significa que /app carga el Home */}
-          <Route index element={<Home />} />
-          <Route
-            path="busqueda"
-            element={
-              <Busqueda
-                agregarAPreseleccion={agregarAPreseleccion}
-                preseleccion={preseleccion}
+            {/* Rutas del PACIENTE */}
+            <Route path="/app" element={<Layout preseleccion={preseleccion} />}>
+              <Route index element={<Home />} />
+              <Route
+                  path="busqueda"
+                  element={
+                    <Busqueda
+                        agregarAPreseleccion={agregarAPreseleccion}
+                        preseleccion={preseleccion}
+                    />
+                  }
               />
-            }
-          />
-          <Route
-            path="preseleccion"
-            element={
-              <Preseleccion
-                preseleccion={preseleccion}
-                quitarDePreseleccion={quitarDePreseleccion}
-                limpiarPreseleccion={limpiarPreseleccion}
+              <Route
+                  path="preseleccion"
+                  element={
+                    <Preseleccion
+                        preseleccion={preseleccion}
+                        quitarDePreseleccion={quitarDePreseleccion}
+                        limpiarPreseleccion={limpiarPreseleccion}
+                    />
+                  }
               />
-            }
-          />
-          {<Route path="mis-turnos" element={<MisTurnos />} />}
-          {<Route path="sedes" element={<Sedes />} />}
-          {<Route path="historial" element={<Historial />} />}
-        </Route>
-      </Routes>
-    </ThemeProvider>
+              <Route path="mis-turnos" element={<MisTurnos />} />
+              <Route path="sedes" element={<Sedes />} />
+              <Route path="historial" element={<Historial />} />
+            </Route>
+
+            {/* Rutas del MÉDICO */}
+            <Route path="/app/medico" element={<Layout preseleccion={preseleccion} />}>
+              <Route index element={<HomeMedico />} />
+              <Route path="mis-turnos" element={<MisTurnos />} />
+              <Route path="sedes" element={<Sedes />} />
+              <Route path="historial" element={<Historial />} />
+            </Route>
+          </Routes>
+        </ThemeProvider>
+      </AuthProvider>
   );
 }
 

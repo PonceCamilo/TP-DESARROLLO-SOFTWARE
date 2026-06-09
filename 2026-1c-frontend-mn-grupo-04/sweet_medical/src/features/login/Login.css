@@ -51,10 +51,10 @@
     /* Fondo con patrón sutil */
     background-color: #f8f9fa;
     background-image:
-        linear-gradient(135deg, #e9ecef 25%, transparent 25%),
-        linear-gradient(225deg, #e9ecef 25%, transparent 25%),
-        linear-gradient(45deg, #e9ecef 25%, transparent 25%),
-        linear-gradient(315deg, #e9ecef 25%, transparent 25%);
+            linear-gradient(135deg, #e9ecef 25%, transparent 25%),
+            linear-gradient(225deg, #e9ecef 25%, transparent 25%),
+            linear-gradient(45deg, #e9ecef 25%, transparent 25%),
+            linear-gradient(315deg, #e9ecef 25%, transparent 25%);
     background-position: 10px 0, 10px 0, 0 0, 0 0;
     background-size: 20px 20px;
     background-repeat: repeat;
@@ -219,4 +219,37 @@
         justify-content: center;
         text-align: center;
     }
+}
+/* Error message */
+.login-error {
+    color: #B01C2E;
+    font-size: 0.82rem;
+    font-weight: 500;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    margin: 0 0 0.5rem 0;
+}
+
+/* Dev hints box */
+.login-hints {
+    margin-top: 1.25rem;
+    padding: 0.9rem 1rem;
+    background: #f8f9fa;
+    border: 1px dashed #dee2e6;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: #6c757d;
+    line-height: 1.7;
+}
+
+.login-hints-title {
+    font-weight: 600;
+    color: #495057;
+    margin: 0 0 0.25rem 0;
+}
+
+.login-hints p {
+    margin: 0;
 }
