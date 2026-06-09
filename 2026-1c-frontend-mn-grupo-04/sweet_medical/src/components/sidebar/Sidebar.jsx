@@ -1,16 +1,10 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FaHome, FaIdCard, FaCalendarAlt, FaUserMd, FaStethoscope, FaClipboardList, FaSearch } from 'react-icons/fa';
+import { FaHome, FaIdCard, FaCalendarAlt, FaClipboardList, FaSearch } from 'react-icons/fa';
 import './Sidebar.css';
 
 const menuItems = [
   { label: 'Inicio', icon: <FaHome />, path: '/app' },
-  {
-    section: 'CREDENCIAL',
-    items: [
-      { label: 'Credencial Virtual', icon: <FaIdCard />, path: '/app/credencial' },
-    ]
-  },
   {
     section: 'TURNOS',
     items: [
@@ -21,8 +15,7 @@ const menuItems = [
   {
     section: 'ATENCIÓN MÉDICA',
     items: [
-      { label: 'Médicos', icon: <FaUserMd />, path: '/app/medicos' },
-      { label: 'Especialidades', icon: <FaStethoscope />, path: '/app/especialidades' },
+      { label: 'Mi plan', icon: <FaIdCard />, path: '/app/mi-plan' },
       { label: 'Historial', icon: <FaClipboardList />, path: '/app/historial' },
     ]
   },
