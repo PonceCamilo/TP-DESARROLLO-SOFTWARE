@@ -1,0 +1,30 @@
+@import '../misTurnos/MisTurnos.css';
+
+.btn-done {
+    background-color: #f0fff4;
+    color: #276749;
+    border-color: #c6f6d5;
+}
+
+.btn-done:hover {
+    background-color: #c6f6d5;
+    transform: scale(1.02);
+}
+
+.btn-done-confirm {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    background-color: #38a169;
+    color: white;
+}
+
+.btn-done-confirm:hover {
+    background-color: #276749;
+}

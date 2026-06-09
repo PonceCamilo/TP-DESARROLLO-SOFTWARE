@@ -1,0 +1,307 @@
+import React, { useState, useEffect } from 'react';
+import { getTurnosMedico } from '../../mockdata/turnosData';
+import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUserMd, FaTimes, FaCheckCircle, FaIdCard, FaExchangeAlt } from 'react-icons/fa';
+import './MisTurnosMedico.css';
+
+export default function MisTurnosMedico() {
+    const [turnos, setTurnos] = useState([]);
+    const [cargando, setCargando] = useState(true);
+
+
+    const [turnoACompletar, setTurnoACompletar] = useState(null);
+
+
+    const [turnoAReprogramar, setTurnoAReprogramar] = useState(null);
+    const [nuevaFecha, setNuevaFecha] = useState('');
+    const [horariosDisponibles, setHorariosDisponibles] = useState([]);
+    const [horarioSeleccionado, setHorarioSeleccionado] = useState('');
+
+
+    const [turnoACancelar, setTurnoACancelar] = useState(null);
+    const [motivoCancelacion, setMotivoCancelacion] = useState('');
+    const [errorCancelacion, setErrorCancelacion] = useState(false);
+
+    useEffect(() => {
+        setCargando(true);
+        let isMounted = true;
+
+
+        getTurnosMedico()
+            .then(data => {
+                if (isMounted) {
+                    setTurnos(data);
+                    setCargando(false);
+                }
+            })
+            .catch(error => {
+                console.error('Error al cargar los turnos del médico:', error);
+                if (isMounted) setCargando(false);
+            });
+
+        return () => { isMounted = false; };
+    }, []);
+
+    const turnosFiltrados = turnos.filter(t => t.estadoReal === 'RESERVADO');
+
+
+    const abrirModalCompletar = (turno) => setTurnoACompletar(turno);
+
+    const confirmarRealizado = () => {
+        // En el futuro: PATCH /api/turnos/${turnoACompletar.id}/estado  { estado: 'REALIZADO' }
+        console.log('Marcando turno como realizado:', turnoACompletar.id);
+        setTurnos(prev =>
+            prev.map(t => t.id === turnoACompletar.id ? { ...t, estadoReal: 'REALIZADO' } : t)
+        );
+        setTurnoACompletar(null);
+    };
+
+
+    const handleFechaChange = (e) => {
+        const fecha = e.target.value;
+        setNuevaFecha(fecha);
+        setHorarioSeleccionado('');
+
+        if (fecha) {
+            setHorariosDisponibles(['09:00', '09:30', '11:00', '11:30', '14:00']);
+        } else {
+            setHorariosDisponibles([]);
+        }
+    };
+
+    const abrirModalReprogramar = (turno) => {
+        setTurnoAReprogramar(turno);
+        setNuevaFecha('');
+        setHorarioSeleccionado('');
+        setHorariosDisponibles([]);
+    };
+
+    const confirmarReprogramacion = () => {
+        if (!nuevaFecha || !horarioSeleccionado) {
+            alert('Por favor seleccioná una fecha y un horario.');
+            return;
+        }
+
+        console.log('Reprogramando turno', turnoAReprogramar.id, 'para', nuevaFecha, 'a las', horarioSeleccionado);
+        setTurnos(prev =>
+            prev.map(t => t.id === turnoAReprogramar.id ? { ...t, fecha: nuevaFecha, hora: horarioSeleccionado } : t)
+        );
+        setTurnoAReprogramar(null);
+    };
+
+
+    const abrirModalCancelar = (turno) => {
+        setTurnoACancelar(turno);
+        setMotivoCancelacion('');
+        setErrorCancelacion(false);
+    };
+
+    const confirmarCancelacion = () => {
+        if (motivoCancelacion.trim() === '') {
+            setErrorCancelacion(true);
+            setTimeout(() => setErrorCancelacion(false), 1500);
+            return;
+        }
+
+        console.log('Cancelando turno:', turnoACancelar.id, '| Motivo:', motivoCancelacion);
+        setTurnos(prev =>
+            prev.map(t =>
+                t.id === turnoACancelar.id ? { ...t, estadoReal: 'CANCELADO', motivoCancelacion } : t
+            )
+        );
+        setTurnoACancelar(null);
+    };
+
+    const esCancelable = (turno) => {
+        if (!turno.fecha || !turno.hora) return false;
+        const ahora = new Date();
+        const fechaTurno = new Date(`${turno.fecha}T${turno.hora}`);
+        return (fechaTurno.getTime() - ahora.getTime()) > 60 * 60 * 1000;
+    };
+
+    return (
+        <div className="mis-turnos-container">
+            <header className="mis-turnos-header">
+                <h2>Mis Turnos</h2>
+                <p>Consulte, gestione y registre la atención de sus pacientes.</p>
+            </header>
+
+            <div className="turnos-list">
+                {cargando ? (
+                    Array(2).fill(0).map((_, idx) => (
+                        <div key={idx} className="turno-card skeleton">
+                            <div className="skeleton-line title"></div>
+                            <div className="skeleton-line body"></div>
+                        </div>
+                    ))
+                ) : turnosFiltrados.length === 0 ? (
+                    <div className="no-turnos">No tenés turnos próximos agendados.</div>
+                ) : (
+                    turnosFiltrados.map(turno => (
+                        <div key={turno.id} className={`turno-card status-${turno.estadoReal.toLowerCase()}`}>
+                            <div className="turno-card-body">
+
+                                <div className="doctor-info">
+                                    <FaUserMd className="icon-md" />
+                                    <div>
+                                        <h3>{turno.paciente?.nombre || 'Paciente'}</h3>
+                                        <span className="insignia-especialidad">
+                                            <FaIdCard style={{ marginRight: '0.3rem' }} />
+                                            DNI {turno.paciente?.dni || '—'}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="detalles-turno">
+                                    <p><FaCalendarAlt /> {turno.fecha || 'Fecha pendiente'}</p>
+                                    <p><FaClock /> {turno.hora || 'Hora pendiente'} hs</p>
+                                    <p><FaMapMarkerAlt /> {turno.sede || 'Sede Central'}</p>
+                                </div>
+
+                                <div className="detalles-turno" style={{ marginTop: '0.4rem' }}>
+                                    <span className="insignia-especialidad">{turno.practica || turno.especialidad || 'Consulta'}</span>
+                                </div>
+                            </div>
+
+                            <div className="turno-card-actions">
+                                <button
+                                    className="action-btn btn-done"
+                                    title="Registrar que el paciente fue atendido"
+                                    onClick={() => abrirModalCompletar(turno)}
+                                >
+                                    <FaCheckCircle /> Marcar Realizado
+                                </button>
+                                <button
+                                    className="action-btn btn-change"
+                                    title="Cambiar fecha u hora"
+                                    onClick={() => abrirModalReprogramar(turno)}
+                                >
+                                    <FaExchangeAlt /> Reprogramar
+                                </button>
+                                <button
+                                    className="action-btn btn-cancel"
+                                    title={esCancelable(turno) ? 'Cancelar turno' : 'Solo podés cancelar con más de 1 hora de anticipación'}
+                                    onClick={() => abrirModalCancelar(turno)}
+                                    disabled={!esCancelable(turno)}
+                                >
+                                    <FaTimes /> Cancelar
+                                </button>
+                            </div>
+                        </div>
+                    ))
+                )}
+            </div>
+
+
+            {turnoACompletar && (
+                <div className="modal-overlay">
+                    <div className="modal-content">
+                        <h3>Confirmar atención</h3>
+                        <p>
+                            ¿Confirmás que atendiste a{' '}
+                            <strong>{turnoACompletar.paciente?.nombre}</strong>{' '}
+                            (DNI {turnoACompletar.paciente?.dni}) el{' '}
+                            <strong>{turnoACompletar.fecha}</strong> a las{' '}
+                            <strong>{turnoACompletar.hora} hs</strong>?
+                        </p>
+                        <p className="warning-text">El turno quedará registrado como <strong>Realizado</strong>.</p>
+                        <div className="modal-actions">
+                            <button className="btn-secondary" onClick={() => setTurnoACompletar(null)}>
+                                Volver
+                            </button>
+                            <button className="btn-done-confirm" onClick={confirmarRealizado}>
+                                <FaCheckCircle /> Confirmar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Modal: Reprogramar */}
+            {turnoAReprogramar && (
+                <div className="modal-overlay">
+                    <div className="modal-content">
+                        <h3>Reprogramar Turno</h3>
+                        <p>
+                            Seleccioná un nuevo slot para el turno de{' '}
+                            <strong>{turnoAReprogramar.paciente?.nombre}</strong>.
+                        </p>
+
+                        <div className="form-group">
+                            <label>1. Elegí una nueva fecha</label>
+                            <input
+                                type="date"
+                                className="form-control"
+                                value={nuevaFecha}
+                                onChange={handleFechaChange}
+                                min={new Date().toISOString().split('T')[0]}
+                            />
+                        </div>
+
+                        {horariosDisponibles.length > 0 && (
+                            <div className="form-group">
+                                <label>2. Elegí un horario disponible</label>
+                                <div className="horarios-grid">
+                                    {horariosDisponibles.map(hora => (
+                                        <button
+                                            key={hora}
+                                            className={`btn-horario ${horarioSeleccionado === hora ? 'active' : ''}`}
+                                            onClick={() => setHorarioSeleccionado(hora)}
+                                        >
+                                            {hora} hs
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="modal-actions">
+                            <button className="btn-secondary" onClick={() => setTurnoAReprogramar(null)}>Volver</button>
+                            <button
+                                className="btn-primary"
+                                onClick={confirmarReprogramacion}
+                                disabled={!horarioSeleccionado}
+                            >
+                                Confirmar Cambio
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Modal: Cancelar */}
+            {turnoACancelar && (
+                <div className="modal-overlay">
+                    <div className="modal-content">
+                        <h3 className="danger-text">Cancelar Turno</h3>
+                        <p>
+                            ¿Estás seguro que deseas cancelar el turno de{' '}
+                            <strong>{turnoACancelar.paciente?.nombre}</strong> del{' '}
+                            <strong>{turnoACancelar.fecha}</strong>?
+                        </p>
+                        <p className="warning-text">Esta acción no se puede deshacer.</p>
+
+                        <div className="form-group">
+                            <label>Motivo de la cancelación <span className="required">*</span></label>
+                            <textarea
+                                className={`form-control ${errorCancelacion ? 'input-error shake-animation' : ''}`}
+                                placeholder="Por favor, indicá el motivo..."
+                                value={motivoCancelacion}
+                                onChange={(e) => {
+                                    setMotivoCancelacion(e.target.value);
+                                    if (e.target.value.trim() !== '') setErrorCancelacion(false);
+                                }}
+                                rows="3"
+                            />
+                            {errorCancelacion && <span className="error-message">El motivo es obligatorio.</span>}
+                        </div>
+
+                        <div className="modal-actions">
+                            <button className="btn-secondary" onClick={() => setTurnoACancelar(null)}>Mantener Turno</button>
+                            <button className="btn-danger" onClick={confirmarCancelacion}>Sí, Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
