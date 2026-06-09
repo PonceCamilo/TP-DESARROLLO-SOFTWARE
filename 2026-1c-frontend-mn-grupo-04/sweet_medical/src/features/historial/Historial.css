@@ -1,0 +1,56 @@
+.historial-container {
+    padding: 1.5rem;
+    max-width: 900px;
+    margin: 0 auto;
+    animation: fadeIn 0.4s ease-out;
+}
+
+.historial-header h2 {
+    color: var(--text-dark);
+    font-size: 1.8rem;
+    margin-bottom: 0.25rem;
+}
+
+.historial-header p {
+    color: #666;
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+}
+
+/* Estilos de Pestañas (adaptado para 2) */
+.tabs-container {
+    display: flex;
+    position: relative;
+    border-bottom: 2px solid #e0e0e0;
+    margin-bottom: 2rem;
+}
+
+.tab-button {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #757575;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.tab-button.active {
+    color: var(--primary-red);
+}
+
+.tab-indicator-historial {
+    position: absolute;
+    bottom: -2px;
+    height: 2px;
+    background-color: var(--primary-red);
+    width: 50%; /* Ancho para 2 pestañas */
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tab-indicator-historial.realizados { transform: translateX(0%); }
+.tab-indicator-historial.cancelados { transform: translateX(100%); }
+
+/* Reutilizamos los estilos de las tarjetas de MisTurnos.css, por lo que no hace falta duplicarlos si ambos CSS están importados globalmente. Si no, habría que copiarlos aquí. */

@@ -16,3 +16,9 @@
   background-color: var(--light-gray);
   overflow-y: auto;
 }
+/* --- Estilos Responsivos para Layout --- */
+@media (max-width: 768px) {
+  .layout-main {
+    padding: 1rem; /* Menos padding en el contenido principal */
+  }
+}

@@ -82,3 +82,27 @@
 .brand-logo {
   height: 2.5rem;
 }
+/* --- Estilos Responsivos para Navbar --- */
+.hamburger-btn {
+  display: none; /* Oculto por defecto en PC */
+  font-size: 1.2rem;
+  color: white;
+}
+
+@media (max-width: 768px) {
+  .navbar-bg {
+    padding: 0 1rem; /* Menos padding en móvil */
+  }
+
+  .navbar-section.center {
+    display: none; /* Oculta los links del centro */
+  }
+
+  .hamburger-btn {
+    display: block; /* Muestra el botón de hamburguesa */
+  }
+
+  .brand-text {
+    display: none; /* Opcional: oculta el texto de la marca para más espacio */
+  }
+}
