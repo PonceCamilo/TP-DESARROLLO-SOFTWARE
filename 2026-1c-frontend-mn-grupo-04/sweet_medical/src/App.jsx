@@ -9,6 +9,7 @@ import HomeMedico from './features/homeMedico/HomeMedico.jsx';
 import Busqueda from './features/busqueda/Busqueda.jsx';
 import Preseleccion from './features/preseleccion/Preseleccion.jsx';
 import MisTurnos from './features/misTurnos/MisTurnos.jsx';
+import MisTurnosMedico from './features/misTurnosMedico/MisTurnosMedico.jsx';
 import Sedes from './features/sedes/Sedes.jsx';
 import Historial from './features/historial/Historial.jsx';
 import Login from './features/login/Login.jsx';
@@ -46,10 +47,10 @@ function App() {
       <AuthProvider>
         <ThemeProvider theme={theme}>
           <Routes>
-            {/* Pantalla de entrada: sin Navbar ni Sidebar */}
+
             <Route path="/" element={<Login />} />
 
-            {/* Rutas del PACIENTE */}
+
             <Route path="/app" element={<Layout preseleccion={preseleccion} />}>
               <Route index element={<Home />} />
               <Route
@@ -76,10 +77,10 @@ function App() {
               <Route path="historial" element={<Historial />} />
             </Route>
 
-            {/* Rutas del MÉDICO */}
+
             <Route path="/app/medico" element={<Layout preseleccion={preseleccion} />}>
               <Route index element={<HomeMedico />} />
-              <Route path="mis-turnos" element={<MisTurnos />} />
+              <Route path="mis-turnos" element={<MisTurnosMedico />} />
               <Route path="sedes" element={<Sedes />} />
               <Route path="historial" element={<Historial />} />
               <Route path="historial-pacientes" element={<HistorialPacientes />} />
