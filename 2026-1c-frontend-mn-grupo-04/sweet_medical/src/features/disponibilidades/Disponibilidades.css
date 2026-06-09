@@ -1,0 +1,257 @@
+.disponibilidades-container {
+    padding: 1.5rem;
+    max-width: 900px;
+    margin: 0 auto;
+    animation: fadeIn 0.4s ease-out;
+}
+
+.disponibilidades-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.disponibilidades-header-text h2 {
+    color: var(--text-dark);
+    font-size: 1.8rem;
+    margin-bottom: 0.25rem;
+}
+
+.disponibilidades-header-text p {
+    color: #666;
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+.btn-nueva-disponibilidad {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: var(--secondary-red);
+    color: white;
+    border: none;
+    padding: 0.65rem 1.2rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.15s;
+    font-family: inherit;
+}
+
+.btn-nueva-disponibilidad:hover {
+    background-color: var(--primary-red);
+    transform: scale(1.02);
+}
+
+.disponibilidades-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.disponibilidad-card {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    position: relative;
+    overflow: hidden;
+    animation: cardEnter 0.4s ease-out forwards;
+}
+
+.disponibilidad-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background-color: var(--secondary-red);
+}
+
+.disponibilidad-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+}
+
+.disponibilidad-card-body {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.disponibilidad-dia {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.disponibilidad-dia .dia-label {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    min-width: 90px;
+}
+
+.disponibilidad-detalle {
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    color: #4a5568;
+    font-size: 0.9rem;
+}
+
+.disponibilidad-detalle p {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+}
+
+.disponibilidad-card-actions {
+    display: flex;
+    gap: 0.65rem;
+    flex-shrink: 0;
+}
+
+.btn-editar {
+    background-color: #ebf8ff;
+    color: #2b6cb0;
+    border: 1px solid transparent;
+}
+
+.btn-editar:hover {
+    background-color: #cee8ff;
+    transform: scale(1.02);
+}
+
+.btn-eliminar {
+    background-color: #fff5f5;
+    color: var(--primary-red);
+    border: 1px solid transparent;
+}
+
+.btn-eliminar:hover {
+    background-color: var(--primary-red);
+    color: #fff;
+    transform: scale(1.02);
+}
+
+.no-disponibilidades {
+    text-align: center;
+    padding: 3rem;
+    color: #a0aec0;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px dashed #cbd5e0;
+}
+
+.no-disponibilidades p {
+    margin: 0.4rem 0;
+}
+
+.no-disponibilidades .no-disp-sub {
+    font-size: 0.875rem;
+}
+
+.modal-content.modal-disponibilidad {
+    max-width: 520px;
+}
+
+.modal-content h3 {
+    color: var(--text-dark);
+}
+
+.form-control-select {
+    padding: 0.75rem;
+    border: 1px solid #cbd5e0;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-family: inherit;
+    background-color: #fff;
+    color: var(--text-dark);
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%234a5568' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    transition: border-color 0.2s;
+    cursor: pointer;
+}
+
+.form-control-select:focus {
+    outline: none;
+    border-color: #3182ce;
+}
+
+.horario-row {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.horario-row .form-group {
+    flex: 1;
+    margin-bottom: 1.5rem;
+}
+
+.horario-separador {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-gray);
+    padding-top: 2.1rem;
+    flex-shrink: 0;
+}
+
+.eliminar-disp-info {
+    background-color: #fff5f5;
+    border: 1px solid #fed7d7;
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+    color: #4a5568;
+    margin-bottom: 0.5rem;
+}
+
+.eliminar-disp-info strong {
+    color: var(--primary-red);
+    font-size: 1rem;
+}
+
+@media (max-width: 600px) {
+    .disponibilidad-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .disponibilidades-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .horario-row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .horario-row .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .horario-separador {
+        display: none;
+    }
+}
