@@ -7,33 +7,33 @@
 /* --- Sección Izquierda: Imagen de Fondo --- */
 .login-image-section {
     flex: 1;
-    /* La imagen se carga dinámicamente desde Login.jsx con estilos en línea */
     background-size: cover;
     background-position: center;
     position: relative;
     display: flex;
     align-items: flex-end;
-    padding: 4rem;
+    justify-content: flex-end;
+    padding: 3rem;
 }
 
 .login-image-overlay {
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.55);
     backdrop-filter: blur(4px);
-    padding: 2rem;
+    padding: 1.8rem 2.2rem;
     border-radius: 12px;
     color: white;
-    max-width: 500px;
+    max-width: 430px;
     animation: fadeIn 1s ease-out;
 }
 
 .login-image-overlay h2 {
-    font-size: 2.5rem;
-    margin-bottom: 1rem;
+    font-size: 2.1rem;
+    margin-bottom: 0.75rem;
     font-weight: 700;
 }
 
 .login-image-overlay p {
-    font-size: 1.1rem;
+    font-size: 1rem;
     line-height: 1.6;
     color: #e2e8f0;
 }
@@ -58,7 +58,6 @@
     background-position: 10px 0, 10px 0, 0 0, 0 0;
     background-size: 20px 20px;
     background-repeat: repeat;
-
     animation: slideInRight 0.5s ease-out;
 }
 
@@ -124,31 +123,24 @@
     font-size: 1.1rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s, transform 0.2s;
+    transition: background-color 0.2s, opacity 0.2s;
     margin-top: 1rem;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 48px; /* Mantiene la altura incluso con el spinner */
+    min-height: 48px;
 }
 
 .btn-login:hover:not(:disabled) {
     background-color: #c53030;
-    transform: scale(1.02);
+}
+
+.btn-login.btn-loading {
+    opacity: 0.7;
+    cursor: not-allowed;
 }
 
 .btn-login:disabled {
     background-color: #e2e8f0;
     cursor: not-allowed;
     color: #a0aec0;
-}
-
-.forgot-password-link {
-    display: block;
-    margin-top: 1.5rem;
-    font-size: 0.85rem;
-    color: #3182ce;
-    text-decoration: none;
 }
 
 .login-footer {
@@ -206,88 +198,25 @@
     to { opacity: 1; transform: translateX(0); }
 }
 
-/* --- Spinner de ADN 3D --- */
-.dna-spinner {
-    display: flex;
-    position: relative;
-    width: 60px; /* Escalado para el botón */
-    height: 24px;
-    justify-content: center;
-    align-items: center;
-}
-
-.dna-spinner .row {
-    position: absolute;
-    display: flex;
-    gap: 3px; /* Espacio entre los puntos */
-}
-
-.dna-spinner .row span {
-    display: block;
-    border-radius: 50%;
-    width: 5px;
-    height: 5px;
-}
-
-.dna-spinner .row.row-1 span {
-    background: #ffffff;
-    animation: vertical1 2s ease-in-out infinite;
-}
-
-.dna-spinner .row.row-2 span {
-    background: #ffb3b3; /* Un tono de rojo claro para combinar con el botón */
-    animation: vertical2 2s ease-in-out infinite;
-}
-
-.dna-spinner .row span:nth-child(1) { animation-delay: 0.15s; }
-.dna-spinner .row span:nth-child(2) { animation-delay: 0.30s; }
-.dna-spinner .row span:nth-child(3) { animation-delay: 0.45s; }
-.dna-spinner .row span:nth-child(4) { animation-delay: 0.60s; }
-.dna-spinner .row span:nth-child(5) { animation-delay: 0.75s; }
-.dna-spinner .row span:nth-child(6) { animation-delay: 0.90s; }
-.dna-spinner .row span:nth-child(7) { animation-delay: 1.05s; }
-.dna-spinner .row span:nth-child(8) { animation-delay: 1.20s; }
-.dna-spinner .row span:nth-child(9) { animation-delay: 1.35s; }
-.dna-spinner .row span:nth-child(10) { animation-delay: 1.50s; }
-
-@keyframes vertical1 {
-	0%, 100% {
-		transform: translateY(0) scale(1);
-		z-index: 2;
-	}
-	50% {
-		transform: translateY(12px) scale(0.3); /* Adaptado al alto del botón */
-		z-index: 1;
-	}
-}
-
-@keyframes vertical2 {
-	0%, 100% {
-		transform: translateY(12px) scale(0.3);
-		z-index: 1;
-	}
-	50% {
-		transform: translateY(0) scale(1);
-		z-index: 2;
-	}
-}
-
 /* --- Responsividad para móviles --- */
 @media (max-width: 850px) {
     .login-split-layout {
-        flex-direction: column-reverse;
+        flex-direction: column;
     }
 
     .login-form-section {
         max-width: 100%;
-        padding: 2rem 1rem;
-        min-height: 100vh;
+        padding: 1.5rem 1rem;
+        min-height: unset;
+        background-image: none;
+        background-color: #f8f9fa;
     }
 
     .login-image-section {
         min-height: 40vh;
         padding: 2rem;
         align-items: center;
+        justify-content: center;
         text-align: center;
     }
 }

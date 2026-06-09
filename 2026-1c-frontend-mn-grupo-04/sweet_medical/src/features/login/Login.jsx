@@ -1,36 +1,23 @@
 import React, {useState} from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Login.css';
-import fondoLogin from '../../assets/fondo-login.jpeg';
+import fondoLogin from '../../assets/fondo-login.png';
 
 export default function Login() {
     const navigate = useNavigate();
     const [view, setView] = useState('login');
-    const [isLoading, setIsLoading] = useState(false); // Nuevo estado de carga
+    const [isLoading, setIsLoading] = useState(false);
 
     const handleLogin = (e) => {
         e.preventDefault();
-        setIsLoading(true); // Iniciamos el estado de carga
+        setIsLoading(true);
         
         // Simulamos un retraso de red
         setTimeout(() => {
             setIsLoading(false);
             navigate('/app');
-        }, 2500); // Aumentamos el tiempo para apreciar la animación
+        }, 1000);
     };
-
-    const DnaSpinner = () => (
-        <div className="dna-spinner">
-            <div className="row row-1">
-                {Array.from({ length: 10 }).map((_, i) => <span key={i}></span>)}
-            </div>
-            <div className="row row-2">
-                {Array.from({ length: 10 }).map((_, i) => <span key={i}></span>)}
-            </div>
-        </div>
-    );
-
-    // --- Vistas de renderizado ---
 
     const renderLoginView = () => (
         <>
@@ -48,8 +35,8 @@ export default function Login() {
                     <label htmlFor="password">Contraseña</label>
                     <input type="password" id="password" className="form-control" defaultValue="password" />
                 </div>
-                <button type="submit" className="btn-login" disabled={isLoading}>
-                    {isLoading ? <DnaSpinner /> : 'Ingresar'}
+                <button type="submit" className={`btn-login ${isLoading ? 'btn-loading' : ''}`} disabled={isLoading}>
+                    {isLoading ? 'Ingresando...' : 'Ingresar'}
                 </button>
                 <button type="button" className="link-button" onClick={() => setView('forgot')}>
                     ¿Olvidaste tu contraseña?
@@ -122,13 +109,11 @@ export default function Login() {
 
             <div className="login-form-section">
                 <div className="login-container">
-                    {/* Aquí está la lógica principal: muestra una vista a la vez */}
                     {view === 'login' && renderLoginView()}
                     {view === 'register' && renderRegisterView()}
                     {view === 'forgot' && renderForgotView()}
                 </div>
 
-                {/* El footer solo se muestra en la vista de login */}
                 {view === 'login' && (
                     <div className="login-footer">
                         <p>¿No tienes una cuenta?
