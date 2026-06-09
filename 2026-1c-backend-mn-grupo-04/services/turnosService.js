@@ -210,6 +210,7 @@ export class TurnosService{
 
 
     turnosBuscadosSegunPaciente(paciente, turnos, practicaEspecifica) {
+        if(!practicaEspecifica) throw new Error("no se encontro la practica solicitada")
         return turnos.map(turno => {
             const cobertura = paciente.plan.obtenerCoberturaSegunServicio(practicaEspecifica)
 

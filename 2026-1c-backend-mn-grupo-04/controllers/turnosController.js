@@ -10,10 +10,9 @@ export class TurnosController {
     }
 
     obtenerTurnos(req, res, next){
-        const page = parseInt(req.params.page, 10) || 1;
-        const limit = parseInt(req.params.limit, 10) || 5;
-        const { page: _p, limit: _l, ...query} = req.params;
-
+        const page = parseInt(req.query.page, 10) || 1;
+        const limit = parseInt(req.query.limit, 10) || 5;
+        const { page: _p, limit: _l, ...query} = req.query;
         this.turnosValidator.validarFiltrosTurnos(query);
 
         return this.turnosService.obtenerTurnos(query, page, limit).then(turnos => {
