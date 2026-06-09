@@ -6,6 +6,7 @@ const router = Router()
 const sedesController = SedesController.instance()
 
 router.route('/')
+    .get(authenticateUser, (req, res) => sedesController.obtenerSedes(req, res))
     .post(authenticateUser,(req, res) => sedesController.crearSede(req, res))
 
 router.route('/:idMedico')

@@ -1,3 +1,5 @@
+import {PlanCoberturaNotFoundError} from "../errors/planesErrors.js";
+
 export class Plan {
     constructor(id, nombre, obraSocial, coberturasServicios = []) {
         this.id = id
@@ -11,7 +13,7 @@ export class Plan {
             return String(cobertura.toObject().servicio) === String(servicio?._id);
         });
         if (!cobertura) {
-            throw new Error(`No se encontró ninguna cobertura para el servicio: ${servicio.nombre}`);
+            throw new PlanCoberturaNotFoundError(this.id, servicio._id);
         }
 
         return cobertura;
