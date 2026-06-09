@@ -1,9 +1,10 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  FaHome, FaIdCard, FaCalendarAlt, FaUserMd,
+  FaHome, FaIdCard, FaCalendarAlt,
   FaStethoscope, FaClipboardList, FaSearch,
-  FaCalendarCheck, FaUserInjured
+  FaCalendarCheck, FaUserInjured, FaHistory,
+  FaClock,FaHospital
 } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import './Sidebar.css';
@@ -35,15 +36,18 @@ const menuItemsMedico = [
     ]
   },
   {
-    section: 'PACIENTES',
+    section: 'HISTORIAL',
     items: [
+      { label: 'Historial de Turnos', icon: <FaHistory />, path: '/app/medico/historial' },
       { label: 'Historial de Pacientes', icon: <FaUserInjured />, path: '/app/medico/historial' },
     ]
   },
   {
-    section: 'CONFIGURACIÓN',
+    section: 'GESTIÓN MÉDICA',
     items: [
-      { label: 'Mis Sedes', icon: <FaStethoscope />, path: '/app/medico/sedes' },
+      { label: 'Disponibilidades', icon: <FaClock />, path: '/app/medico/sedes' },
+      { label: 'Servicios', icon: <FaStethoscope />, path: '/app/medico/sedes' },
+      { label: 'Mis Sedes', icon: <FaHospital />, path: '/app/medico/sedes' },
     ]
   },
 ];
@@ -57,7 +61,7 @@ const Sidebar = ({ isOpen, onClose }) => {
 
 
   const avatarLetra = usuario?.nombre ? usuario.nombre.charAt(0).toUpperCase() : '?';
-  const subtitulo = usuario?.rol === 'medico' ? usuario.especialidad : usuario?.plan;
+  const subtitulo = usuario?.rol === 'medico' ? "Médico" : usuario?.plan;
 
   return (
       <>

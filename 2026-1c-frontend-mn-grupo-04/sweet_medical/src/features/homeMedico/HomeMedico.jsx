@@ -27,7 +27,6 @@ const HomeMedico = () => {
                 <h2 className="home-medico-greeting">
                     ¡Bienvenido/a, {usuario?.nombre}!
                 </h2>
-                <span className="home-medico-badge">{usuario?.especialidad}</span>
             </div>
 
             <div className="home-medico-stats">
