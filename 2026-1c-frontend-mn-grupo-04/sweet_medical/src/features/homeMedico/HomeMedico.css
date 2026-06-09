@@ -17,17 +17,6 @@
     margin: 0;
 }
 
-.home-medico-badge {
-    background-color: var(--primary-red);
-    color: white;
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.3rem 0.8rem;
-    border-radius: 999px;
-    letter-spacing: 0.5px;
-}
-
-/* Stats row */
 .home-medico-stats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -66,7 +55,6 @@
     margin: 0.2rem 0 0 0;
 }
 
-/* Sections */
 .home-medico-section {
     margin-bottom: 2rem;
 }
@@ -78,7 +66,6 @@
     margin-bottom: 1rem;
 }
 
-/* Turnos list */
 .turnos-medico-list {
     display: flex;
     flex-direction: column;
@@ -170,7 +157,6 @@
     color: #721c24;
 }
 
-/* Acciones rápidas */
 .acciones-medico-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
