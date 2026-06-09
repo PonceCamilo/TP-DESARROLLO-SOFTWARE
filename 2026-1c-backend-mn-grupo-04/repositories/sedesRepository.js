@@ -7,6 +7,10 @@ export class SedesRepository {
         this.model = SedeModel
     }
 
+    obtenerSedes() {
+        return this.model.find().lean();
+    }
+
     crearSede(data) {
 
         const nuevaSede =
