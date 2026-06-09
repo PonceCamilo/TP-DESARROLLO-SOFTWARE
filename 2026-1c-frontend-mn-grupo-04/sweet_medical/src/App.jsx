@@ -14,6 +14,7 @@ import Sedes from './features/sedes/Sedes.jsx';
 import Historial from './features/historial/Historial.jsx';
 import Login from './features/login/Login.jsx';
 import HistorialPacientes from './features/historialPacientes/HistorialPacientes.jsx';
+import Disponibilidades from './features/disponibilidades/Disponibilidades.jsx';
 
 const theme = createTheme({
   palette: {
@@ -84,6 +85,7 @@ function App() {
               <Route path="sedes" element={<Sedes />} />
               <Route path="historial" element={<Historial />} />
               <Route path="historial-pacientes" element={<HistorialPacientes />} />
+              <Route path="disponibilidades" element={<Disponibilidades />} />
             </Route>
           </Routes>
         </ThemeProvider>
