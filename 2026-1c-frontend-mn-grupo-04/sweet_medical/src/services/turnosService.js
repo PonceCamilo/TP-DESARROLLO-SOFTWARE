@@ -60,9 +60,10 @@ const turnosService = {
   /**
    * Reservar múltiples turnos
    */
-  reservarMultiples: (turnoIds) => {
-    const promesas = turnoIds.map(id =>
-      api.patch(`/turnos/${id}`, { estado: 'RESERVADO' })
+
+  reservarMultiples: (turnos) => {
+    const promesas = turnos.map(turno =>
+      api.patch(`/turnos/${turno.idTurno}`, { estado: 'RESERVADO', turno: turno})
     );
 
     return Promise.all(promesas)
