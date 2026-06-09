@@ -1,0 +1,196 @@
+openapi: 3.0.1
+info:
+  title: API Disponibilidades
+  version: "1.0.0"
+
+servers:
+  - url: http://localhost:3000
+
+tags:
+  - name: Disponibilidades
+    description: Gestión de disponibilidades horarias de médicos
+
+paths:
+  /disponibilidades/medico/{medicoId}:
+    get:
+      summary: Obtiene todas las disponibilidades de un médico específico
+      tags:
+        - Disponibilidades
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
+        - in: path
+          name: medicoId
+          required: true
+          schema:
+            type: string
+          description: ID del médico a consultar
+      responses:
+        "200":
+          description: Disponibilidades del médico encontradas.
+
+  /disponibilidades/{id}:
+    get:
+      summary: Obtiene una disponibilidad específica por su ID
+      tags:
+        - Disponibilidades
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Datos de la disponibilidad encontrados.
+        "404":
+          description: Disponibilidad no encontrada.
+    patch:
+      summary: Modifica una disponibilidad horaria existente
+      tags:
+        - Disponibilidades
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                diaSemana:
+                  type: string
+                  enum:
+                    - LUNES
+                    - MARTES
+                    - MIERCOLES
+                    - JUEVES
+                    - VIERNES
+                    - SABADO
+                    - DOMINGO
+                  example: "LUNES"
+                horaDesde:
+                  type: string
+                  example: "08:00"
+                horaHasta:
+                  type: string
+                  description: Debe ser mayor a horaDesde
+                  example: "12:00"
+      responses:
+        "200":
+          description: Disponibilidad actualizada correctamente.
+        "400":
+          description: Día inválido o horaDesde >= horaHasta.
+        "404":
+          description: Disponibilidad no encontrada.
+    delete:
+      summary: Elimina una disponibilidad horaria
+      tags:
+        - Disponibilidades
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Disponibilidad eliminada con éxito.
+        "404":
+          description: Disponibilidad no encontrada.
+
+  /disponibilidades:
+    get:
+      summary: Obtiene todas las disponibilidades horarias
+      tags:
+        - Disponibilidades
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
+      responses:
+        "200":
+          description: Lista de disponibilidades obtenida con éxito.
+    post:
+      summary: Crea una nueva disponibilidad horaria para un médico
+      tags:
+        - Disponibilidades
+      parameters:
+        - in: header
+          name: X-User
+          required: true
+          schema:
+            type: string
+            example: "drhouse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - medicoId
+                - diaSemana
+                - horaDesde
+                - horaHasta
+                - sede
+              properties:
+                medicoId:
+                  type: string
+                  example: "645a1b..."
+                diaSemana:
+                  type: string
+                  enum:
+                    - LUNES
+                    - MARTES
+                    - MIERCOLES
+                    - JUEVES
+                    - VIERNES
+                    - SABADO
+                    - DOMINGO
+                  example: "LUNES"
+                horaDesde:
+                  type: string
+                  example: "08:00"
+                horaHasta:
+                  type: string
+                  description: Debe ser mayor a horaDesde
+                  example: "12:00"
+                sede:
+                  type: string
+                  description: ID de la sede donde trabaja el médico
+                  example: "645a1b..."
+      responses:
+        "201":
+          description: Disponibilidad creada con éxito.
+        "400":
+          description: Faltan campos requeridos, día inválido, horaDesde >= horaHasta, o superposición de horarios.
