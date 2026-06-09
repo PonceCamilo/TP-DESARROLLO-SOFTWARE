@@ -8,7 +8,12 @@ const Navbar = ({ preseleccion, onMenuClick }) => {
   const navigate = useNavigate();
 
   const irAPreseleccion = () => {
-    navigate('/preseleccion');
+    navigate('/app/preseleccion');
+  };
+
+  const handleLogout = () => {
+    // En una aplicación real, aquí también limpiarías el estado de autenticación (tokens, etc.)
+    navigate('/'); // Redirige a la página de login
   };
 
   return (
@@ -28,22 +33,22 @@ const Navbar = ({ preseleccion, onMenuClick }) => {
         {/* en moviles esta sección no se ve*/}
         <div className="navbar-section center">
           <span className="nav-link-item">Nuestros Médicos</span>
-          <Link to="/sedes" className="nav-link-item" style={{ textDecoration: 'none' }}>
+          <Link to="/app/sedes" className="nav-link-item" style={{ textDecoration: 'none' }}>
             Nuestras Sedes
           </Link>
         </div>
 
         <div className="navbar-section right">
-          <button className="nav-icon-btn">
+          <button className="nav-icon-btn" title="Notificaciones">
             <FaBell color="white" size={20} />
           </button>
-          <button className="nav-icon-btn cart-btn" onClick={irAPreseleccion}>
+          <button className="nav-icon-btn cart-btn" onClick={irAPreseleccion} title="Turnos preseleccionados">
             <FaCalendarCheck color="white" size={20} />
             {preseleccion.length > 0 && (
               <span className="cart-count">{preseleccion.length}</span>
             )}
           </button>
-          <button className="nav-icon-btn">
+          <button className="nav-icon-btn" onClick={handleLogout} title="Cerrar sesión">
             <FaSignOutAlt color="white" size={20} />
           </button>
         </div>
