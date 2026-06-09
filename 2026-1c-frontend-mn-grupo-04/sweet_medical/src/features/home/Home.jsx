@@ -44,17 +44,17 @@ const Home = () => {
       <section className="home-section">
         <h3 className="home-section-title">¿Qué necesitás hoy?</h3>
         <div className="acciones-grid">
-          <div className="accion-card" onClick={() => navigate('/busqueda')}>
+          <div className="accion-card" onClick={() => navigate('/app/busqueda')}>
             <FaCalendarPlus className="accion-icon" />
             <span className="accion-label">Sacar un Turno</span>
             <span className="accion-arrow">›</span>
           </div>
-          <div className="accion-card" onClick={() => navigate('/mis-turnos')}>
+          <div className="accion-card" onClick={() => navigate('/app/mis-turnos')}>
             <FaClipboardList className="accion-icon" />
             <span className="accion-label">Mis Turnos</span>
             <span className="accion-arrow">›</span>
           </div>
-          <div className="accion-card" onClick={() => navigate('/busqueda')}>
+          <div className="accion-card" onClick={() => navigate('/app/busqueda')}>
             <FaSearch className="accion-icon" />
             <span className="accion-label">Buscar Médico</span>
             <span className="accion-arrow">›</span>
