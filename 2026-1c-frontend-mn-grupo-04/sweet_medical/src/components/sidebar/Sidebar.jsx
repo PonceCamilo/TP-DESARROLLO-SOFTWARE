@@ -127,7 +127,15 @@ const Sidebar = ({ isOpen, onClose }) => {
           </nav>
 
           <div className="sidebar-footer">
-            <img src="/cuervo.png" alt="Sweet Medical" className="sidebar-footer-logo" />
+            <a 
+              href="https://sanlorenzo.com.ar/asociate" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="easter-egg-link"
+              title="¡Vamos Ciclón!"
+            >
+              <img src="/cuervo.png" alt="Sweet Medical" className="sidebar-footer-logo" />
+            </a>
           </div>
         </aside>
       </>
