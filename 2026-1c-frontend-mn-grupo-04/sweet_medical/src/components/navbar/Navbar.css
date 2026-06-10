@@ -71,6 +71,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 1px solid var(--primary-red);
 }
 
 .brand-container {
@@ -82,6 +83,35 @@
 .brand-logo {
   height: 2.5rem;
 }
+
+/* --- Animaciones de Notificación --- */
+.bell-ringing {
+  animation: ring 2s 0.5s ease-out; /* Inicia después de 0.5s */
+  transform-origin: top center;
+}
+
+@keyframes ring {
+  0% { transform: rotate(0); }
+  5% { transform: rotate(15deg); }
+  10% { transform: rotate(-15deg); }
+  15% { transform: rotate(10deg); }
+  20% { transform: rotate(-10deg); }
+  25% { transform: rotate(5deg); }
+  30% { transform: rotate(-5deg); }
+  35% { transform: rotate(0); }
+  100% { transform: rotate(0); }
+}
+
+.cart-count.animated-pop {
+  animation: pop 0.5s 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; /* Inicia después de 0.2s */
+}
+
+@keyframes pop {
+  0% { transform: scale(0); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+
 /* --- Estilos Responsivos para Navbar --- */
 .hamburger-btn {
   display: none;
