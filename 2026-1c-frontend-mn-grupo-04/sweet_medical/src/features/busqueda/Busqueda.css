@@ -203,3 +203,63 @@
   border-color: var(--primary-red);
   border-width: 2px;
 }
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-bottom: 2rem;
+}
+
+.paginacion-btn {
+  background-color: #B01C2E;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.paginacion-btn:hover:not(:disabled) {
+  background-color: #8e1624;
+}
+
+.paginacion-btn:disabled {
+  background-color: #d9a0a7;
+  cursor: not-allowed;
+}
+
+.paginacion-info {
+  font-size: 0.9rem;
+  color: #444;
+}
+
+.error-busqueda {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background-color: #fdecea;
+  border: 1px solid #f5c2c7;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-top: 1rem;
+  color: #842029;
+}
+
+.error-icono {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.error-detalle {
+  font-size: 0.9rem;
+  margin: 0;
+}
