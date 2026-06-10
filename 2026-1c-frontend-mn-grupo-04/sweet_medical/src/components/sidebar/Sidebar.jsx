@@ -74,8 +74,6 @@ const Sidebar = ({ isOpen, onClose }) => {
 
   const menuItems = usuario?.rol === 'MEDICO' ? menuItemsMedico : menuItemsPaciente;
 
-
-
   const avatarLetra = usuario?.nombre ? usuario.nombre.charAt(0).toUpperCase() : '?';
   const subtitulo = usuario?.rol === 'MEDICO' ? "Médico" : usuario?.plan;
 
@@ -127,7 +125,6 @@ const Sidebar = ({ isOpen, onClose }) => {
               );
             })}
           </nav>
-
 
           <div className="sidebar-footer">
             <img src="/cuervo.png" alt="Sweet Medical" className="sidebar-footer-logo" />

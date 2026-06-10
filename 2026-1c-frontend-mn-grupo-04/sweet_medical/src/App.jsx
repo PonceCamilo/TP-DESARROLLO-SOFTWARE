@@ -15,6 +15,7 @@ import SedesMedico from './features/sedesMedico/SedesMedico.jsx';
 import ServiciosMedico from './features/serviciosMedico/ServiciosMedico.jsx';
 import Historial from './features/historial/Historial.jsx';
 import Login from './features/login/Login.jsx';
+import MiPlan from './features/miPlan/MiPlan.jsx';
 import HistorialMedico from './features/historialMedico/HistorialMedico.jsx';
 import HistorialPacientes from './features/historialPacientes/HistorialPacientes.jsx';
 import Disponibilidades from './features/disponibilidades/Disponibilidades.jsx';
@@ -53,6 +54,7 @@ function App() {
               <Route path="mis-turnos" element={<MisTurnos />} />
               <Route path="sedes" element={<Sedes />} />
               <Route path="historial" element={<Historial />} />
+              <Route path="mi-plan" element={<MiPlan />} />
               <Route path="nuestros-medicos" element={<NuestrosMedicos />} />
             </Route>
 
