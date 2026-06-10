@@ -100,6 +100,10 @@ export class ServiciosService {
                     .then(eliminado => {return this.toDTO(eliminado)})
     }
 
+    obtenerPracticaPorId(idPractica) {
+        return this.serviciosRepository.obtenerPracticaPorId(idPractica)
+    }
+
     static instance() {
         this._instance ||= new this()
         return this._instance

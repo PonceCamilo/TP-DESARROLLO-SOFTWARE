@@ -17,6 +17,9 @@ export class SedesService {
         }
     }
 
+    obtenerSedes() {
+        return this.sedesRepository.obtenerSedes();
+    }
 
     crearSede(data) {
         return this.sedesRepository.crearSede(data).then(nueva => {

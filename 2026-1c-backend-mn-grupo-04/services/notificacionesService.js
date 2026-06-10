@@ -62,8 +62,8 @@ export class NotificacionesService {
             cambios.push(`cambiar el estado del turno a ${data.estado}`)
         }
 
-        if (data.fechaHora) {
-            cambios.push(`cambiar la fecha y horario a ${data.fechaHora}`)
+        if (data.fechaHoraInicio) {
+            cambios.push(`cambiar la fecha y horario a ${data.fechaHoraInicio}`)
         }
 
         if (data.sede) {
@@ -79,7 +79,7 @@ export class NotificacionesService {
 
     generarMensajeReservaMedico(turno) {
 
-        return `Estimado médico, se le asignó un nuevo turno. Paciente: ${turno.paciente.nombre}. Fecha: ${turno.fechaHora}. Sede: ${turno.sede.nombre}.`
+        return `Estimado médico, se le asignó un nuevo turno. Paciente: ${turno.paciente.nombre}. Fecha: ${turno.fechaHoraInicio}. Sede: ${turno.sede.nombre}.`
     }
 
     generarMensajeReservaPaciente(turno) {
@@ -88,7 +88,12 @@ export class NotificacionesService {
     }
 
     generarMensajeCancelado(turno, motivo){
-        return `Se ha cancelado el turno del dia ${turno.fechaHora}, con el medico ${turno.medico.nombre}, en la sede ${turno.sede.nombre}. Motivo de cancelacion: ${motivo}`
+        return `Se ha cancelado el turno del dia ${turno.fechaHoraInicio}, con el medico ${turno.medico.nombre}, en la sede ${turno.sede.nombre}. Motivo de cancelacion: ${motivo}`
+    }
+
+
+    generarMensajeConfirmado(turno) {
+        return `Se ha confirmado el turno para la fecha ${turno.fechaHoraInicio} con el médico ${turno.medico.nombre}, para la práctica ${turno.practica.nombre}.`
     }
 
 
