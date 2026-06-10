@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { FaIdCard, FaSearch, FaInfoCircle, FaFilter } from 'react-icons/fa';
 import './MiPlan.css';
@@ -7,6 +7,16 @@ const MiPlan = () => {
     const { usuario } = useAuth();
     const [busqueda, setBusqueda] = useState('');
     const [filtroCobertura, setFiltroCobertura] = useState('todos');
+    const [cargando, setCargando] = useState(true); // Estado de carga
+
+    // Efecto para simular la carga de datos
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setCargando(false);
+        }, 800); // 800ms de retraso simulado
+
+        return () => clearTimeout(timer);
+    }, []);
 
     // Datos simulados del plan basados en el usuario logueado
     const planInfo = {
@@ -27,12 +37,49 @@ const MiPlan = () => {
         { nombre: 'Resonancia Magnética (RMN)', cobertura: 'Parcial (50%)', tipo: 'parcial', notas: 'Sujeto a auditoría médica previa (Demora 48hs).' }
     ];
 
-    // Filtrado interactivo en tiempo real (evita tener que apretar un botón "submit")
+    // Filtrado interactivo en tiempo real
     const practicasFiltradas = practicasMuestras.filter(p => {
         const coincideTexto = p.nombre.toLowerCase().includes(busqueda.toLowerCase());
         const coincideFiltro = filtroCobertura === 'todos' || p.tipo === filtroCobertura;
         return coincideTexto && coincideFiltro;
     });
+
+    if (cargando) {
+        return (
+            <div className="miplan-container">
+                <div className="miplan-header">
+                    <h2>Mi Plan y Cobertura</h2>
+                    <p className="miplan-subtitle">Consultá el estado de tu afiliación y las especificaciones de tu cobertura médica.</p>
+                </div>
+
+                <div className="miplan-grid">
+                    {/* SKELETON COLUMNA IZQUIERDA: Tarjeta Credencial */}
+                    <div className="miplan-card-section">
+                        <div className="skeleton-line" style={{ width: '40%', height: '1.2rem', marginBottom: '1.25rem' }}></div>
+                        <div className="skeleton-box" style={{ height: '220px', borderRadius: '16px', marginBottom: '1.5rem' }}></div>
+                        <div className="skeleton-box" style={{ height: '60px', borderRadius: '0 8px 8px 0' }}></div>
+                    </div>
+
+                    {/* SKELETON COLUMNA DERECHA: Buscador con Filtros y Listado Dinámico */}
+                    <div className="miplan-info-section">
+                        <div className="cobertura-search-card">
+                            <div className="skeleton-line" style={{ width: '60%', height: '1.2rem', marginBottom: '1rem' }}></div>
+                            <div className="skeleton-line" style={{ width: '80%', height: '0.85rem', marginBottom: '1.5rem' }}></div>
+                            
+                            {/* Input skeleton */}
+                            <div className="skeleton-box" style={{ height: '45px', borderRadius: '8px', marginBottom: '1.5rem' }}></div>
+
+                            <div className="practicas-list-container">
+                                {Array(4).fill(0).map((_, idx) => (
+                                    <div key={idx} className="skeleton-box" style={{ height: '80px', borderRadius: '8px', marginBottom: '0.75rem' }}></div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="miplan-container">
@@ -49,10 +96,12 @@ const MiPlan = () => {
                     <div className="digital-credential-card">
                         <div className="credential-top">
                             <div className="credential-logo-block">
-                                <img src="/assets/icon.png" alt="Logo" className="credential-mini-logo" />
+                                <div className="credential-logo-wrapper">
+                                    <img src="/icon.png" alt="Logo" className="credential-mini-logo" />
+                                </div>
                                 <span>Sweet Medical</span>
                             </div>
-                            <span className="credential-chip-icon"><FaIdCard size={24} /></span>
+                            <span className="credential-chip-icon"><FaIdCard size={28} /></span>
                         </div>
 
                         <div className="credential-body">
