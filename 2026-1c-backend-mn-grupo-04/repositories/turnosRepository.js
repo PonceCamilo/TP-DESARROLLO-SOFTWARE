@@ -37,7 +37,7 @@ export class TurnosRepository {
         }
 
         if (medico) {
-            query['medico.nombre'] = medico;
+            query['medico._id'] = medico;
         }
 
         if (especialidad) {
