@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { mockMedicos } from '../../mockdata/turnosData';
 import './NuestrosMedicos.css';
 
-export default function Medicos() {
+export default function NuestrosMedicos() {
     const [medicos, setMedicos] = useState([]);
     const [cargando, setCargando] = useState(true);
 
@@ -45,7 +45,6 @@ export default function Medicos() {
                             <div className="medico-info">
                                 <strong>Disponibilidad:</strong> {medico.disponibilidad.join(', ')}
                             </div>
-                            <button className="btn-ver-agenda">Ver Agenda</button>
                         </div>
                     ))}
                 </div>
