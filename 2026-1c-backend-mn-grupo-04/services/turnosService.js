@@ -46,7 +46,8 @@ export class TurnosService{
             practica: turno.practica,
             paciente: turno.paciente,
             costo: turno.costo,
-            historialEstados: turno.historialEstados
+            historialEstados: turno.historialEstados,
+            tipoCobertura : turno.tipoCobertura ? turno.tipoCobertura : null
         }
     }
 
