@@ -35,7 +35,9 @@ const Navbar = ({ preseleccion, onMenuClick }) => {
             </Link>
           </div>
           <div className="navbar-section center">
-            <span className="nav-link-item">Nuestros Médicos</span>
+            <Link to={`${homeRuta}/nuestros-medicos`} className="nav-link-item" style={{ textDecoration: 'none' }}>
+              Nuestros Médicos
+            </Link>
             <Link to="/app/sedes" className="nav-link-item" style={{ textDecoration: 'none' }}>
               Nuestras Sedes
             </Link>
