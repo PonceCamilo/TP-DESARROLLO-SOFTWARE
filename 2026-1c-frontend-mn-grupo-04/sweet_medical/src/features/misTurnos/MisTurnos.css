@@ -55,9 +55,9 @@
     width: 5px;
 }
 
-.turno-card.status-reservado::before { background-color: #3182ce; } /* Azul Informativo */
-.turno-card.status-realizado::before { background-color: var(--success-green, #38a169); } /* Verde Éxito */
-.turno-card.status-cancelado::before { background-color: var(--primary-red); } /* Rojo Alerta/Anulado */
+.turno-card.status-reservado::before { background-color: #3182ce; }
+.turno-card.status-realizado::before { background-color: var(--success-green, #38a169); }
+.turno-card.status-cancelado::before { background-color: var(--primary-red); }
 
 .turno-card-body {
     flex: 1;
@@ -156,7 +156,7 @@
 }
 
 .action-btn:active {
-    transform: scale(0.97); /* Efecto Click/Hundimiento */
+    transform: scale(0.97);
 }
 
 /* --- Efecto Esqueleto (Skeleton Screen) --- */
@@ -366,5 +366,5 @@
 .modal-actions button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    transform: none !important; /* Evita el efecto hover/active */
+    transform: none !important;
 }

@@ -105,22 +105,22 @@
 }
 /* --- Estilos Responsivos para Sidebar --- */
 .sidebar-overlay {
-  display: none; /* Oculto por defecto */
+  display: none;
 }
 
 @media (max-width: 768px) {
   .sidebar {
-    position: fixed; /* Se superpone al contenido */
+    position: fixed;
     left: 0;
     top: 0;
     height: 100%;
     z-index: 200;
-    transform: translateX(-100%); /* Oculto fuera de la pantalla */
+    transform: translateX(-100%);
     transition: transform 0.3s ease-in-out;
   }
 
   .sidebar.open {
-    transform: translateX(0); /* Se desliza a su posición visible */
+    transform: translateX(0);
   }
 
   .sidebar-overlay {
@@ -133,13 +133,13 @@
     background-color: rgba(0, 0, 0, 0.4);
     z-index: 199;
     opacity: 0;
-    pointer-events: none; /* No se puede hacer clic cuando está oculto */
+    pointer-events: none;
     transition: opacity 0.3s ease-in-out;
   }
 
   .sidebar-overlay.open {
     opacity: 1;
-    pointer-events: auto; /* Se puede hacer clic para cerrar */
+    pointer-events: auto;
   }
 }
 
