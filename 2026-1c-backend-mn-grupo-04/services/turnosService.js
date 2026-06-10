@@ -45,23 +45,29 @@ export class TurnosService{
             // Compatibilidad: devolver motivoCancelacion preferentemente, si existe usar tambien 'motivo' antiguo
             motivoCancelacion: (turno.motivoCancelacion || turno.motivo) || null,
             sede: (function(s) {
-                // Si la sede está poblada con nombre/direccion, devolverla tal cual
-                if (!s) return s
-                if (s.nombre) return s
-                // Si la sede viene como un ObjectId serializado (buffer), convertirlo a hex string
+                if (!s) return null;
+                if (typeof s === 'string') return { _id: s };
+                // Si es el subdocumento poblado con nombre/direccion, devolver tal cual
+                if (s.nombre) return s;
+                // Si viene como Buffer { type: 'Buffer', data: [...] }
                 if (s.buffer && Array.isArray(s.buffer.data)) {
                     try {
                         const buf = Buffer.from(s.buffer.data);
-                        return { _id: buf.toString('hex') }
+                        const hex = buf.toString('hex');
+                        return { _id: hex };
                     } catch (e) {
-                        return {}
+                        return { _id: null };
                     }
                 }
-                // Si tiene _id como objeto, convertir a string
-                if (s._id) {
-                    try { return { _id: s._id.toString() } } catch (e) { return { _id: s._id } }
+                // Si tiene _id (ObjectId u objeto), intentar convertir a string
+                const candidate = s._id || s;
+                try {
+                    const str = candidate.toString();
+                    if (/^[0-9a-fA-F]{24}$/.test(str)) return { _id: str };
+                    return { _id: str };
+                } catch (e) {
+                    return { _id: null };
                 }
-                return s
             })(turno.sede)
         }
     }

@@ -1,6 +1,7 @@
 import {EstadoTurno} from "../enums/estadoTurno.js";
 import { TurnoModel } from "../schemas/turnoSchema.js";
 import { PacienteModel } from "../schemas/pacienteSchema.js";
+import { SedeModel } from "../schemas/sedeSchema.js";
 
 export class TurnosRepository {
 
@@ -59,12 +60,37 @@ export class TurnosRepository {
         return Promise.all([
             this.model.find(query).skip(skip).limit(limit).lean(),
             this.model.countDocuments(query)
-        ]).then(([data, total]) => ({
-            data,
-            total,
-            page,
-            totalPages: Math.ceil(total / limit)
-        }));
+        ]).then(async ([data, total]) => {
+            // Intentar popular la sede si en los documentos está como ObjectId/Buffer
+            const dataPopulated = await Promise.all(data.map(async turno => {
+                if (turno.sede && !turno.sede.nombre) {
+                    // intentar derivar un id desde el objeto
+                    let id = null;
+                    if (turno.sede._id) id = turno.sede._id;
+                    else if (turno.sede.buffer && Array.isArray(turno.sede.buffer.data)) {
+                        try { id = Buffer.from(turno.sede.buffer.data).toString('hex') } catch (e) { id = null }
+                    } else if (typeof turno.sede === 'string') id = turno.sede;
+
+                    if (id) {
+                        try {
+                            const sedeDoc = await SedeModel.findById(id).lean();
+                            if (sedeDoc) turno.sede = sedeDoc;
+                            else turno.sede = { _id: id };
+                        } catch (e) {
+                            turno.sede = { _id: id };
+                        }
+                    }
+                }
+                return turno;
+            }));
+
+            return {
+                data: dataPopulated,
+                total,
+                page,
+                totalPages: Math.ceil(total / limit)
+            };
+        });
     }
 
     crearNuevoTurno(data){
@@ -86,7 +112,30 @@ export class TurnosRepository {
     obtenerTurnoPorId(idTurno) {
         //const query = {_id: idTurno}
 
-        return this.model.findById(idTurno)
+        return this.model.findById(idTurno).then(async turno => {
+            if (!turno) return null;
+            // si sede es un id/objeto, intentar popular desde SedeModel
+            const t = turno.toObject ? turno.toObject() : { ...turno };
+            if (t.sede && !t.sede.nombre) {
+                let id = null;
+                if (t.sede._id) id = t.sede._id;
+                else if (t.sede.buffer && Array.isArray(t.sede.buffer.data)) {
+                    try { id = Buffer.from(t.sede.buffer.data).toString('hex') } catch (e) { id = null }
+                } else if (typeof t.sede === 'string') id = t.sede;
+
+                if (id) {
+                    try {
+                        const sedeDoc = await SedeModel.findById(id).lean();
+                        if (sedeDoc) t.sede = sedeDoc;
+                        else t.sede = { _id: id };
+                    } catch (e) {
+                        t.sede = { _id: id };
+                    }
+                }
+            }
+
+            return t;
+        })
     }
     /**
      * Elimina todos los documentos de la colección de turnos.
