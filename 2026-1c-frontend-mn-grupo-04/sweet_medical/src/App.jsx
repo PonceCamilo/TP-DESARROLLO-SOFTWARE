@@ -13,6 +13,7 @@ import Sedes from './features/sedes/Sedes.jsx';
 import Historial from './features/historial/Historial.jsx';
 import Login from './features/login/Login.jsx';
 import MiPlan from './features/miPlan/MiPlan.jsx';
+import HistorialMedico from './features/historialMedico/HistorialMedico.jsx';
 
 const theme = createTheme({
   palette: {

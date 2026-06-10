@@ -105,22 +105,22 @@
 }
 /* --- Estilos Responsivos para Sidebar --- */
 .sidebar-overlay {
-  display: none;
+  display: none; /* Oculto por defecto */
 }
 
 @media (max-width: 768px) {
   .sidebar {
-    position: fixed;
+    position: fixed; /* Se superpone al contenido */
     left: 0;
     top: 0;
     height: 100%;
     z-index: 200;
-    transform: translateX(-100%);
+    transform: translateX(-100%); /* Oculto fuera de la pantalla */
     transition: transform 0.3s ease-in-out;
   }
 
   .sidebar.open {
-    transform: translateX(0);
+    transform: translateX(0); /* Se desliza a su posición visible */
   }
 
   .sidebar-overlay {
@@ -133,13 +133,22 @@
     background-color: rgba(0, 0, 0, 0.4);
     z-index: 199;
     opacity: 0;
-    pointer-events: none;
+    pointer-events: none; /* No se puede hacer clic cuando está oculto */
     transition: opacity 0.3s ease-in-out;
   }
 
   .sidebar-overlay.open {
     opacity: 1;
-    pointer-events: auto;
+    pointer-events: auto; /* Se puede hacer clic para cerrar */
   }
 }
 
+.sidebar-mobile-only {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .sidebar-mobile-only {
+    display: block;
+  }
+}

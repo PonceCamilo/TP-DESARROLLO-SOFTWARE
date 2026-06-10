@@ -1,9 +1,10 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  FaHome, FaIdCard, FaCalendarAlt, FaUserMd,
+  FaHome, FaIdCard, FaCalendarAlt,
   FaStethoscope, FaClipboardList, FaSearch,
-  FaCalendarCheck, FaUserInjured
+  FaCalendarCheck, FaUserInjured, FaHistory,
+  FaClock,FaHospital, FaMapMarkerAlt, FaUserMd
 } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import './Sidebar.css';
@@ -25,12 +26,13 @@ const menuItemsPaciente = [
     ]
   },
   {
-    section: 'INSTITUCIONAL',
+    section: 'INSTITUCIÓN',
+    mobileOnly: true,
     items: [
       { label: 'Nuestros Médicos', icon: <FaUserMd />, path: '/app/medicos' },
-      { label: 'Nuestras Sedes', icon: <FaStethoscope />, path: '/app/sedes' },
+      { label: 'Nuestras Sedes', icon: <FaMapMarkerAlt />, path: '/app/sedes' },
     ]
-  }
+  },
 ];
 
 const menuItemsMedico = [
@@ -42,15 +44,26 @@ const menuItemsMedico = [
     ]
   },
   {
-    section: 'PACIENTES',
+    section: 'HISTORIAL',
     items: [
-      { label: 'Historial de Pacientes', icon: <FaUserInjured />, path: '/app/medico/historial' },
+      { label: 'Historial de Turnos', icon: <FaHistory />, path: '/app/medico/historial' },
+      { label: 'Historial de Pacientes', icon: <FaUserInjured />, path: '/app/medico/historial-pacientes' },
     ]
   },
   {
-    section: 'CONFIGURACIÓN',
+    section: 'GESTIÓN MÉDICA',
     items: [
-      { label: 'Mis Sedes', icon: <FaStethoscope />, path: '/app/medico/sedes' },
+      { label: 'Disponibilidades', icon: <FaClock />, path: '/app/medico/disponibilidades' },
+      { label: 'Servicios', icon: <FaStethoscope />, path: '/app/medico/servicios' },
+      { label: 'Mis Sedes', icon: <FaHospital />, path: '/app/medico/sedes' },
+    ]
+  },
+  {
+    section: 'INSTITUCIÓN',
+    mobileOnly: true,
+    items: [
+      { label: 'Nuestros Médicos', icon: <FaUserMd />, path: '/app/medicos' },
+      { label: 'Nuestras Sedes', icon: <FaMapMarkerAlt />, path: '/app/sedes' },
     ]
   },
 ];
@@ -59,10 +72,12 @@ const Sidebar = ({ isOpen, onClose }) => {
   const location = useLocation();
   const { usuario } = useAuth();
 
-  const menuItems = usuario?.rol === 'medico' ? menuItemsMedico : menuItemsPaciente;
+  const menuItems = usuario?.rol === 'MEDICO' ? menuItemsMedico : menuItemsPaciente;
+
+
 
   const avatarLetra = usuario?.nombre ? usuario.nombre.charAt(0).toUpperCase() : '?';
-  const subtitulo = usuario?.rol === 'medico' ? usuario.especialidad : usuario?.plan;
+  const subtitulo = usuario?.rol === 'MEDICO' ? "Médico" : usuario?.plan;
 
   return (
       <>
@@ -83,7 +98,7 @@ const Sidebar = ({ isOpen, onClose }) => {
             {menuItems.map((item, idx) => {
               if (item.section) {
                 return (
-                    <div key={idx}>
+                    <div key={idx} className={item.mobileOnly ? 'sidebar-mobile-only' : ''}>
                       <p className="sidebar-section-label">{item.section}</p>
                       {item.items.map((sub, subIdx) => (
                           <Link
@@ -112,6 +127,7 @@ const Sidebar = ({ isOpen, onClose }) => {
               );
             })}
           </nav>
+
 
           <div className="sidebar-footer">
             <img src="/cuervo.png" alt="Sweet Medical" className="sidebar-footer-logo" />

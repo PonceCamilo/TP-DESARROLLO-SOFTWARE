@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FaBars, FaBell, FaCalendarCheck, FaSignOutAlt, FaUserMd, FaHospital } from 'react-icons/fa';
+import { FaBars, FaBell, FaCalendarCheck, FaSignOutAlt } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import './Navbar.css';
 import '../../index.css';
@@ -9,7 +9,7 @@ const Navbar = ({ preseleccion, onMenuClick }) => {
   const navigate = useNavigate();
   const { usuario, logout } = useAuth();
 
-  const homeRuta = usuario?.rol === 'medico' ? '/app/medico' : '/app';
+  const homeRuta = usuario?.rol === 'MEDICO' ? '/app/medico' : '/app';
 
   const irAPreseleccion = () => {
     navigate('/app/preseleccion');
@@ -34,6 +34,7 @@ const Navbar = ({ preseleccion, onMenuClick }) => {
               </div>
             </Link>
           </div>
+          {/* en moviles esta sección no se ve*/}
           <div className="navbar-section center">
             <span className="nav-link-item">Nuestros Médicos</span>
             <Link to="/app/sedes" className="nav-link-item" style={{ textDecoration: 'none' }}>
@@ -45,12 +46,14 @@ const Navbar = ({ preseleccion, onMenuClick }) => {
             <button className="nav-icon-btn" title="Notificaciones">
               <FaBell color="white" size={20} />
             </button>
-            <button className="nav-icon-btn cart-btn" onClick={irAPreseleccion} title="Turnos preseleccionados">
-              <FaCalendarCheck color="white" size={20} />
-              {preseleccion.length > 0 && (
-                  <span className="cart-count">{preseleccion.length}</span>
-              )}
-            </button>
+            {usuario?.rol !== 'MEDICO' && (
+                <button className="nav-icon-btn cart-btn" onClick={irAPreseleccion} title="Turnos preseleccionados">
+                  <FaCalendarCheck color="white" size={20} />
+                  {preseleccion.length > 0 && (
+                      <span className="cart-count">{preseleccion.length}</span>
+                  )}
+                </button>
+            )}
             <button className="nav-icon-btn" onClick={handleLogout} title="Cerrar sesión">
               <FaSignOutAlt color="white" size={20} />
             </button>
