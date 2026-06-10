@@ -10,10 +10,10 @@ export class Plan {
 
     obtenerCoberturaSegunServicio(servicio) {
         const cobertura = this.coberturasServicios.find(cobertura => {
-            return String(cobertura.toObject().servicio) === String(servicio?._id);
+            return String(cobertura.toObject().servicioId._id) === String(servicio?._id);
         });
         if (!cobertura) {
-            throw new PlanCoberturaNotFoundError(this.id, servicio._id);
+            throw new PlanCoberturaNotFoundError(this.nombre, servicio.nombre);
         }
 
         return cobertura;

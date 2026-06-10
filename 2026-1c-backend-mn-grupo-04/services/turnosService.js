@@ -14,6 +14,9 @@ import {MedicosService} from "./medicosService.js";
 import {ServiciosService} from "./serviciosService.js";
 import {NivelDeCobertura} from "../enums/nivelDeCobertura.js";
 import {CambioEstadoTurno} from "../models/CambioEstadoTurno.js";
+import {threadId} from "node:worker_threads";
+import {PacienteNotFoundError} from "../errors/pacientesErrors.js";
+import {PracticaNotFoundError} from "../errors/serviciosErrors.js";
 
 export class TurnosService{
 
@@ -50,11 +53,12 @@ export class TurnosService{
 
     obtenerTurnos(filtros, page = 1, limit = 5) {
        if(filtros.pacienteId && (filtros.estado === "DISPONIBLE") && filtros.practicaId) {
-
            const { practicaId, pacienteId, ...restoFiltros } = filtros;
 
            return this.pacientesService.obtenerPacientePorId(pacienteId).then(paciente => {
+               if (!paciente) throw new PacienteNotFoundError(pacienteId)
                return this.serviciosService.obtenerPracticaPorId(practicaId).then(practica => {
+                   if (!practica) throw new PracticaNotFoundError(practicaId)
                    return this.turnosRepository.obtenerTurnos(restoFiltros, page, limit).then(({ data, total, page, totalPages }) => ({
                        data: this.turnosBuscadosSegunPaciente(paciente, data, practica).map(turno => this.toDTO(turno)),
                        total,
@@ -226,6 +230,7 @@ export class TurnosService{
 
             turno.paciente = paciente
             turno.practica = practicaEspecifica
+            turno.tipoCobertura = cobertura.nivelCobertura
 
             return turno
         })
