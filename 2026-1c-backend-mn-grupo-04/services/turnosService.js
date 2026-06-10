@@ -134,13 +134,6 @@ export class TurnosService{
     reservarTurno(data, usuario) {
         this.turnosValidator.validarCamposReservaTurnos(data);
         data.turno.estado = data.estado;
-        data.turno.paciente = this.pacientesService.obtenerPacientes().then(pacientes => {
-            const paciente = pacientes.find(p => p.usuario === usuario.nombreUsuario)
-            if (!paciente) {
-                throw new ParametrosInvalidosError("El usuario no corresponde a un paciente válido")
-            }
-            return paciente
-        })
 
         const cambioEstadoTurno = new CambioEstadoTurno(new Date(), data.estado, usuario.nombreUsuario, "Reservación paciente : " + usuario.nombreUsuario)
 

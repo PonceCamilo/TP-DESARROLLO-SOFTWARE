@@ -59,8 +59,8 @@ export class TurnoNoDisponibleError extends TurnoError {
 }
 
 export class TurnoNoReservadoError extends TurnoError {
-    constructor(estado){
-        super(409, 'no es posible realizar un turno con el estado ' + estado);
+    constructor(motivo){
+        super(409, 'No es posible reservar el turno deebido a: ' + motivo);
     }
 }
 
