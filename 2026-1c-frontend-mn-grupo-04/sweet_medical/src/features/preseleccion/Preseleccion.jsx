@@ -41,7 +41,7 @@ const Preseleccion = ({ preseleccion, quitarDePreseleccion, limpiarPreseleccion 
   return (
     <div className="preseleccion-container">
       <div className="preseleccion-header">
-        <button className="btn-volver" onClick={() => navigate('/busqueda')}>
+        <button className="btn-volver" onClick={() => navigate('/app/busqueda')}>
           <FaArrowLeft /> Seguir buscando
         </button>
         <h2 className="preseleccion-titulo">
@@ -53,7 +53,7 @@ const Preseleccion = ({ preseleccion, quitarDePreseleccion, limpiarPreseleccion 
       {preseleccion.length === 0 ? (
         <div className="preseleccion-vacia">
           <p>No tenés turnos preseleccionados.</p>
-          <button className="btn-ir-busqueda" onClick={() => navigate('/busqueda')}>
+          <button className="btn-ir-busqueda" onClick={() => navigate('/app/busqueda')}>
             Buscar turnos
           </button>
         </div>

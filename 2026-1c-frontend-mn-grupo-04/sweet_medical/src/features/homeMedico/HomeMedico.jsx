@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaCalendarCheck, FaUserInjured, FaClock, FaStethoscope } from 'react-icons/fa';
+import { FaCalendarCheck, FaUserInjured, FaClock } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import { mockTurnosDisponibles } from '../../mockdata/turnosData.js';
 import './HomeMedico.css';
@@ -79,17 +79,17 @@ const HomeMedico = () => {
                 <div className="acciones-medico-grid">
                     <div className="accion-medico-card" onClick={() => navigate('/app/medico/mis-turnos')}>
                         <FaCalendarCheck className="accion-medico-icon" />
-                        <span className="accion-medico-label">Ver Mis Turnos</span>
+                        <span className="accion-medico-label">Mis Turnos</span>
                         <span className="accion-medico-arrow">›</span>
                     </div>
-                    <div className="accion-medico-card" onClick={() => navigate('/app/historial')}>
+                    <div className="accion-medico-card" onClick={() => navigate('/app/medico/historial-pacientes')}>
                         <FaUserInjured className="accion-medico-icon" />
                         <span className="accion-medico-label">Historial de Pacientes</span>
                         <span className="accion-medico-arrow">›</span>
                     </div>
-                    <div className="accion-medico-card" onClick={() => navigate('/app/sedes')}>
-                        <FaStethoscope className="accion-medico-icon" />
-                        <span className="accion-medico-label">Mis Sedes</span>
+                    <div className="accion-medico-card" onClick={() => navigate('/app/medico/disponibilidades')}>
+                        <FaClock className="accion-medico-icon" />
+                        <span className="accion-medico-label">Mis Disponibilidades</span>
                         <span className="accion-medico-arrow">›</span>
                     </div>
                 </div>

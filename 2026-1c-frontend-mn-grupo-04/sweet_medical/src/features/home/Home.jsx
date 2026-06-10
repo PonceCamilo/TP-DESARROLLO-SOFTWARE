@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaCalendarPlus, FaSearch, FaClipboardList } from 'react-icons/fa';
+import { FaCalendarPlus, FaIdCard, FaClipboardList } from 'react-icons/fa';
 import { mockTurnosPaciente } from '../../mockdata/turnosData.js';
 import './Home.css';
 import {useAuth} from "../../context/AuthContext";
@@ -56,9 +56,9 @@ const Home = () => {
             <span className="accion-label">Mis Turnos</span>
             <span className="accion-arrow">›</span>
           </div>
-          <div className="accion-card" onClick={() => navigate('/app/busqueda')}>
-            <FaSearch className="accion-icon" />
-            <span className="accion-label">Buscar Médico</span>
+          <div className="accion-card" onClick={() => navigate('/app/mi-plan')}>
+            <FaIdCard className="accion-icon" />
+            <span className="accion-label">Mi Plan</span>
             <span className="accion-arrow">›</span>
           </div>
         </div>
