@@ -1,10 +1,18 @@
+// Importamos las imágenes locales de los médicos
+import imgMartinGonzalez from '../assets/martin-gonzalez.jpeg';
+import imgLauraFernandez from '../assets/laura-fernandez.png';
+import imgRicardoSosa from '../assets/ricardo-sosa.jpg';
+import imgAnaPereyra from '../assets/ana-pereyra.jpg';
+import imgPabloRuiz from '../assets/pablo-ruiz.webp';
+import imgValeriaLopez from '../assets/valeria-lopez.jpeg';
+
 export const mockMedicos = [
   {
     id: 1,
     nombre: 'Dr. Martín González',
     especialidad: 'Cardiología',
     sede: 'Sede Centro',
-    imagen: 'https://i.pravatar.cc/150?img=11',
+    imagen: imgMartinGonzalez,
     disponibilidad: ['Lunes', 'Miércoles', 'Viernes'],
   },
   {
@@ -12,7 +20,7 @@ export const mockMedicos = [
     nombre: 'Dra. Laura Fernández',
     especialidad: 'Pediatría',
     sede: 'Sede Palermo',
-    imagen: 'https://i.pravatar.cc/150?img=5',
+    imagen: imgLauraFernandez,
     disponibilidad: ['Martes', 'Jueves'],
   },
   {
@@ -20,7 +28,7 @@ export const mockMedicos = [
     nombre: 'Dr. Ricardo Sosa',
     especialidad: 'Clínica Médica',
     sede: 'Sede Belgrano',
-    imagen: 'https://i.pravatar.cc/150?img=12',
+    imagen: imgRicardoSosa,
     disponibilidad: ['Lunes', 'Martes', 'Jueves'],
   },
   {
@@ -28,7 +36,7 @@ export const mockMedicos = [
     nombre: 'Dra. Ana Pereyra',
     especialidad: 'Dermatología',
     sede: 'Sede Centro',
-    imagen: 'https://i.pravatar.cc/150?img=9',
+    imagen: imgAnaPereyra,
     disponibilidad: ['Miércoles', 'Viernes'],
   },
   {
@@ -36,7 +44,7 @@ export const mockMedicos = [
     nombre: 'Dr. Pablo Ruiz',
     especialidad: 'Traumatología',
     sede: 'Sede Palermo',
-    imagen: 'https://i.pravatar.cc/150?img=15',
+    imagen: imgPabloRuiz,
     disponibilidad: ['Lunes', 'Viernes'],
   },
   {
@@ -44,7 +52,7 @@ export const mockMedicos = [
     nombre: 'Dra. Valeria López',
     especialidad: 'Ginecología',
     sede: 'Sede Belgrano',
-    imagen: 'https://i.pravatar.cc/150?img=20',
+    imagen: imgValeriaLopez,
     disponibilidad: ['Martes', 'Miércoles', 'Viernes'],
   },
 ];
@@ -180,8 +188,51 @@ export const especialidades = [
 
 export const sedes = ['Sede Centro', 'Sede Palermo', 'Sede Belgrano'];
 
-// Simula delay de red
+
 export const getTurnosDisponibles = () =>
-  new Promise((resolve) => {
-    setTimeout(() => resolve(mockTurnosDisponibles), 800);
-  });
+    new Promise((resolve) => {
+      setTimeout(() => resolve(mockTurnosDisponibles), 800);
+    });
+
+
+export const mockTurnosMedico = [
+  {
+    id: 301,
+    medicoId: 1,
+    paciente: { id: 10, nombre: 'Carlos Ramírez', dni: '32.541.890' },
+    especialidad: 'Cardiología',
+    practica: 'Consulta general',
+    sede: 'Sede Centro',
+    fecha: '2026-06-10',
+    hora: '09:00',
+    estadoReal: 'RESERVADO',
+  },
+  {
+    id: 302,
+    medicoId: 1,
+    paciente: { id: 11, nombre: 'María Suárez', dni: '28.774.321' },
+    especialidad: 'Cardiología',
+    practica: 'Electrocardiograma',
+    sede: 'Sede Centro',
+    fecha: '2026-06-10',
+    hora: '10:00',
+    estadoReal: 'RESERVADO',
+  },
+  {
+    id: 303,
+    medicoId: 1,
+    paciente: { id: 12, nombre: 'Jorge Álvarez', dni: '40.112.567' },
+    especialidad: 'Cardiología',
+    practica: 'Control post-operatorio',
+    sede: 'Sede Centro',
+    fecha: '2026-06-12',
+    hora: '11:30',
+    estadoReal: 'RESERVADO',
+  },
+];
+
+
+export const getTurnosMedico = () =>
+    new Promise((resolve) => {
+      setTimeout(() => resolve(mockTurnosMedico), 800);
+    });
