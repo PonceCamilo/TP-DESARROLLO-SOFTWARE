@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FaCalendarPlus, FaSearch, FaClipboardList } from 'react-icons/fa';
 import { mockTurnosPaciente } from '../../mockdata/turnosData.js';
 import './Home.css';
+import {useAuth} from "../../context/AuthContext";
 
 const formatFecha = (fechaStr) => {
   const fecha = new Date(fechaStr + 'T00:00:00');
@@ -15,10 +16,11 @@ const formatFecha = (fechaStr) => {
 
 const Home = () => {
   const navigate = useNavigate();
+  const { usuario } = useAuth();
 
   return (
     <div className="home-container">
-      <h2 className="home-greeting">¡Bienvenido/a!</h2>
+      <h2 className="home-greeting">¡Bienvenido/a!, {usuario?.nombre}!</h2>
 
       <section className="home-section">
         <h3 className="home-section-title">Agenda</h3>

@@ -10,8 +10,8 @@ export default function Login() {
     const [view, setView] = useState('login');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
-    const [dni, setDni] = useState('12345678');
-    const [password, setPassword] = useState('password');
+    const [dni, setDni] = useState('');
+    const [password, setPassword] = useState('');
 
     const handleLogin = (e) => {
         e.preventDefault();
@@ -26,7 +26,7 @@ export default function Login() {
                 return;
             }
 
-            if (usuario.rol === 'medico') {
+            if (usuario.rol === 'MEDICO') {
                 navigate('/app/medico');
             } else {
                 navigate('/app');
@@ -48,6 +48,7 @@ export default function Login() {
                         type="text"
                         id="dni"
                         className="form-control"
+                        placeholder="Ej: 12345678"
                         value={dni}
                         onChange={(e) => setDni(e.target.value)}
                     />
