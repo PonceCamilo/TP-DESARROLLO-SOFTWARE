@@ -19,6 +19,7 @@ import MiPlan from './features/miPlan/MiPlan.jsx';
 import HistorialMedico from './features/historialMedico/HistorialMedico.jsx';
 import HistorialPacientes from './features/historialPacientes/HistorialPacientes.jsx';
 import Disponibilidades from './features/disponibilidades/Disponibilidades.jsx';
+import NuestrosMedicos from './features/nuestrosMedicos/NuestrosMedicos.jsx';
 
 const theme = createTheme({
   palette: { primary: { main: '#B01C2E' } },
@@ -54,6 +55,7 @@ function App() {
               <Route path="sedes" element={<Sedes />} />
               <Route path="historial" element={<Historial />} />
               <Route path="mi-plan" element={<MiPlan />} />
+              <Route path="nuestros-medicos" element={<NuestrosMedicos />} />
             </Route>
 
             <Route path="/app/medico" element={<Layout preseleccion={preseleccion} />}>
@@ -64,6 +66,7 @@ function App() {
               <Route path="servicios" element={<ServiciosMedico />} />
               <Route path="historial-pacientes" element={<HistorialPacientes />} />
               <Route path="disponibilidades" element={<Disponibilidades />} />
+              <Route path="nuestros-medicos" element={<NuestrosMedicos />} />
             </Route>
           </Routes>
         </ThemeProvider>

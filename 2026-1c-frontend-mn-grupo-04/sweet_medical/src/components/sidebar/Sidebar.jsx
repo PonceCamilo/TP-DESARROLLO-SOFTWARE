@@ -29,7 +29,7 @@ const menuItemsPaciente = [
     section: 'INSTITUCIÓN',
     mobileOnly: true,
     items: [
-      { label: 'Nuestros Médicos', icon: <FaUserMd />, path: '/app/medicos' },
+      { label: 'Nuestros Médicos', icon: <FaUserMd />, path: '/app/nuestros-medicos' },
       { label: 'Nuestras Sedes', icon: <FaMapMarkerAlt />, path: '/app/sedes' },
     ]
   },
@@ -62,7 +62,7 @@ const menuItemsMedico = [
     section: 'INSTITUCIÓN',
     mobileOnly: true,
     items: [
-      { label: 'Nuestros Médicos', icon: <FaUserMd />, path: '/app/medicos' },
+      { label: 'Nuestros Médicos', icon: <FaUserMd />, path: '/app/medico/nuestros-medicos' },
       { label: 'Nuestras Sedes', icon: <FaMapMarkerAlt />, path: '/app/sedes' },
     ]
   },
