@@ -57,7 +57,7 @@ export class PacientesRepository {
     guardar(pacienteData) {
         const nuevoPaciente = new this.model(pacienteData);
         return nuevoPaciente.save();
-    }*/
+    }
 
     obtenerPaciente(filtro) {
         return this.model.findOne(filtro);
