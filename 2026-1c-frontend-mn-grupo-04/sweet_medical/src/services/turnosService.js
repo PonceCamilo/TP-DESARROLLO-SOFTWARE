@@ -12,7 +12,7 @@ const turnosService = {
       params.append('page', page);  // ← dinámico
       params.append('limit', 5);
       params.append('estado', 'DISPONIBLE');
-      params.append('pacienteId', '6a287536fe247899fa0dbea1');
+      params.append('pacienteId', '6a29caeaa1208ede1a771af2');
 
     Object.keys(filtros).forEach(key => {
       if (filtros[key]) {
