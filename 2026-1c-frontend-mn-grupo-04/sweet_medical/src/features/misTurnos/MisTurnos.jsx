@@ -20,11 +20,11 @@ export default function MisTurnos() {
     const handleFechaChange = (e) => {
         const fecha = e.target.value;
         setNuevaFecha(fecha);
-        setHorarioSeleccionado(''); // Limpia el horario previo
+        setHorarioSeleccionado('');
 
         // Simulación de búsqueda de horarios para la fecha seleccionada
         if (fecha) {
-            // En un futuro, esto sería una llamada a la API: fetch(`/api/medicos/${medicoId}/horarios?fecha=${fecha}`)
+            // Esto sería una llamada a la API: fetch(`/api/medicos/${medicoId}/horarios?fecha=${fecha}`)
             setHorariosDisponibles(['09:00', '09:30', '11:00', '11:30', '14:00']);
         } else {
             setHorariosDisponibles([]);
@@ -60,7 +60,6 @@ export default function MisTurnos() {
         };
     }, []);
 
-    // Filtrado ahora es más simple: solo los turnos reservados.
     const turnosFiltrados = turnos.filter(turno => turno.estadoReal === 'RESERVADO');
 
     // Funciones para reprogramar un turno Reservado
@@ -99,14 +98,12 @@ export default function MisTurnos() {
         setTurnoACancelar(null);
     };
 
-    // condicion de que sea hasta 1 hora antes del turno
     const esCancelable = (turno) => {
         if (!turno.fecha || !turno.hora) return false;
         const ahora = new Date();
         const fechaTurno = new Date(`${turno.fecha}T${turno.hora}`);
         const unaHoraEnMilisegundos = 60 * 60 * 1000;
 
-        // Retorna true si la diferencia es mayor a una hora
         return (fechaTurno.getTime() - ahora.getTime()) > unaHoraEnMilisegundos;
     };
 
@@ -168,7 +165,7 @@ export default function MisTurnos() {
                 )}
             </div>
 
-            {/* Modal de Reprogramación Mejorado */}
+            {/* Modal de Reprogramación */}
             {turnoAReprogramar && (
                 <div className="modal-overlay">
                     <div className="modal-content">
@@ -207,7 +204,6 @@ export default function MisTurnos() {
 
                         <div className="modal-actions">
                             <button className="btn-secondary" onClick={() => setTurnoAReprogramar(null)}>Volver</button>
-                            {/* El botón de confirmar solo se activa si se eligió fecha y hora */}
                             <button
                                 className="btn-primary"
                                 onClick={confirmarReprogramacion}

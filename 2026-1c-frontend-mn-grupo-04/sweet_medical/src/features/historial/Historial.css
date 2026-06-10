@@ -46,11 +46,9 @@
     bottom: -2px;
     height: 2px;
     background-color: var(--primary-red);
-    width: 50%; /* Ancho para 2 pestañas */
+    width: 50%;
     transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .tab-indicator-historial.realizados { transform: translateX(0%); }
 .tab-indicator-historial.cancelados { transform: translateX(100%); }
-
-/* Reutilizamos los estilos de las tarjetas de MisTurnos.css, por lo que no hace falta duplicarlos si ambos CSS están importados globalmente. Si no, habría que copiarlos aquí. */
