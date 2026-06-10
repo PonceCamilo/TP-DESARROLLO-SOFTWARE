@@ -126,7 +126,7 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
             <TextField
                 select
                 label="Practicas"
-                value={filtros.practica}
+                value={filtros.practicaId}
                 onChange={(e) => { handleFiltro('practicaId')(e); setErrorPractica(false); }}
                 size="small"
                 fullWidth
