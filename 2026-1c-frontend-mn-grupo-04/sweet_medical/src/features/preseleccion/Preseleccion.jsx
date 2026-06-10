@@ -4,12 +4,13 @@ import { FaTrash, FaCalendarCheck, FaArrowLeft } from 'react-icons/fa';
 import './Preseleccion.css';
 import turnosService from '../../services/turnosService.js';
 
+/*
 const coberturaLabel = {
   total: { texto: 'Cubierto', clase: 'cobertura-total' },
   parcial: { texto: 'Parcial', clase: 'cobertura-parcial' },
   'no cubierta': { texto: 'No cubierto', clase: 'cobertura-no' },
 };
-
+*/
 const Preseleccion = ({ preseleccion, quitarDePreseleccion, limpiarPreseleccion }) => {
   const navigate = useNavigate();
   const [cargando, setCargando] = useState(false);
@@ -27,7 +28,7 @@ const Preseleccion = ({ preseleccion, quitarDePreseleccion, limpiarPreseleccion 
       .then(() => {
         alert(`✅ ${preseleccion.length} turno(s) reservado(s) correctamente.`);
         limpiarPreseleccion();
-        navigate('/');
+        navigate('/app');
       })
       .catch(err => {
         const mensaje = err.response?.data?.message || err.message || 'Hubo un error al reservar los turnos';
