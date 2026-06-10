@@ -8,6 +8,11 @@ export class SedesController {
         this.sedesValidator = sedesValidator
     }
 
+    obtenerSedes(req, res) {
+        this.sedesService.obtenerSedes()
+            .then(sedes => res.status(200).json(sedes))
+    }
+
     crearSede(req, res){
         this.sedesValidator.camposCreacion(req.body)
 

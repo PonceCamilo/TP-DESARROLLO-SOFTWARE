@@ -130,7 +130,31 @@ export class TurnosValidator {
 
     validarTurnoRealizable(estadoTurno){
         if(estadoTurno !== EstadoTurno.CONFIRMADO){
-            throw new TurnoNoReservadoError(estadoTurno)
+        throw new TurnoNoReservadoError("El turno no esta DISPONIBLE")
+        }
+    }
+
+    validarCamposReservaTurnos(data) {
+        if(!data.turno){
+            throw new TurnoNoReservadoError("Debe enviar los datos del turno a reservar")
+        }
+        if(!data.turno.paciente) {
+            throw new TurnoNoReservadoError("Debe enviar los datos del paciente dentro del turno")
+        }
+        if(!data.turno.practica) {
+            throw new TurnoNoReservadoError("Debe enviar los datos de la practica dentro del turno")
+        }
+    }
+
+    validarCamposCancelacionTurnos(data) {
+        if(!data.motivo) {
+            throw new ParametrosInvalidosError("Debe enviar el motivo de cancelacion")
+        }
+        if(data.motivo.length < 10) {
+            throw new ParametrosInvalidosError("Debe enviar un motivo de cancelacion más extenso y descriptivo")
+        }
+        if(data.estado !== EstadoTurno.CANCELADO) {
+            throw new ParametrosInvalidosError("Debe enviar el estado CANCELADO para cancelar el turno")
         }
     }
 
