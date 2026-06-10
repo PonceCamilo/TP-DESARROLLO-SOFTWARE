@@ -1,10 +1,18 @@
+// Importamos las imágenes locales de los médicos
+import imgMartinGonzalez from '../assets/martin-gonzalez.jpeg';
+import imgLauraFernandez from '../assets/laura-fernandez.png';
+import imgRicardoSosa from '../assets/ricardo-sosa.jpg';
+import imgAnaPereyra from '../assets/ana-pereyra.jpg';
+import imgPabloRuiz from '../assets/pablo-ruiz.webp';
+import imgValeriaLopez from '../assets/valeria-lopez.jpeg';
+
 export const mockMedicos = [
   {
     id: 1,
     nombre: 'Dr. Martín González',
     especialidad: 'Cardiología',
     sede: 'Sede Centro',
-    imagen: 'https://i.pravatar.cc/150?img=11',
+    imagen: imgMartinGonzalez,
     disponibilidad: ['Lunes', 'Miércoles', 'Viernes'],
   },
   {
@@ -12,7 +20,7 @@ export const mockMedicos = [
     nombre: 'Dra. Laura Fernández',
     especialidad: 'Pediatría',
     sede: 'Sede Palermo',
-    imagen: 'https://i.pravatar.cc/150?img=5',
+    imagen: imgLauraFernandez,
     disponibilidad: ['Martes', 'Jueves'],
   },
   {
@@ -20,7 +28,7 @@ export const mockMedicos = [
     nombre: 'Dr. Ricardo Sosa',
     especialidad: 'Clínica Médica',
     sede: 'Sede Belgrano',
-    imagen: 'https://i.pravatar.cc/150?img=12',
+    imagen: imgRicardoSosa,
     disponibilidad: ['Lunes', 'Martes', 'Jueves'],
   },
   {
@@ -28,7 +36,7 @@ export const mockMedicos = [
     nombre: 'Dra. Ana Pereyra',
     especialidad: 'Dermatología',
     sede: 'Sede Centro',
-    imagen: 'https://i.pravatar.cc/150?img=9',
+    imagen: imgAnaPereyra,
     disponibilidad: ['Miércoles', 'Viernes'],
   },
   {
@@ -36,7 +44,7 @@ export const mockMedicos = [
     nombre: 'Dr. Pablo Ruiz',
     especialidad: 'Traumatología',
     sede: 'Sede Palermo',
-    imagen: 'https://i.pravatar.cc/150?img=15',
+    imagen: imgPabloRuiz,
     disponibilidad: ['Lunes', 'Viernes'],
   },
   {
@@ -44,7 +52,7 @@ export const mockMedicos = [
     nombre: 'Dra. Valeria López',
     especialidad: 'Ginecología',
     sede: 'Sede Belgrano',
-    imagen: 'https://i.pravatar.cc/150?img=20',
+    imagen: imgValeriaLopez,
     disponibilidad: ['Martes', 'Miércoles', 'Viernes'],
   },
 ];
