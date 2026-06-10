@@ -7,7 +7,7 @@ export default function NuestrosMedicos() {
     const [cargando, setCargando] = useState(true);
 
     useEffect(() => {
-        // Simulación de carga de datos
+
         setTimeout(() => {
             setMedicos(mockMedicos);
             setCargando(false);

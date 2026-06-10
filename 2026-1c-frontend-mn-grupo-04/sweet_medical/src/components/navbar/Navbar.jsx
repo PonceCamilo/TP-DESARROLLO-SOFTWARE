@@ -10,13 +10,13 @@ const Navbar = ({ preseleccion, onMenuClick }) => {
   const { usuario, logout, notificaciones } = useAuth();
   const [animarCampana, setAnimarCampana] = useState(false);
 
-  // Calculamos el número de notificaciones no leídas desde el contexto
+
   const cantidadNoLeidas = notificaciones.filter(n => !n.leida).length;
 
   const homeRuta = usuario?.rol === 'MEDICO' ? '/app/medico' : '/app';
 
   useEffect(() => {
-    // La animación se dispara si hay notificaciones no leídas
+
     if (cantidadNoLeidas > 0) {
       setAnimarCampana(true);
       const timer = setTimeout(() => {

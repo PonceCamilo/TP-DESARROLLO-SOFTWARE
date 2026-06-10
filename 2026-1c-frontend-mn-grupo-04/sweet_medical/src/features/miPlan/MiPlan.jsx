@@ -9,7 +9,7 @@ const MiPlan = () => {
     const [filtroCobertura, setFiltroCobertura] = useState('todos');
     const [cargando, setCargando] = useState(true); // Estado de carga
 
-    // Efecto para simular la carga de datos
+
     useEffect(() => {
         const timer = setTimeout(() => {
             setCargando(false);
@@ -18,7 +18,7 @@ const MiPlan = () => {
         return () => clearTimeout(timer);
     }, []);
 
-    // Datos simulados del plan basados en el usuario logueado
+
     const planInfo = {
         obraSocial: usuario?.obraSocial || "Sweet Medical Cobertura",
         planNombre: usuario?.plan || "Plan Básico PMO",
@@ -27,7 +27,7 @@ const MiPlan = () => {
         tipoPaciente: usuario?.nombre ? `${usuario.nombre} ${usuario.apellido || ''}` : "Paciente Activo"
     };
 
-    // Base de datos de prácticas simulada (luego se reemplaza por un estado conectado al backend)
+
     const practicasMuestras = [
         { nombre: 'Consulta Médica General', cobertura: 'Total (100%)', tipo: 'completo', notas: 'Sin orden previa.' },
         { nombre: 'Radiografía de Tórax', cobertura: 'Total (100%)', tipo: 'completo', notas: 'Requiere orden médica digital.' },
@@ -37,7 +37,7 @@ const MiPlan = () => {
         { nombre: 'Resonancia Magnética (RMN)', cobertura: 'Parcial (50%)', tipo: 'parcial', notas: 'Sujeto a auditoría médica previa (Demora 48hs).' }
     ];
 
-    // Filtrado interactivo en tiempo real
+
     const practicasFiltradas = practicasMuestras.filter(p => {
         const coincideTexto = p.nombre.toLowerCase().includes(busqueda.toLowerCase());
         const coincideFiltro = filtroCobertura === 'todos' || p.tipo === filtroCobertura;
@@ -53,20 +53,20 @@ const MiPlan = () => {
                 </div>
 
                 <div className="miplan-grid">
-                    {/* SKELETON COLUMNA IZQUIERDA: Tarjeta Credencial */}
+
                     <div className="miplan-card-section">
                         <div className="skeleton-line" style={{ width: '40%', height: '1.2rem', marginBottom: '1.25rem' }}></div>
                         <div className="skeleton-box" style={{ height: '220px', borderRadius: '16px', marginBottom: '1.5rem' }}></div>
                         <div className="skeleton-box" style={{ height: '60px', borderRadius: '0 8px 8px 0' }}></div>
                     </div>
 
-                    {/* SKELETON COLUMNA DERECHA: Buscador con Filtros y Listado Dinámico */}
+
                     <div className="miplan-info-section">
                         <div className="cobertura-search-card">
                             <div className="skeleton-line" style={{ width: '60%', height: '1.2rem', marginBottom: '1rem' }}></div>
                             <div className="skeleton-line" style={{ width: '80%', height: '0.85rem', marginBottom: '1.5rem' }}></div>
                             
-                            {/* Input skeleton */}
+
                             <div className="skeleton-box" style={{ height: '45px', borderRadius: '8px', marginBottom: '1.5rem' }}></div>
 
                             <div className="practicas-list-container">
@@ -89,7 +89,7 @@ const MiPlan = () => {
             </div>
 
             <div className="miplan-grid">
-                {/* COLUMNA IZQUIERDA: Tarjeta Credencial */}
+
                 <div className="miplan-card-section">
                     <h3>Credencial Digital</h3>
 
@@ -134,7 +134,7 @@ const MiPlan = () => {
                     </div>
                 </div>
 
-                {/* COLUMNA DERECHA: Buscador con Filtros y Listado Dinámico */}
+
                 <div className="miplan-info-section">
                     <div className="cobertura-search-card">
                         <h3>Consultor de Coberturas por Práctica</h3>
@@ -142,7 +142,7 @@ const MiPlan = () => {
 
                         <div className="search-form-plan">
                             <div className="search-controls-row">
-                                {/* Filtro Select por Cobertura */}
+
                                 <div className="filter-select-wrapper">
                                     <FaFilter className="input-filter-icon" />
                                     <select
@@ -157,7 +157,7 @@ const MiPlan = () => {
                                     </select>
                                 </div>
 
-                                {/* Buscador de Texto */}
+
                                 <div className="search-input-wrapper">
                                     <FaSearch className="input-search-icon" />
                                     <input
@@ -171,7 +171,7 @@ const MiPlan = () => {
                             </div>
                         </div>
 
-                        {/* Listado de Prácticas */}
+
                         <div className="practicas-list-container">
                             {practicasFiltradas.length > 0 ? (
                                 practicasFiltradas.map((practica, idx) => (
@@ -186,7 +186,7 @@ const MiPlan = () => {
                                     </div>
                                 ))
                             ) : (
-                                /* Caso en que no encuentre la práctica en el mock/backend */
+
                                 <div className="search-result-box result-auditoria">
                                     <div className="result-header">
                                         <h4>"{busqueda}"</h4>
