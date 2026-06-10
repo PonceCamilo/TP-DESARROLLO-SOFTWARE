@@ -1,0 +1,97 @@
+@import '../sedes/Sedes.css';
+
+/* Fila info + botón baja en línea */
+.map-info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+/* Botón dar de baja dentro de map-info */
+.btn-baja-sede {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 6px;
+    border: 1px solid #fed7d7;
+    background-color: #fff5f5;
+    color: var(--primary-red);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.btn-baja-sede:hover {
+    background-color: var(--primary-red);
+    color: #fff;
+}
+
+/* Botón "+" para agregar sede en el selector */
+.btn-sede-add {
+    flex: 0;
+    padding: 1rem 1.25rem;
+    color: #38a169;
+    font-size: 1.1rem;
+}
+
+.btn-sede-add:hover {
+    background-color: #f0fff4;
+    color: #276749;
+}
+
+/* Estado vacío sin sedes */
+.no-sedes {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 3rem;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px dashed #cbd5e0;
+    color: #a0aec0;
+    text-align: center;
+}
+
+.no-sedes-icon {
+    font-size: 2.5rem;
+    color: #cbd5e0;
+}
+
+.btn-alta-sede {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    background-color: #38a169;
+    color: white;
+    transition: all 0.2s;
+}
+
+.btn-alta-sede:hover {
+    background-color: #276749;
+}
+
+/* Estilos compartidos de modal (select) */
+.form-control {
+    padding: 0.75rem;
+    border: 1px solid #cbd5e0;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+    background-color: #fff;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #3182ce;
+}
