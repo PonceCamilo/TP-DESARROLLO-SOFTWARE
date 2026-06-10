@@ -31,13 +31,13 @@ function App() {
   const [preseleccion, setPreseleccion] = useState([]);
 
   const agregarAPreseleccion = (turno) => {
-    if (!preseleccion.some(t => t.id === turno.id)) {
+    if (!preseleccion.some(t => t.idTurno === turno.idTurno)) {
       setPreseleccion([...preseleccion, turno]);
     }
   };
 
   const quitarDePreseleccion = (id) => {
-    setPreseleccion(preseleccion.filter(t => t.id !== id));
+    setPreseleccion(preseleccion.filter(t => t.idTurno !== id));
   };
 
   const limpiarPreseleccion = () => setPreseleccion([]);

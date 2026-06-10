@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaTrash, FaCalendarCheck, FaArrowLeft } from 'react-icons/fa';
 import './Preseleccion.css';
+import turnosService from '../../services/turnosService.js';
 
 const coberturaLabel = {
   total: { texto: 'Cubierto', clase: 'cobertura-total' },
@@ -11,14 +12,30 @@ const coberturaLabel = {
 
 const Preseleccion = ({ preseleccion, quitarDePreseleccion, limpiarPreseleccion }) => {
   const navigate = useNavigate();
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState(null);
 
-  const total = preseleccion.reduce((acc, t) => acc + t.costoPaciente, 0);
+  const total = preseleccion.reduce((acc, t) => acc + t.costo, 0);
 
   const handleConfirmar = () => {
     if (preseleccion.length === 0) return;
-    alert(`✅ Solicitud enviada para ${preseleccion.length} turno(s). Recibirás una notificación de confirmación.`);
-    limpiarPreseleccion();
-    navigate('/');
+
+    setCargando(true);
+    setError(null);
+
+    turnosService.reservarMultiples(preseleccion)
+      .then(() => {
+        alert(`✅ ${preseleccion.length} turno(s) reservado(s) correctamente.`);
+        limpiarPreseleccion();
+        navigate('/');
+      })
+      .catch(err => {
+        const mensaje = err.response?.data?.message || err.message || 'Hubo un error al reservar los turnos';
+        console.error('Error al reservar:', err);
+        setError(mensaje);
+        alert(`❌ ${mensaje}`);
+      })
+      .finally(() => setCargando(false));
   };
 
   return (
@@ -44,28 +61,29 @@ const Preseleccion = ({ preseleccion, quitarDePreseleccion, limpiarPreseleccion 
         <div className="preseleccion-body">
           <div className="preseleccion-lista">
             {preseleccion.map((turno) => {
-              const cob = coberturaLabel[turno.cobertura];
               return (
-                <div key={turno.id} className="preseleccion-card">
+                <div key={turno.idTurno} className="preseleccion-card">
                   <div className="presel-info">
-                    <p className="presel-medico">{turno.medico}</p>
-                    <p className="presel-detalle">{turno.especialidad} — {turno.practica}</p>
+                    <p className="presel-medico">{turno.medico.nombre}</p>
+                    <p className="presel-detalle">{turno.practica.nombre}</p>
                     <p className="presel-fecha">
-                      📅 {new Date(turno.fecha + 'T00:00:00').toLocaleDateString('es-AR')} — {turno.hora}
+                      📅 {new Date(turno.fechaHoraInicio).toLocaleString('es-AR', {
+                      dateStyle: 'short',
+                      timeStyle: 'short'
+                    })}
                     </p>
-                    <p className="presel-sede">📍 {turno.sede}</p>
+                    <p className="presel-sede">📍 {turno.sede.nombre}</p>
                   </div>
                   <div className="presel-derecho">
-                    <span className={`cobertura-badge ${cob.clase}`}>{cob.texto}</span>
                     <p className="presel-costo">
-                      {turno.costoPaciente === 0
+                      {turno.costo === 0
                         ? <span className="costo-gratis">Sin cargo</span>
-                        : `$ ${turno.costoPaciente.toLocaleString('es-AR')}`
+                        : `$ ${turno.costo.toLocaleString('es-AR')}`
                       }
                     </p>
                     <button
                       className="btn-quitar"
-                      onClick={() => quitarDePreseleccion(turno.id)}
+                      onClick={() => quitarDePreseleccion(turno.idTurno)}
                     >
                       <FaTrash />
                     </button>
@@ -79,12 +97,12 @@ const Preseleccion = ({ preseleccion, quitarDePreseleccion, limpiarPreseleccion 
             <h3>Resumen</h3>
             <div className="resumen-lineas">
               {preseleccion.map(t => (
-                <div key={t.id} className="resumen-linea">
-                  <span>{t.medico} ({t.especialidad})</span>
+                <div key={t.idTurno} className="resumen-linea">
+                  <span>{t.medico.nombre}</span>
                   <span>
-                    {t.costoPaciente === 0
+                    {t.costo === 0
                       ? 'Sin cargo'
-                      : `$ ${t.costoPaciente.toLocaleString('es-AR')}`
+                      : `$ ${t.costo.toLocaleString('es-AR')}`
                     }
                   </span>
                 </div>
@@ -94,10 +112,24 @@ const Preseleccion = ({ preseleccion, quitarDePreseleccion, limpiarPreseleccion 
               <span>Total a abonar</span>
               <span>$ {total.toLocaleString('es-AR')}</span>
             </div>
-            <button className="btn-confirmar" onClick={handleConfirmar}>
-              Solicitar turnos
+            {error && (
+              <div style={{ padding: '10px', backgroundColor: '#f8d7da', borderRadius: '4px', color: '#721c24', marginBottom: '10px', marginTop: '10px' }}>
+                <p style={{ margin: 0 }}>❌ {error}</p>
+              </div>
+            )}
+            <button
+              className="btn-confirmar"
+              onClick={handleConfirmar}
+              disabled={cargando || preseleccion.length === 0}
+              style={{ opacity: cargando ? 0.6 : 1, cursor: cargando ? 'not-allowed' : 'pointer' }}
+            >
+              {cargando ? '⏳ Procesando...' : 'Solicitar turnos'}
             </button>
-            <button className="btn-limpiar" onClick={limpiarPreseleccion}>
+            <button
+              className="btn-limpiar"
+              onClick={limpiarPreseleccion}
+              disabled={cargando}
+            >
               Vaciar selección
             </button>
           </div>
