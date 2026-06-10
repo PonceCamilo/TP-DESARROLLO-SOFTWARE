@@ -71,22 +71,6 @@
     margin-bottom: 0.5rem;
 }
 
-.btn-ver-agenda {
-    margin-top: 1rem;
-    padding: 0.6rem 1.2rem;
-    border-radius: 8px;
-    background-color: #f1f3f5;
-    color: var(--text-dark);
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.btn-ver-agenda:hover {
-    background-color: var(--primary-red);
-    color: white;
-}
-
 /* Skeletons */
 .medico-card-skeleton {
     background: white;
