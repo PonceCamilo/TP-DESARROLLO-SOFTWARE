@@ -180,8 +180,51 @@ export const especialidades = [
 
 export const sedes = ['Sede Centro', 'Sede Palermo', 'Sede Belgrano'];
 
-// Simula delay de red
+
 export const getTurnosDisponibles = () =>
-  new Promise((resolve) => {
-    setTimeout(() => resolve(mockTurnosDisponibles), 800);
-  });
+    new Promise((resolve) => {
+      setTimeout(() => resolve(mockTurnosDisponibles), 800);
+    });
+
+
+export const mockTurnosMedico = [
+  {
+    id: 301,
+    medicoId: 1,
+    paciente: { id: 10, nombre: 'Carlos Ramírez', dni: '32.541.890' },
+    especialidad: 'Cardiología',
+    practica: 'Consulta general',
+    sede: 'Sede Centro',
+    fecha: '2026-06-10',
+    hora: '09:00',
+    estadoReal: 'RESERVADO',
+  },
+  {
+    id: 302,
+    medicoId: 1,
+    paciente: { id: 11, nombre: 'María Suárez', dni: '28.774.321' },
+    especialidad: 'Cardiología',
+    practica: 'Electrocardiograma',
+    sede: 'Sede Centro',
+    fecha: '2026-06-10',
+    hora: '10:00',
+    estadoReal: 'RESERVADO',
+  },
+  {
+    id: 303,
+    medicoId: 1,
+    paciente: { id: 12, nombre: 'Jorge Álvarez', dni: '40.112.567' },
+    especialidad: 'Cardiología',
+    practica: 'Control post-operatorio',
+    sede: 'Sede Centro',
+    fecha: '2026-06-12',
+    hora: '11:30',
+    estadoReal: 'RESERVADO',
+  },
+];
+
+
+export const getTurnosMedico = () =>
+    new Promise((resolve) => {
+      setTimeout(() => resolve(mockTurnosMedico), 800);
+    });
