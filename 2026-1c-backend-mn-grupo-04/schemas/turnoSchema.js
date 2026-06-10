@@ -1,54 +1,103 @@
 import mongoose from "mongoose";
 import { Turno } from '../models/turno.js'
 import { Schema } from "mongoose";
+import {EstadoTurno} from "../enums/estadoTurno.js";
+
+const practicaSchema = new mongoose.Schema({
+    _id : mongoose.Schema.Types.ObjectId,
+    nombre:{
+        type: String,
+        trim: true
+    },
+    tipo:{
+        type: String,
+        trim: true
+    },
+    duracion:{
+        type: Number,
+        required: true,
+    },
+    costo: {
+        type: Number,
+        required: true
+    }
+})
+
+const cambioEstadoTurnoSchema = new mongoose.Schema({
+    fechaHoraIngreso : Date,
+    estado : String,
+    usuario : String,
+    motivo : String
+})
 
 const TurnoSchema = new Schema({
     medico: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Medico',
+        _id : mongoose.Schema.Types.ObjectId,
+        matricula: String,
+        nombre: String,
+        usuario: String,
+        practicas: [practicaSchema],
+        especialidad: String
+    },
+    fechaHoraInicio: {
+        type: Date,
         required: true
     },
-    fechaHora: {
+    fechaHoraFin: {
         type: Date,
         required: true
     },
     sede: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Sede',
-        required: true
+        nombre: {
+            type: String,
+            required: true
+        },
+        direccion: {
+            type: String,
+            required: true
+        }
     },
     especialidad: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Especialidad',
-        required: false
+        nombre:{
+            type: String,
+            trim: true
+        }
     },
-    practica: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Practica',
-        required: false
-    },
+    practica: practicaSchema,
     paciente: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Paciente',
-        required: false
-    },
+        _id: mongoose.Schema.Types.ObjectId,
+        dni: {
+            type: String,
+            required: true
+        },
+        nombre: {
+            type: String,
+            required: true
+        },
+        obraSocial: {
+            nombre: String
+        },
+        plan: {
+            nombre: String
+        },
+        usuario: String
+        },
     estado: {
         type: String,
-        required: true
+        default: EstadoTurno.DISPONIBLE
     },
-    historialEstados: [String],
+    historialEstados: {
+        type: [cambioEstadoTurnoSchema],
+        default: () => [{
+            fechaHoraIngreso: new Date(),
+            estado: EstadoTurno.DISPONIBLE,
+            motivo: "Creado para disponibilidad del médico"
+        }]
+    },
+    disponibilidad: mongoose.Schema.Types.ObjectId,
     costo: Number
 })
-
- TurnoSchema.pre(/^find/, function(next) {
-   this.populate('medico');
-   this.populate('paciente');
-   this.populate('sede');
-   //this.populate('especialidad', '');
-   //this.populate('practica', '');
- });
 
 TurnoSchema.loadClass(Turno)
 
 export const TurnoModel = mongoose.model('Turno', TurnoSchema)
-
