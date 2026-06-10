@@ -54,7 +54,8 @@ export class TurnosService{
 
     obtenerTurnos(filtros, page = 1, limit = 5) {
        if(filtros.pacienteId && (filtros.estado === "DISPONIBLE") && filtros.practicaId) {
-           const { practicaId, pacienteId, ...restoFiltros } = filtros;
+           const { pacienteId, ...restoFiltros } = filtros;
+           const practicaId = restoFiltros.practicaId;
 
            return this.pacientesService.obtenerPacientePorId(pacienteId).then(paciente => {
                if (!paciente) throw new PacienteNotFoundError(pacienteId)
