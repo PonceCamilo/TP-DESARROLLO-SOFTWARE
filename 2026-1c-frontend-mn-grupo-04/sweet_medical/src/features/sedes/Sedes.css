@@ -30,7 +30,7 @@
     background: #fff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    overflow: hidden; /* Para que el mapa no se salga de los bordes redondeados */
+    overflow: hidden;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 }
 
@@ -69,7 +69,7 @@
 .map-responsive-wrapper {
     position: relative;
     overflow: hidden;
-    padding-top: 56.25%; /* Proporción 16:9 para hacerlo responsivo */
+    padding-top: 56.25%;
 }
 
 .map-responsive-wrapper iframe {
