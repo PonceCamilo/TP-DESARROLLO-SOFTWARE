@@ -298,7 +298,7 @@ export default function Disponibilidades() {
                                     >
                                         <option value="">Seleccioná una sede...</option>
                                         {sedes.map(s => (
-                                            // value = _id (lo que se manda al back), texto = nombre
+
                                             <option key={s._id} value={s._id}>{s.nombre}</option>
                                         ))}
                                     </select>

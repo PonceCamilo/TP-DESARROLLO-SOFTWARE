@@ -159,7 +159,7 @@ export default function SedesMedico() {
                 )}
             </section>
 
-            {/* Modal: Alta de sede */}
+
             {modalAltaAbierto && (
                 <div className="modal-overlay">
                     <div className="modal-content">

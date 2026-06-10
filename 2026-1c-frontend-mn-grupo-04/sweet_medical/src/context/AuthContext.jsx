@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const AuthContext = createContext(null);
 
-// Usuarios hardcodeados
+
 export const USUARIOS = [
     {
         id: 1,
@@ -24,7 +24,7 @@ export const USUARIOS = [
     },
 ];
 
-// --- Datos simulados de notificaciones ---
+
 const mockNotificaciones = [
     { id: 1, texto: 'Tu turno con el Dr. González ha sido confirmado para el 10/06 a las 09:00.', leida: false, fecha: '2026-06-08' },
     { id: 2, texto: 'Recordatorio: Tienes un turno mañana con la Dra. Fernández.', leida: false, fecha: '2026-06-10' },
@@ -33,7 +33,7 @@ const mockNotificaciones = [
 ];
 
 export const AuthProvider = ({ children }) => {
-    // 1. Inicializamos el estado desde sessionStorage para que persista al recargar
+
     const [usuario, setUsuario] = useState(() => {
         try {
             const storedUser = sessionStorage.getItem('usuario');
@@ -52,7 +52,7 @@ export const AuthProvider = ({ children }) => {
         }
     });
 
-    // 2. Efecto para guardar el usuario en sessionStorage cada vez que cambie
+
     useEffect(() => {
         if (usuario) {
             sessionStorage.setItem('usuario', JSON.stringify(usuario));
@@ -61,7 +61,7 @@ export const AuthProvider = ({ children }) => {
         }
     }, [usuario]);
 
-    // 3. Efecto para guardar las notificaciones en sessionStorage cada vez que cambien
+
     useEffect(() => {
         if (usuario) {
             sessionStorage.setItem('notificaciones', JSON.stringify(notificaciones));
@@ -77,7 +77,7 @@ export const AuthProvider = ({ children }) => {
         );
         if (encontrado) {
             setUsuario(encontrado);
-            setNotificaciones(mockNotificaciones); // Carga las notificaciones iniciales al hacer login
+            setNotificaciones(mockNotificaciones);
             return encontrado;
         }
         return null;
@@ -86,7 +86,7 @@ export const AuthProvider = ({ children }) => {
     const logout = () => {
         setUsuario(null);
         setNotificaciones([]);
-        // Los useEffect se encargarán de limpiar el sessionStorage
+
     };
 
     const marcarNotificacionComoLeida = (id) => {

@@ -6,25 +6,25 @@ import './MisTurnos.css';
 export default function MisTurnos() {
     const [turnos, setTurnos] = useState([]);
     const [cargando, setCargando] = useState(true);
-    // Reprogramar
+
     const [turnoAReprogramar, setTurnoAReprogramar] = useState(null);
     const [nuevaFecha, setNuevaFecha] = useState('');
     const [horariosDisponibles, setHorariosDisponibles] = useState([]);
     const [horarioSeleccionado, setHorarioSeleccionado] = useState('');
-    // Cancelar
+
     const [turnoACancelar, setTurnoACancelar] = useState(null);
     const [motivoCancelacion, setMotivoCancelacion] = useState('');
     const [errorCancelacion, setErrorCancelacion] = useState(false);
 
-    // simulacion de busqueda de horarios
+
     const handleFechaChange = (e) => {
         const fecha = e.target.value;
         setNuevaFecha(fecha);
         setHorarioSeleccionado('');
 
-        // Simulación de búsqueda de horarios para la fecha seleccionada
+
         if (fecha) {
-            // Esto sería una llamada a la API: fetch(`/api/medicos/${medicoId}/horarios?fecha=${fecha}`)
+
             setHorariosDisponibles(['09:00', '09:30', '11:00', '11:30', '14:00']);
         } else {
             setHorariosDisponibles([]);
@@ -62,7 +62,7 @@ export default function MisTurnos() {
 
     const turnosFiltrados = turnos.filter(turno => turno.estadoReal === 'RESERVADO');
 
-    // Funciones para reprogramar un turno Reservado
+
     const abrirModalReprogramar = (turno) => {
         setTurnoAReprogramar(turno);
         setNuevaFecha('');
@@ -80,7 +80,7 @@ export default function MisTurnos() {
         setTurnoAReprogramar(null);
     };
 
-    // Funciones para Cancelar un turno reservado
+
     const abrirModalCancelar = (turno) => {
         setTurnoACancelar(turno);
         setMotivoCancelacion('');
@@ -165,14 +165,14 @@ export default function MisTurnos() {
                 )}
             </div>
 
-            {/* Modal de Reprogramación */}
+
             {turnoAReprogramar && (
                 <div className="modal-overlay">
                     <div className="modal-content">
                         <h3>Reprogramar Cita</h3>
                         <p>Selecciona un nuevo slot para tu turno con <strong>{turnoAReprogramar.medico?.nombre}</strong>.</p>
 
-                        {/* Selección de Fecha */}
+
                         <div className="form-group">
                             <label>1. Elige una nueva fecha</label>
                             <input
@@ -184,7 +184,7 @@ export default function MisTurnos() {
                             />
                         </div>
 
-                        {/* Selección de Horario (solo si hay fecha) */}
+
                         {horariosDisponibles.length > 0 && (
                             <div className="form-group">
                                 <label>2. Elige un horario disponible</label>
@@ -215,7 +215,7 @@ export default function MisTurnos() {
                     </div>
                 </div>
             )}
-            {/* Modal de Cancelación */}
+
             {turnoACancelar && (
                 <div className="modal-overlay">
                     <div className="modal-content">

@@ -20,7 +20,7 @@ const Home = () => {
 
   return (
     <div className="home-container">
-      <h2 className="home-greeting">¡Bienvenido/a!, {usuario?.nombre}!</h2>
+      <h2 className="home-greeting">¡Bienvenido/a, {usuario?.nombre}!</h2>
 
       <section className="home-section">
         <h3 className="home-section-title">Agenda</h3>

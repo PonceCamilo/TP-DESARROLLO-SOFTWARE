@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import './Notificaciones.css';
 
 export default function Notificaciones() {
-    // Obtenemos todo del contexto, ya no hay estado local de notificaciones
+
     const { notificaciones, marcarTodasComoLeidas, marcarNotificacionComoLeida } = useAuth();
 
     const hayNoLeidas = notificaciones.some(n => !n.leida);
@@ -18,7 +18,7 @@ export default function Notificaciones() {
 
             <div className="notificaciones-actions">
                 <button 
-                    onClick={marcarTodasComoLeidas} // Usamos la función del contexto
+                    onClick={marcarTodasComoLeidas}
                     disabled={!hayNoLeidas}
                     className="btn-marcar-leidas"
                 >
