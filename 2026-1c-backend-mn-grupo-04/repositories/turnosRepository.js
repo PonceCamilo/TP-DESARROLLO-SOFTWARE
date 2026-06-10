@@ -1,6 +1,7 @@
 import {EstadoTurno} from "../enums/estadoTurno.js";
 import { TurnoModel } from "../schemas/turnoSchema.js";
 import { PacienteModel } from "../schemas/pacienteSchema.js";
+import mongoose from "mongoose";
 
 export class TurnosRepository {
 
@@ -16,8 +17,7 @@ export class TurnosRepository {
             rangoFechaDesde,
             rangoFechaHasta,
             medico,
-            especialidad,
-            practica,
+            practicaId,
             sede,
             paciente,
             ...filtroRestantes
@@ -40,12 +40,8 @@ export class TurnosRepository {
             query['medico._id'] = medico;
         }
 
-        if (especialidad) {
-            query['practica.nombre'] = especialidad;
-        }
-
-        if (practica) {
-            query['practica.nombre'] = practica;
+        if (practicaId) {
+            query['practica._id'] = new mongoose.Types.ObjectId(practicaId);
         }
 
         if (sede) {

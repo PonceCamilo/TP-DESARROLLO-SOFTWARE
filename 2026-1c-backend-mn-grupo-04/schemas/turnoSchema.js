@@ -4,6 +4,7 @@ import { Schema } from "mongoose";
 import {EstadoTurno} from "../enums/estadoTurno.js";
 
 const practicaSchema = new mongoose.Schema({
+    _id : mongoose.Schema.Types.ObjectId,
     nombre:{
         type: String,
         trim: true
