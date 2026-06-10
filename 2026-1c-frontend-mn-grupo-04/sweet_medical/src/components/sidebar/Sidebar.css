@@ -103,6 +103,12 @@
 .sidebar-footer-logo {
   height: 3rem;
 }
+
+.easter-egg-link {
+  display: inline-block;
+  text-decoration: none;
+}
+
 /* --- Estilos Responsivos para Sidebar --- */
 .sidebar-overlay {
   display: none;
@@ -152,4 +158,3 @@
     display: block;
   }
 }
-
