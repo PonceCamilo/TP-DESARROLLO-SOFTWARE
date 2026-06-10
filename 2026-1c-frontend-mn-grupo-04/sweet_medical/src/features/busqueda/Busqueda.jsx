@@ -14,7 +14,7 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
   const [medicos, setMedicos] = useState([]);
   const [sedes, setSedes] = useState([]);
   const [turnosFiltrados, setTurnosFiltrados] = useState([]);
-  const [cargando, setCargando] = useState(true);
+  const [cargando, setCargando] = useState(false);
   const [error, setError] = useState(null);
   const [paginaActual, setPaginaActual] = useState(1);
   const [totalPaginas, setTotalPaginas] = useState(1);
@@ -27,73 +27,82 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
       medico: '',
       rangoFechaDesde: '',
       rangoFechaHasta: '',
-      practica: '',
+      practicaId: '',
   });
 
-  useEffect(() => {
-    setCargando(true);
-    setError(null);
+    useEffect(() => {
+        practicasService.obtenerPracticas().then(res => setPracticas(res));
+        medicosService.obtenerMedicos().then(res => setMedicos(res));
+        sedesService.obtenerSedes().then(res => setSedes(res));
+    }, []);
 
-      practicasService.obtenerPracticas().then(res => {setPracticas(res);})
-      medicosService.obtenerMedicos().then(res => setMedicos(res));
-      sedesService.obtenerSedes().then(res => setSedes(res));
-
-      buscar();
-  }, [paginaActual]);
+    useEffect(() => {
+        if (filtros.practicaId) {
+            buscar(paginaActual);
+        }
+    }, [paginaActual]);
 
   const handleFiltro = (campo) => (e) => {
     setFiltros({ ...filtros, [campo]: e.target.value });
   };
 
-  const buscar = () => {
-      if (!filtros.practica) {
-          setErrorPractica(true);
-          setCargando(false);
-          return;
-      }
-      setErrorPractica(false);
+    const buscar = (paginaBusqueda = paginaActual) => {
+        if (!filtros.practicaId) {
+            setErrorPractica(true);
+            setCargando(false);
+            return;
+        }
+        setErrorPractica(false);
+        setCargando(true);
+        setError(null);
 
-      setCargando(true);
-      setError(null);
+        const filtrosConFecha = {
+            ...filtros,
+            rangoFechaDesde: filtros.rangoFechaDesde ? `${filtros.rangoFechaDesde}T00:00:00` : '',
+            rangoFechaHasta: filtros.rangoFechaHasta ? `${filtros.rangoFechaHasta}T23:59:59` : '',
+        };
 
-      const filtrosConFecha = {
-          ...filtros,
-          rangoFechaDesde: filtros.rangoFechaDesde
-              ? `${filtros.rangoFechaDesde}T00:00:00`
-              : '',
-          rangoFechaHasta: filtros.rangoFechaHasta
-              ? `${filtros.rangoFechaHasta}T23:59:59`
-              : '',
-      };
+        console.log("Filtros enviados al backend:", filtrosConFecha);
 
-      console.log("Filtros enviados al backend:", filtrosConFecha); // <-- Agregá esto
+        turnosService.obtenerTurnosDisponibles(filtrosConFecha, paginaBusqueda)
+            .then(res => {
+                const data = (res.data || []);
+                setTurnos(data);
+                setTurnosFiltrados(data);
+                setTotalPaginas(res.totalPages || 1);
+                setTotalTurnos(res.total || 0);
 
-    // Al buscar, siempre queremos traer los resultados desde la página 1
-    turnosService.obtenerTurnosDisponibles(filtrosConFecha, paginaActual)
-        .then(res => {
-            const data = (res.data || []);
-            setTurnos(data);
-            setTurnosFiltrados(data);
-            setTotalPaginas(res.totalPages || 1);
-            setTotalTurnos(res.total || 0);
-        })
-        .catch(err => {
-            setTurnos([]);
-            setTurnosFiltrados([]);
-            const mensaje = err.response?.data?.message || err.message || 'Error cargando turnos';
-            console.error('Error cargando turnos:', err);
-            setError(err.response.data.error);
-        })
-        .finally(() => setCargando(false));
-  };
+                if (paginaActual !== paginaBusqueda) {
+                    setPaginaActual(paginaBusqueda);
+                }
+            })
+            .catch(err => {
+                setTurnos([]);
+                setTurnosFiltrados([]);
+                console.error('Error cargando turnos:', err);
+                setError(err.response?.data?.error || 'Error cargando turnos');
+            })
+            .finally(() => setCargando(false));
+    };
 
-  const limpiar = () => {
-    setFiltros({sede: '', medico: '', rangoFechaDesde: '', rangoFechaHasta: '', practica: '' });
-    setTurnosFiltrados(turnos);
-    setError(null);
-  };
+    const limpiar = () => {
+        setFiltros({sede: '', medico: '', rangoFechaDesde: '', rangoFechaHasta: '', practicaId: '' });
+        setTurnosFiltrados([]);
+        setPaginaActual(1);
+        setError(null);
+        setErrorPractica(false);
+    };
 
   const estaPreseleccionado = (id) => idSeleccionados.some(idTurno => idTurno === id);
+
+    const formatearTextoCobertura = (tipo) => {
+        switch (tipo) {
+            case 'TOTAL': return 'Total';
+            case 'PARCIAL': return 'Parcial';
+            case 'NO_CUBIERTA': return 'No Cubierta';
+            default: return tipo || 'Sin especificar';
+        }
+    };
 
   return (
     <div className="busqueda-container">
@@ -111,14 +120,14 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
           >
               <MenuItem value={""}>Todas</MenuItem>
               {medicos.map((m, i) => (
-                  <MenuItem key={i} value={m.nombre}>{m.nombre}</MenuItem>
+                  <MenuItem key={i} value={m.id}>{m.nombre}</MenuItem>
               ))}
           </TextField>
             <TextField
                 select
                 label="Practicas"
                 value={filtros.practica}
-                onChange={(e) => { handleFiltro('practica')(e); setErrorPractica(false); }}
+                onChange={(e) => { handleFiltro('practicaId')(e); setErrorPractica(false); }}
                 size="small"
                 fullWidth
                 error={errorPractica}
@@ -127,7 +136,7 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
             >
                 <MenuItem value={""}>Todas</MenuItem>
                 {practicas.map((p, i) => (
-                    <MenuItem key={i} value={p.nombre}>{p.nombre}</MenuItem>
+                    <MenuItem key={i} value={p.id}>{p.nombre}</MenuItem>
                 ))}
             </TextField>
           <TextField
@@ -167,7 +176,7 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
           <Button variant="outlined" onClick={limpiar} size="small">
             Limpiar
           </Button>
-          <Button variant="contained" onClick={buscar} startIcon={<FaSearch />} size="small">
+          <Button variant="contained" onClick={() => buscar(1)} startIcon={<FaSearch />} size="small">
             Buscar
           </Button>
         </div>
@@ -203,6 +212,10 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
                   })}
                   </p>
                   <p className="resultado-sede">📍 {turno.sede.nombre}</p>
+
+                    <p className="resultado-sede">
+                        🩺Cobertura <strong>{formatearTextoCobertura(turno.tipoCobertura)}</strong>
+                    </p>
                 </div>
                 <div className="resultado-derecho">
                   <p className="resultado-costo">
