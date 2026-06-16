@@ -1,5 +1,5 @@
 .busqueda-container {
-  max-width: 900px;
+  padding: 1.5rem;
 }
 
 .busqueda-titulo {
@@ -20,9 +20,10 @@
 
 .filtros-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 1rem;
   margin-bottom: 1rem;
+  align-items: end;
 }
 
 .filtros-actions {
@@ -64,7 +65,7 @@
   justify-content: space-between;
   align-items: center;
   box-shadow: 0 1px 4px rgba(0,0,0,0.05);
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background-color 0.2s;
 }
 
 .resultado-card:hover {
@@ -72,8 +73,8 @@
 }
 
 .resultado-card.preseleccionado {
-  border-color: var(--success-green);
-  background-color: #f0faf4;
+  border-color: var(--primary-red);
+  background-color: #fdf0f2;
 }
 
 .resultado-medico {
@@ -129,7 +130,7 @@
 .btn-preseleccionar {
   background-color: var(--primary-red);
   color: white;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 6px;
   padding: 0.5rem 1rem;
   font-size: 0.8rem;
@@ -137,7 +138,7 @@
   cursor: pointer;
   display: flex;
   align-items: center;
-  transition: background 0.2s;
+  transition: all 0.2s;
 }
 
 .btn-preseleccionar:hover:not(:disabled) {
@@ -145,8 +146,9 @@
 }
 
 .btn-preseleccionar.btn-quitar {
-  background-color: var(--success-green);
-  cursor: default;
+  background-color: var(--primary-red);
+  color: white;
+  border-color: var(--primary-red);
 }
 
 .btn-preseleccionar:disabled {

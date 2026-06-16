@@ -50,7 +50,7 @@ function App() {
 
             <Route path="/app" element={<Layout preseleccion={preseleccion} />}>
               <Route index element={<Home />} />
-              <Route path="busqueda" element={<Busqueda agregarAPreseleccion={agregarAPreseleccion} preseleccion={preseleccion} />} />
+              <Route path="busqueda" element={<Busqueda agregarAPreseleccion={agregarAPreseleccion} quitarDePreseleccion={quitarDePreseleccion} preseleccion={preseleccion} />} />
               <Route path="preseleccion" element={<Preseleccion preseleccion={preseleccion} quitarDePreseleccion={quitarDePreseleccion} limpiarPreseleccion={limpiarPreseleccion} />} />
               <Route path="mis-turnos" element={<MisTurnos />} />
               <Route path="sedes" element={<Sedes />} />

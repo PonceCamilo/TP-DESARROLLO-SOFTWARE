@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Spinner } from 'react-bootstrap';
 import { TextField, Button, MenuItem } from '@mui/material';
-import { FaSearch, FaCalendarPlus } from 'react-icons/fa';
+import { FaSearch, FaCalendarPlus, FaTimes } from 'react-icons/fa';
 import './Busqueda.css';
 import turnosService from '../../services/turnosService.js';
 import practicasService from "../../services/practicasService";
 import medicosService from '../../services/medicosService.js';
 import sedesService from '../../services/sedesService.js';
 
-const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
+const Busqueda = ({ agregarAPreseleccion, quitarDePreseleccion, preseleccion }) => {
   const [turnos, setTurnos] = useState([]);
   const [practicas, setPracticas] = useState([]);
   const [medicos, setMedicos] = useState([]);
@@ -19,7 +19,6 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
   const [paginaActual, setPaginaActual] = useState(1);
   const [totalPaginas, setTotalPaginas] = useState(1);
   const [totalTurnos, setTotalTurnos] = useState(0);
-  const [idSeleccionados, setIdSeleccionados] = useState([]);
   const [errorPractica, setErrorPractica] = useState(false);
 
   const [filtros, setFiltros] = useState({
@@ -62,8 +61,6 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
             rangoFechaHasta: filtros.rangoFechaHasta ? `${filtros.rangoFechaHasta}T23:59:59` : '',
         };
 
-        console.log("Filtros enviados al backend:", filtrosConFecha);
-
         turnosService.obtenerTurnosDisponibles(filtrosConFecha, paginaBusqueda)
             .then(res => {
                 const data = (res.data || []);
@@ -93,7 +90,7 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
         setErrorPractica(false);
     };
 
-  const estaPreseleccionado = (id) => idSeleccionados.some(idTurno => idTurno === id);
+  const estaPreseleccionado = (id) => preseleccion.some(t => t.idTurno === id);
 
     const formatearTextoCobertura = (tipo) => {
         switch (tipo) {
@@ -101,6 +98,14 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
             case 'PARCIAL': return 'Parcial';
             case 'NO_CUBIERTA': return 'No Cubierta';
             default: return tipo || 'Sin especificar';
+        }
+    };
+
+    const handleTogglePreseleccion = (turno) => {
+        if (estaPreseleccionado(turno.idTurno)) {
+            quitarDePreseleccion(turno.idTurno);
+        } else {
+            agregarAPreseleccion(turno);
         }
     };
 
@@ -226,12 +231,10 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
                   </p>
                   <button
                     className={`btn-preseleccionar ${preseleccionado ? 'btn-quitar' : ''}`}
-                    onClick={() => {agregarAPreseleccion(turno)
-                        setIdSeleccionados(prev => [...prev, turno.idTurno])}}
-                    disabled={preseleccionado}
+                    onClick={() => handleTogglePreseleccion(turno)}
                   >
-                    <FaCalendarPlus style={{ marginRight: '0.4rem' }} />
-                    {preseleccionado ? 'Preseleccionado' : 'Preseleccionar'}
+                    {preseleccionado ? <FaTimes style={{ marginRight: '0.4rem' }} /> : <FaCalendarPlus style={{ marginRight: '0.4rem' }} />}
+                    {preseleccionado ? 'Quitar' : 'Preseleccionar'}
                   </button>
                 </div>
               </div>
@@ -239,41 +242,44 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
           })}
         </div>
       )}
-      <div className="paginacion">
-        <button
-            className="paginacion-btn"
-            disabled={paginaActual === 1}
-            onClick={() => setPaginaActual(1)}
-        >
-          «
-        </button>
-        <button
-            className="paginacion-btn"
-            disabled={paginaActual === 1}
-            onClick={() => setPaginaActual(p => p - 1)}
-        >
-          ‹
-        </button>
 
-        <span className="paginacion-info">
-    Página <strong>{paginaActual}</strong> de <strong>{totalPaginas}</strong>
-  </span>
+      {totalPaginas > 1 && (
+        <div className="paginacion">
+            <button
+                className="paginacion-btn"
+                disabled={paginaActual === 1}
+                onClick={() => setPaginaActual(1)}
+            >
+            «
+            </button>
+            <button
+                className="paginacion-btn"
+                disabled={paginaActual === 1}
+                onClick={() => setPaginaActual(p => p - 1)}
+            >
+            ‹
+            </button>
 
-        <button
-            className="paginacion-btn"
-            disabled={paginaActual === totalPaginas}
-            onClick={() => setPaginaActual(p => p + 1)}
-        >
-          ›
-        </button>
-        <button
-            className="paginacion-btn"
-            disabled={paginaActual === totalPaginas}
-            onClick={() => setPaginaActual(totalPaginas)}
-        >
-          »
-        </button>
-      </div>
+            <span className="paginacion-info">
+        Página <strong>{paginaActual}</strong> de <strong>{totalPaginas}</strong>
+    </span>
+
+            <button
+                className="paginacion-btn"
+                disabled={paginaActual === totalPaginas}
+                onClick={() => setPaginaActual(p => p + 1)}
+            >
+            ›
+            </button>
+            <button
+                className="paginacion-btn"
+                disabled={paginaActual === totalPaginas}
+                onClick={() => setPaginaActual(totalPaginas)}
+            >
+            »
+            </button>
+        </div>
+      )}
     </div>
   );
 };
