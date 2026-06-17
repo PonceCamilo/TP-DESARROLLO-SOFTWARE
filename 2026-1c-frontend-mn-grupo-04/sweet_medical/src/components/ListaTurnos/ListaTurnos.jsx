@@ -2,13 +2,13 @@ import './ListaTurnos.css'
 
 const ListaTurnos = ({turnos}) => {
   return (
-    <div className="turnos-list">
+    <ul className="turnos-list">
       {
         turnos.map(turno => (
-          turno
+            <li key={turno.id}>{turno}</li>
         ))
       }
-    </div>
+    </ul>
   )
 }
 

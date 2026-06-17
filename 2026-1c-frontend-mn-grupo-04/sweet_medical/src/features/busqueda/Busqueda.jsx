@@ -97,19 +97,10 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
 
   const estaPreseleccionado = (id) => idSeleccionados.some(idTurno => idTurno === id);
 
-  const formatearTextoCobertura = (tipo) => {
-      switch (tipo) {
-          case 'TOTAL': return 'Total';
-          case 'PARCIAL': return 'Parcial';
-          case 'NO_CUBIERTA': return 'No Cubierta';
-          default: return tipo || 'Sin especificar';
-      }
-  };
-
   const turnosAMostrar = turnosFiltrados.map((turno) => {
       const preseleccionado = estaPreseleccionado(turno.idTurno);
       return (
-          <Turno turno={turno} showCosto={true} actions={
+          <Turno turno={turno} showCosto={true} showCobertura={true} actions={
             <button
               className={`btn-preseleccionar ${preseleccionado ? 'btn-quitar' : ''}`}
               onClick={() => {agregarAPreseleccion(turno)
@@ -124,10 +115,11 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
     })
 
   return (
-    <div className="busqueda-container">
+      <>
+    <section className="busqueda-container">
       <h2 className="busqueda-titulo">Buscar Turno</h2>
 
-      <div className="filtros-card">
+      <header className="filtros-card">
         <div className="filtros-grid">
           <TextField
               select
@@ -199,7 +191,7 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
             Buscar
           </Button>
         </div>
-      </div>
+      </header>
 
       {cargando ? (
           <div className="spinner-wrapper">
@@ -215,7 +207,7 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
       ) : (
         <>
           <ListaTurnos turnos={turnosAMostrar} />
-          <div className="paginacion">
+          <nav aria-label="Navegación búsqueda turnos" className="paginacion">
             <button
               className="paginacion-btn"
               disabled={paginaActual === 1}
@@ -249,10 +241,11 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
             >
               »
             </button>
-          </div>
+          </nav>
         </>
       )}
-    </div>
+    </section>
+      </>
   );
 };
 
