@@ -24,7 +24,6 @@ export default function MisTurnos() {
 
 
         if (fecha) {
-
             setHorariosDisponibles(['09:00', '09:30', '11:00', '11:30', '14:00']);
         } else {
             setHorariosDisponibles([]);

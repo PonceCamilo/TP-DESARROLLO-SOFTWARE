@@ -7,6 +7,8 @@ import turnosService from '../../services/turnosService.js';
 import practicasService from "../../services/practicasService";
 import medicosService from '../../services/medicosService.js';
 import sedesService from '../../services/sedesService.js';
+import Turno from '../../components/turno/Turno.jsx'
+import ListaTurnos from "../../components/ListaTurnos/ListaTurnos.jsx";
 
 const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
   const [turnos, setTurnos] = useState([]);
@@ -95,14 +97,31 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
 
   const estaPreseleccionado = (id) => idSeleccionados.some(idTurno => idTurno === id);
 
-    const formatearTextoCobertura = (tipo) => {
-        switch (tipo) {
-            case 'TOTAL': return 'Total';
-            case 'PARCIAL': return 'Parcial';
-            case 'NO_CUBIERTA': return 'No Cubierta';
-            default: return tipo || 'Sin especificar';
-        }
-    };
+  const formatearTextoCobertura = (tipo) => {
+      switch (tipo) {
+          case 'TOTAL': return 'Total';
+          case 'PARCIAL': return 'Parcial';
+          case 'NO_CUBIERTA': return 'No Cubierta';
+          default: return tipo || 'Sin especificar';
+      }
+  };
+
+  const turnosAMostrar = turnosFiltrados.map((turno) => {
+      const preseleccionado = estaPreseleccionado(turno.idTurno);
+      return (
+          <Turno turno={turno} showCosto={true} actions={
+            <button
+              className={`btn-preseleccionar ${preseleccionado ? 'btn-quitar' : ''}`}
+              onClick={() => {agregarAPreseleccion(turno)
+                setIdSeleccionados(prev => [...prev, turno.idTurno])}}
+              disabled={preseleccionado}
+            >
+              <FaCalendarPlus style={{ marginRight: '0.4rem' }} />
+              {preseleccionado ? 'Preseleccionado' : 'Preseleccionar'}
+            </button>
+          } />
+      );
+    })
 
   return (
     <div className="busqueda-container">
@@ -194,86 +213,45 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
       ) : turnosFiltrados.length === 0 ? (
           <p className="sin-resultados">No se encontraron turnos con los filtros seleccionados.</p>
       ) : (
-        <div className="resultados-lista">
-          <p className="resultados-count">{totalTurnos} turno(s) disponible(s)</p>
-          {turnosFiltrados.map((turno) => {
-            const preseleccionado = estaPreseleccionado(turno.idTurno);
-            return (
-              <div key={turno.idTurno} className={`resultado-card ${preseleccionado ? 'preseleccionado' : ''}`}>
-                <div className="resultado-info">
-                  <p className="resultado-medico">{turno.medico.nombre}</p>
-                  <p className="resultado-detalle">
-                     {turno.practica.nombre}
-                  </p>
-                  <p className="resultado-fecha">
-                    📅 {new Date(turno.fechaHoraInicio).toLocaleString('es-AR', {
-                      dateStyle: 'short',
-                      timeStyle: 'short'
-                  })}
-                  </p>
-                  <p className="resultado-sede">📍 {turno.sede.nombre}</p>
+        <>
+          <ListaTurnos turnos={turnosAMostrar} />
+          <div className="paginacion">
+            <button
+              className="paginacion-btn"
+              disabled={paginaActual === 1}
+              onClick={() => setPaginaActual(1)}
+            >
+              «
+            </button>
+            <button
+              className="paginacion-btn"
+              disabled={paginaActual === 1}
+              onClick={() => setPaginaActual(p => p - 1)}
+            >
+              ‹
+            </button>
 
-                    <p className="resultado-sede">
-                        🩺Cobertura <strong>{formatearTextoCobertura(turno.tipoCobertura)}</strong>
-                    </p>
-                </div>
-                <div className="resultado-derecho">
-                  <p className="resultado-costo">
-                    {turno.costo === 0
-                      ? <span className="costo-gratis">Sin cargo</span>
-                      : <span>$ {turno.costo.toLocaleString('es-AR')}</span>
-                    }
-                  </p>
-                  <button
-                    className={`btn-preseleccionar ${preseleccionado ? 'btn-quitar' : ''}`}
-                    onClick={() => {agregarAPreseleccion(turno)
-                        setIdSeleccionados(prev => [...prev, turno.idTurno])}}
-                    disabled={preseleccionado}
-                  >
-                    <FaCalendarPlus style={{ marginRight: '0.4rem' }} />
-                    {preseleccionado ? 'Preseleccionado' : 'Preseleccionar'}
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+            <span className="paginacion-info">
+              Página <strong>{paginaActual}</strong> de <strong>{totalPaginas}</strong>
+            </span>
+
+            <button
+              className="paginacion-btn"
+              disabled={paginaActual === totalPaginas}
+              onClick={() => setPaginaActual(p => p + 1)}
+            >
+              ›
+            </button>
+            <button
+              className="paginacion-btn"
+              disabled={paginaActual === totalPaginas}
+              onClick={() => setPaginaActual(totalPaginas)}
+            >
+              »
+            </button>
+          </div>
+        </>
       )}
-      <div className="paginacion">
-        <button
-            className="paginacion-btn"
-            disabled={paginaActual === 1}
-            onClick={() => setPaginaActual(1)}
-        >
-          «
-        </button>
-        <button
-            className="paginacion-btn"
-            disabled={paginaActual === 1}
-            onClick={() => setPaginaActual(p => p - 1)}
-        >
-          ‹
-        </button>
-
-        <span className="paginacion-info">
-    Página <strong>{paginaActual}</strong> de <strong>{totalPaginas}</strong>
-  </span>
-
-        <button
-            className="paginacion-btn"
-            disabled={paginaActual === totalPaginas}
-            onClick={() => setPaginaActual(p => p + 1)}
-        >
-          ›
-        </button>
-        <button
-            className="paginacion-btn"
-            disabled={paginaActual === totalPaginas}
-            onClick={() => setPaginaActual(totalPaginas)}
-        >
-          »
-        </button>
-      </div>
     </div>
   );
 };
