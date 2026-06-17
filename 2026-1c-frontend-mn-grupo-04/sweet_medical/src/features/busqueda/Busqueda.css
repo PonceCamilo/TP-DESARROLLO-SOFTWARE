@@ -144,7 +144,7 @@
   background-color: var(--secondary-red);
 }
 
-.btn-preseleccionar.btn-quitar {
+.btn-preseleccionar.btn-quitar {''''''''''''''''''''
   background-color: var(--success-green);
   cursor: default;
 }
