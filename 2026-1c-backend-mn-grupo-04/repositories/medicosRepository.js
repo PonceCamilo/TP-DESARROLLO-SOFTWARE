@@ -117,6 +117,10 @@ export class MedicosRepository {
         )
     }
 
+    obtenerMedicoSegun(filtro) {
+        return this.model.findOne(filtro)
+    }
+
     static instance() {
 
         this._instance ||= new this()
