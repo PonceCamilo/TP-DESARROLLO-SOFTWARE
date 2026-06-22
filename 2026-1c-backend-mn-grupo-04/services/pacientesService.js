@@ -39,7 +39,7 @@ export class PacientesService {
     }
 
     obtenerPaciente(filtro) {
-        return this.pacienteRepository.obtenerPaciente(filtro);
+        return this.pacientesRepository.obtenerPaciente(filtro);
     }
 
     crearPaciente(data){

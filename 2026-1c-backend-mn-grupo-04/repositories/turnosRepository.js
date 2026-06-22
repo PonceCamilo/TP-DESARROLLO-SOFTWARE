@@ -122,14 +122,23 @@ export class TurnosRepository {
     }
 
     obtenerTurnosEntreFechas(nombreUsuario, desde, hasta) {
-        return PacienteModel.findOne({ usuario: nombreUsuario })
-            .then(paciente => {
-                if (!paciente) return []
-                return this.model.find({
-                    paciente: paciente._id,
-                    fechaHora: { $gte: desde, $lte: hasta }
-                })
-            })
+        return this.model.find({
+            $or: [
+                { "paciente.usuario": nombreUsuario },
+                { "medico.usuario": nombreUsuario }
+            ],
+            fechaHoraInicio: { $gte: desde, $lte: hasta },
+            estado: { $in: [EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO] },
+            recordatorioEnviado: false
+        })
+    }
+
+    marcarRecordatorioEnviado(idTurno) {
+        return this.model.findOneAndUpdate(
+          { _id: idTurno, recordatorioEnviado: false },
+          { $set: { recordatorioEnviado: true } },
+          { returnDocument: 'after' }
+        )
     }
 
     static instance() {

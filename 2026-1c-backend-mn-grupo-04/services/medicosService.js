@@ -49,6 +49,15 @@ export class MedicosService {
             })
     }
 
+    obtenerMedicoPorIdUsuario(idUsuario) {
+        return this.medicosRepository.obtenerMedicoSegun(idUsuario).then(medico => {
+            if(!medico) {
+                throw new MedicoNotFoundError()
+            }
+            return this.toDTO(medico)
+        })
+    }
+
     crearMedico(data) {
 
         this.medicosValidator.matricula(data)
