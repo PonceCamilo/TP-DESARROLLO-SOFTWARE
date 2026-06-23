@@ -1,107 +1,61 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
+import { loginUsuario, registrarUsuario } from '../services/authService';
+import { guardarSesion, cerrarSesion, obtenerUsuario } from '../services/sessionService';
 
 const AuthContext = createContext(null);
 
-
-export const USUARIOS = [
-    {
-        id: 1,
-        dni: '12345678',
-        password: 'password',
-        nombre: 'Carlos Pérez',
-        rol: 'PACIENTE',
-        plan: 'Plan Básico',
-        obraSocial: 'OSDE 210',
-    },
-    {
-        id: 2,
-        dni: '87654321',
-        password: 'password',
-        nombre: 'Dr. Martín González',
-        rol: 'MEDICO',
-        especialidad: 'Cardiología',
-        sede: 'Sede Centro',
-    },
-];
-
-
-const mockNotificaciones = [
-    { id: 1, texto: 'Tu turno con el Dr. González ha sido confirmado para el 10/06 a las 09:00.', leida: false, fecha: '2026-06-08' },
-    { id: 2, texto: 'Recordatorio: Tienes un turno mañana con la Dra. Fernández.', leida: false, fecha: '2026-06-10' },
-    { id: 3, texto: 'El Dr. Sosa ha cancelado tu turno del 15/06. Por favor, reprograma tu cita.', leida: true, fecha: '2026-06-05' },
-    { id: 4, texto: 'Nuevos resultados de laboratorio disponibles en tu historial.', leida: true, fecha: '2026-06-01' },
-];
-
 export const AuthProvider = ({ children }) => {
+    const [usuario, setUsuario] = useState(obtenerUsuario());
+    const [notificaciones, setNotificaciones] = useState([]);
 
-    const [usuario, setUsuario] = useState(() => {
-        try {
-            const storedUser = sessionStorage.getItem('usuario');
-            return storedUser ? JSON.parse(storedUser) : null;
-        } catch (error) {
-            return null;
-        }
-    });
+    // Fusiona usuario (id, nombreUsuario, tipoUsuario) + perfil (nombre, dni/matricula, etc.)
+    // en un solo objeto, para minimizar roturas en componentes que esperaban la forma del mock.
+    const construirUsuarioCompleto = (usuarioBack, perfil) => {
+        return {
+            ...perfil,
+            ...usuarioBack,
+            rol: usuarioBack.tipoUsuario, // alias temporal de compatibilidad
+        };
+    };
 
-    const [notificaciones, setNotificaciones] = useState(() => {
-        try {
-            const storedNotificaciones = sessionStorage.getItem('notificaciones');
-            return storedNotificaciones ? JSON.parse(storedNotificaciones) : [];
-        } catch (error) {
-            return [];
-        }
-    });
+    const login = (nombreUsuario, password) => {
+        return loginUsuario(nombreUsuario, password).then(({ token, usuario: usuarioBack, perfil }) => {
+            const usuarioCompleto = construirUsuarioCompleto(usuarioBack, perfil);
+            guardarSesion({ token, usuario: usuarioCompleto });
+            setUsuario(usuarioCompleto);
+            return usuarioCompleto;
+        });
+    };
 
-
-    useEffect(() => {
-        if (usuario) {
-            sessionStorage.setItem('usuario', JSON.stringify(usuario));
-        } else {
-            sessionStorage.removeItem('usuario');
-        }
-    }, [usuario]);
-
-
-    useEffect(() => {
-        if (usuario) {
-            sessionStorage.setItem('notificaciones', JSON.stringify(notificaciones));
-        } else {
-            sessionStorage.removeItem('notificaciones');
-        }
-    }, [notificaciones, usuario]);
-
-
-    const login = (dni, password) => {
-        const encontrado = USUARIOS.find(
-            (u) => u.dni === dni && u.password === password
-        );
-        if (encontrado) {
-            setUsuario(encontrado);
-            setNotificaciones(mockNotificaciones);
-            return encontrado;
-        }
-        return null;
+    const registrar = (datos) => {
+        return registrarUsuario(datos).then(({ token, usuario: usuarioBack, perfil }) => {
+            const usuarioCompleto = construirUsuarioCompleto(usuarioBack, perfil);
+            guardarSesion({ token, usuario: usuarioCompleto });
+            setUsuario(usuarioCompleto);
+            return usuarioCompleto;
+        });
     };
 
     const logout = () => {
+        cerrarSesion();
         setUsuario(null);
         setNotificaciones([]);
-
     };
 
     const marcarNotificacionComoLeida = (id) => {
-        setNotificaciones(notificaciones.map(n => 
-            n.id === id ? { ...n, leida: true } : n
-        ));
+        setNotificaciones(prev => prev.map(n => n.id === id ? { ...n, leida: true } : n));
+        // TODO: Hacer integracion con el back
     };
 
     const marcarTodasComoLeidas = () => {
-        setNotificaciones(notificaciones.map(n => ({ ...n, leida: true })));
+        setNotificaciones(prev => prev.map(n => ({ ...n, leida: true })));
+        // TODO: Hacer integracion con el back
     };
 
     const valor = {
         usuario,
         login,
+        registrar,
         logout,
         notificaciones,
         marcarNotificacionComoLeida,
@@ -109,9 +63,9 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={valor}>
-            {children}
-        </AuthContext.Provider>
+      <AuthContext.Provider value={valor}>
+          {children}
+      </AuthContext.Provider>
     );
 };
 

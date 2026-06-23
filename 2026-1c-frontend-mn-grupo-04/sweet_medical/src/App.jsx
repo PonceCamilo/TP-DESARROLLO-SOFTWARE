@@ -14,13 +14,14 @@ import Sedes from './features/sedes/Sedes.jsx';
 import SedesMedico from './features/sedesMedico/SedesMedico.jsx';
 import ServiciosMedico from './features/serviciosMedico/ServiciosMedico.jsx';
 import Historial from './features/historial/Historial.jsx';
-import Login from './features/login/Login.jsx';
+import LandingPage from './features/landing/LandingPage.jsx';
 import MiPlan from './features/miPlan/MiPlan.jsx';
 import HistorialMedico from './features/historialMedico/HistorialMedico.jsx';
 import HistorialPacientes from './features/historialPacientes/HistorialPacientes.jsx';
 import Disponibilidades from './features/disponibilidades/Disponibilidades.jsx';
 import Notificaciones from './features/notificaciones/Notificaciones.jsx';
 import NuestrosMedicos from './features/nuestrosMedicos/NuestrosMedicos.jsx';
+import ProtectedRoute from "./components/auth/ProtectedRoute/ProtectedRoute";
 
 const theme = createTheme({
   palette: { primary: { main: '#B01C2E' } },
@@ -46,30 +47,34 @@ function App() {
       <AuthProvider>
         <ThemeProvider theme={theme}>
           <Routes>
-            <Route path="/" element={<Login />} />
+            <Route path="/" element={<LandingPage />} />
 
-            <Route path="/app" element={<Layout preseleccion={preseleccion} />}>
-              <Route index element={<Home />} />
-              <Route path="busqueda" element={<Busqueda agregarAPreseleccion={agregarAPreseleccion} preseleccion={preseleccion} />} />
-              <Route path="preseleccion" element={<Preseleccion preseleccion={preseleccion} quitarDePreseleccion={quitarDePreseleccion} limpiarPreseleccion={limpiarPreseleccion} />} />
-              <Route path="mis-turnos" element={<MisTurnos />} />
-              <Route path="sedes" element={<Sedes />} />
-              <Route path="historial" element={<Historial />} />
-              <Route path="notificaciones" element={<Notificaciones />} />
-              <Route path="mi-plan" element={<MiPlan />} />
-              <Route path="nuestros-medicos" element={<NuestrosMedicos />} />
+            <Route element={<ProtectedRoute rolRequerido={"PACIENTE"} />}>
+              <Route path="/app" element={<Layout preseleccion={preseleccion} />}>
+                <Route index element={<Home />} />
+                <Route path="busqueda" element={<Busqueda agregarAPreseleccion={agregarAPreseleccion} preseleccion={preseleccion} />} />
+                <Route path="preseleccion" element={<Preseleccion preseleccion={preseleccion} quitarDePreseleccion={quitarDePreseleccion} limpiarPreseleccion={limpiarPreseleccion} />} />
+                <Route path="mis-turnos" element={<MisTurnos />} />
+                <Route path="sedes" element={<Sedes />} />
+                <Route path="historial" element={<Historial />} />
+                <Route path="notificaciones" element={<Notificaciones />} />
+                <Route path="mi-plan" element={<MiPlan />} />
+                <Route path="nuestros-medicos" element={<NuestrosMedicos />} />
+              </Route>
             </Route>
 
-            <Route path="/app/medico" element={<Layout preseleccion={preseleccion} />}>
-              <Route index element={<HomeMedico />} />
-              <Route path="mis-turnos" element={<MisTurnosMedico />} />
-              <Route path="sedes" element={<SedesMedico />} />
-              <Route path="historial" element={<HistorialMedico />} />
-              <Route path="servicios" element={<ServiciosMedico />} />
-              <Route path="historial-pacientes" element={<HistorialPacientes />} />
-              <Route path="disponibilidades" element={<Disponibilidades />} />
-              <Route path="notificaciones" element={<Notificaciones />} />
-              <Route path="nuestros-medicos" element={<NuestrosMedicos />} />
+            <Route element={<ProtectedRoute rolRequerido={"MEDICO"} />}>
+              <Route path="/app/medico" element={<Layout preseleccion={preseleccion} />}>
+                <Route index element={<HomeMedico />} />
+                <Route path="mis-turnos" element={<MisTurnosMedico />} />
+                <Route path="sedes" element={<SedesMedico />} />
+                <Route path="historial" element={<HistorialMedico />} />
+                <Route path="servicios" element={<ServiciosMedico />} />
+                <Route path="historial-pacientes" element={<HistorialPacientes />} />
+                <Route path="disponibilidades" element={<Disponibilidades />} />
+                <Route path="notificaciones" element={<Notificaciones />} />
+                <Route path="nuestros-medicos" element={<NuestrosMedicos />} />
+              </Route>
             </Route>
           </Routes>
         </ThemeProvider>
