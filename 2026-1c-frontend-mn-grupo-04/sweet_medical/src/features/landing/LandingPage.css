@@ -1,11 +1,11 @@
-.login-split-layout {
+.landing-layout {
     display: flex;
     min-height: 100vh;
     font-family: 'Poppins', sans-serif;
 }
 
 /* --- Sección Izquierda: Imagen de Fondo --- */
-.login-image-section {
+.landing-hero {
     flex: 1;
     background-size: cover;
     background-position: center;
@@ -16,7 +16,7 @@
     padding: 3rem;
 }
 
-.login-image-overlay {
+.landing-hero-overlay {
     background: rgba(0, 0, 0, 0.55);
     backdrop-filter: blur(4px);
     padding: 1.8rem 2.2rem;
@@ -26,20 +26,20 @@
     animation: fadeIn 1s ease-out;
 }
 
-.login-image-overlay h2 {
+.landing-hero-overlay h2 {
     font-size: 2.1rem;
     margin-bottom: 0.75rem;
     font-weight: 700;
 }
 
-.login-image-overlay p {
+.landing-hero-overlay p {
     font-size: 1rem;
     line-height: 1.6;
     color: #e2e8f0;
 }
 
 /* --- Sección Derecha: Formulario --- */
-.login-form-section {
+.landing-panel {
     width: 100%;
     max-width: 500px;
     display: flex;
@@ -61,7 +61,7 @@
     animation: slideInRight 0.5s ease-out;
 }
 
-.login-container {
+.landing-card {
     background: white;
     padding: 2.5rem 3rem;
     border-radius: 16px;
@@ -70,28 +70,46 @@
     text-align: center;
 }
 
-.login-branding {
+.landing-branding {
     margin-bottom: 2rem;
 }
 
-.login-logo {
+.landing-logo {
     width: 70px;
     height: 70px;
     margin-bottom: 0.5rem;
 }
 
-.login-title {
+.landing-title {
     font-size: 2rem;
     color: var(--text-dark);
     margin: 0;
 }
 
-.login-subtitle {
+.landing-subtitle {
     font-size: 1rem;
     color: #666;
     margin-top: 0.25rem;
 }
 
+.landing-footer {
+    margin-top: 2rem;
+    font-size: 0.9rem;
+    color: #4a5568;
+    text-align: center;
+}
+
+.landing-footer a {
+    color: var(--primary-red);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.landing-footer .link-button {
+    margin-left: 0.5rem;
+}
+
+/* --- Estilos de los formularios (genéricos, usados por LoginForm/RegisterForm/ForgotPasswordForm) --- */
 .login-form .form-group {
     text-align: left;
     margin-bottom: 1.5rem;
@@ -143,19 +161,6 @@
     color: #a0aec0;
 }
 
-.login-footer {
-    margin-top: 2rem;
-    font-size: 0.9rem;
-    color: #4a5568;
-    text-align: center;
-}
-
-.login-footer a {
-    color: var(--primary-red);
-    font-weight: 600;
-    text-decoration: none;
-}
-
 /* --- Estilos para los botones-link --- */
 .link-button {
     background: none;
@@ -183,10 +188,6 @@
     width: 100%;
 }
 
-.login-footer .link-button {
-    margin-left: 0.5rem;
-}
-
 /* --- Animaciones --- */
 @keyframes fadeIn {
     from { opacity: 0; }
@@ -200,11 +201,11 @@
 
 /* --- Responsividad para móviles --- */
 @media (max-width: 850px) {
-    .login-split-layout {
+    .landing-layout {
         flex-direction: column;
     }
 
-    .login-form-section {
+    .landing-panel {
         max-width: 100%;
         padding: 1.5rem 1rem;
         min-height: unset;
@@ -212,7 +213,7 @@
         background-color: #f8f9fa;
     }
 
-    .login-image-section {
+    .landing-hero {
         min-height: 40vh;
         padding: 2rem;
         align-items: center;
@@ -220,6 +221,7 @@
         text-align: center;
     }
 }
+
 /* Error message */
 .login-error {
     color: #B01C2E;
@@ -230,26 +232,4 @@
     border-radius: 6px;
     padding: 0.5rem 0.75rem;
     margin: 0 0 0.5rem 0;
-}
-
-/* Dev hints box */
-.login-hints {
-    margin-top: 1.25rem;
-    padding: 0.9rem 1rem;
-    background: #f8f9fa;
-    border: 1px dashed #dee2e6;
-    border-radius: 8px;
-    font-size: 0.8rem;
-    color: #6c757d;
-    line-height: 1.7;
-}
-
-.login-hints-title {
-    font-weight: 600;
-    color: #495057;
-    margin: 0 0 0.25rem 0;
-}
-
-.login-hints p {
-    margin: 0;
 }
