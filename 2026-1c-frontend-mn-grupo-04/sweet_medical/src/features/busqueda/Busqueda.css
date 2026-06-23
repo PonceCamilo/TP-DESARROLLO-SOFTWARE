@@ -1,3 +1,4 @@
+/* Contenedor y Título */
 .busqueda-container {
   max-width: 900px;
 }
@@ -9,6 +10,7 @@
   margin-bottom: 1.5rem;
 }
 
+/* Formulario de Filtros */
 .filtros-card {
   background: white;
   border: 1px solid var(--border-gray);
@@ -31,143 +33,7 @@
   gap: 0.75rem;
 }
 
-.spinner-wrapper {
-  display: flex;
-  justify-content: center;
-  padding: 3rem;
-}
-
-.sin-resultados {
-  text-align: center;
-  color: var(--text-gray);
-  padding: 2rem;
-}
-
-.resultados-count {
-  font-size: 0.85rem;
-  color: var(--text-gray);
-  margin-bottom: 0.75rem;
-}
-
-.resultados-lista {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.resultado-card {
-  background: white;
-  border: 1px solid var(--border-gray);
-  border-radius: 10px;
-  padding: 1.25rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
-  transition: border-color 0.2s;
-}
-
-.resultado-card:hover {
-  border-color: var(--accent-red);
-}
-
-.resultado-card.preseleccionado {
-  border-color: var(--success-green);
-  background-color: #f0faf4;
-}
-
-.resultado-medico {
-  font-weight: 700;
-  font-size: 1rem;
-  color: var(--text-dark);
-  margin-bottom: 0.25rem;
-}
-
-.resultado-detalle {
-  font-size: 0.875rem;
-  color: var(--secondary-red);
-  margin-bottom: 0.25rem;
-}
-
-.resultado-fecha, .resultado-sede {
-  font-size: 0.8rem;
-  color: var(--text-gray);
-  margin-bottom: 0.1rem;
-}
-
-.resultado-derecho {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.5rem;
-  min-width: 160px;
-}
-
-.cobertura-badge {
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 0.25rem 0.6rem;
-  border-radius: 20px;
-  letter-spacing: 0.5px;
-}
-
-.cobertura-total { background: #e8f8ef; color: #27ae60; }
-.cobertura-parcial { background: #fef9e7; color: #f39c12; }
-.cobertura-no { background: #fdecea; color: #e74c3c; }
-
-.resultado-costo {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--text-dark);
-  margin: 0;
-}
-
-.costo-gratis {
-  color: var(--success-green);
-}
-
-.btn-preseleccionar {
-  background-color: var(--primary-red);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 0.5rem 1rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  transition: background 0.2s;
-}
-
-.btn-preseleccionar:hover:not(:disabled) {
-  background-color: var(--secondary-red);
-}
-
-.btn-preseleccionar.btn-quitar {
-  background-color: var(--success-green);
-  cursor: default;
-}
-
-.btn-preseleccionar:disabled {
-  opacity: 0.8;
-}
-
-@media (max-width: 768px) {
-  .filtros-grid {
-    grid-template-columns: 1fr;
-  }
-  .resultado-card {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-  .resultado-derecho {
-    align-items: flex-start;
-    width: 100%;
-  }
-}
-
+/* Inputs de Fecha */
 .fecha-field {
   display: flex;
   flex-direction: column;
@@ -204,42 +70,17 @@
   border-width: 2px;
 }
 
-.paginacion {
+/* Estados de la vista (Carga, Error, Sin resultados) */
+.spinner-wrapper {
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: 1rem;
-  margin-top: 1.5rem;
-  padding-bottom: 2rem;
+  padding: 3rem;
 }
 
-.paginacion-btn {
-  background-color: #B01C2E;
-  color: white;
-  border: none;
-  border-radius: 50%;
-  width: 36px;
-  height: 36px;
-  font-size: 1.2rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.2s;
-}
-
-.paginacion-btn:hover:not(:disabled) {
-  background-color: #8e1624;
-}
-
-.paginacion-btn:disabled {
-  background-color: #d9a0a7;
-  cursor: not-allowed;
-}
-
-.paginacion-info {
-  font-size: 0.9rem;
-  color: #444;
+.sin-resultados {
+  text-align: center;
+  color: var(--text-gray);
+  padding: 2rem;
 }
 
 .error-busqueda {
@@ -262,4 +103,39 @@
 .error-detalle {
   font-size: 0.9rem;
   margin: 0;
+}
+
+/* Botón de Preselección (Se define acá porque se pasa como prop action) */
+.btn-preseleccionar {
+  background-color: var(--primary-red);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: background 0.2s;
+}
+
+.btn-preseleccionar:hover:not(:disabled) {
+  background-color: var(--secondary-red);
+}
+
+.btn-preseleccionar.btn-quitar {
+  background-color: var(--success-green);
+  cursor: default;
+}
+
+.btn-preseleccionar:disabled {
+  opacity: 0.8;
+}
+
+/* Responsive Busqueda */
+@media (max-width: 768px) {
+  .filtros-grid {
+    grid-template-columns: 1fr;
+  }
 }
