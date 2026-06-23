@@ -1,37 +1,34 @@
-import { UsuariosRepository } from "../repositories/usuariosRepository.js";
-import { TurnosRepository } from "../repositories/turnosRepository.js";
-import { DatosInvalidosError, UsuarioInexistenteError } from "../errors/usuariosErrors.js"
-import {NotificacionesService} from "../services/notificacionesService.js";
-
+import { verificarToken } from "../config/jwt.js";
+import {DatosInvalidosError, UsuarioInexistenteError} from "../errors/usuariosErrors.js";
+import { TokenInvalidoError } from "../errors/authErrors.js";
+import {UsuariosRepository} from "../repositories/usuariosRepository.js";
 
 const usuariosRepository = UsuariosRepository.instance()
-const turnosRepository = TurnosRepository.instance()
-const notificacionesService = NotificacionesService.instance()
 
 export const authenticateUser = (req, _res, next) => {
+  const authHeader = req.get("Authorization");
 
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return next(new DatosInvalidosError());
+  }
 
-    const nombreUsuario = req.get("X-User")
+  const token = authHeader.split(" ")[1];
 
-    if (!nombreUsuario) {
-        return next(
-            new DatosInvalidosError()
-        )
-    }
+  let payload;
+  try {
+    payload = verificarToken(token);
+  } catch (error) {
+    return next(new TokenInvalidoError());
+  }
 
-    usuariosRepository.obtenerPorNombreUsuario(nombreUsuario)
-        .then(user => {
-            if (!user) throw new UsuarioInexistenteError()
-            req.user = user
-            const ahora = new Date()
-            const proximas24Horas = new Date(ahora.getTime() + 24 * 60 * 60 * 1000)
-            return turnosRepository.obtenerTurnosEntreFechas(nombreUsuario, ahora, proximas24Horas)
-        })
-        .then(turnos => {
-            if (turnos && turnos.length > 0) {
-                return notificacionesService.crearNotificacion("Sistema", nombreUsuario, "Tiene turnos en las próximas 24 horas")
-            }
-        })
-        .then(() => next())
-        .catch(next)
-}
+  usuariosRepository.obtenerPorId(payload.idUsuario)
+    .then(user => {
+      if (!user) throw new UsuarioInexistenteError();
+
+      req.usuario = payload; // { idUsuario, idPerfil, tipoUsuario }
+      req.user = user;
+
+      next();
+    })
+    .catch(next);
+};

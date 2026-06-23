@@ -11,12 +11,14 @@ import sedesRoutes from "./sedesRoutes.js";
 import pacientesRoutes from "./pacientesRoutes.js";
 import obrasSocialesRoutes from "./obrasSocialesRoutes.js";
 import planesRoutes from "./planesRoutes.js";
+import morgan from "morgan";
+import authRoutes from "./authRoutes.js";
 
 const router = express.Router()
 
 router.use(express.json())
 router.use(express.urlencoded({ extended: true }))
-
+router.use(morgan('dev'))
 router.use(healthRouter)
 router.use("/docs", swaggerRoutes)
 router.use('/disponibilidades', disponibilidadesRoutes);
@@ -29,6 +31,6 @@ router.use('/sedes', sedesRoutes);
 router.use('/pacientes', pacientesRoutes);
 router.use('/obras-sociales', obrasSocialesRoutes);
 router.use('/planes', planesRoutes);
-
+router.use('/api/auth', authRoutes);
 
 export default router

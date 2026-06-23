@@ -16,7 +16,7 @@ export class UsuariosRepository {
     }
 
     obtenerPorNombreUsuario(nombreUsuario) {
-        return this.model.findOne({ nombreUsuario })
+        return this.model.findOne({ nombreUsuario, eliminado : false } )
     }
 
     obtenerNotificacionesNoLeidas(nombreUsuario) {
@@ -50,6 +50,21 @@ export class UsuariosRepository {
         )
     }
 
+    eliminarUsuario(id) {
+        return this.model.findByIdAndUpdate(
+          id,
+          { eliminado: true },
+          { returnDocument: 'after' }
+        )
+    }
+
+    eliminarUsuarioFisico(id) {
+        return this.model.findByIdAndDelete(id)
+    }
+
+    obtenerPorId(id) {
+        return this.model.findOne({ _id: id, eliminado: false })
+    }
 
     static instance() {
 
