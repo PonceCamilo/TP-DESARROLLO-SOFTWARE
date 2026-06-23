@@ -95,6 +95,10 @@ const TurnoSchema = new Schema({
         }]
     },
     disponibilidad: mongoose.Schema.Types.ObjectId,
+    recordatorioEnviado: {
+        type: Boolean,
+        default: false
+    },
     costo: Number
 })
 
