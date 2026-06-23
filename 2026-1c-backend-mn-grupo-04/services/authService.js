@@ -4,7 +4,7 @@ import {UsuariosService} from "./usuariosService.js";
 import {MedicosService} from "./medicosService.js";
 import {PacientesService} from "./pacientesService.js";
 import {PasswordIncorrectError, TipoUsuarioNotFoundError} from "../errors/usuariosErrors.js";
-import {SedesService as NotificacionService} from "./sedesService.js";
+import {NotificacionesService} from "./notificacionesService.js";
 import {TurnosRepository} from "../repositories/turnosRepository.js";
 
 const SALT_ROUNDS = 10;
@@ -15,12 +15,13 @@ export class AuthService {
     medicosService = MedicosService.instance(),
     pacientesService = PacientesService.instance(),
     turnosRepository = TurnosRepository.instance(),
-    notificacionService = NotificacionService.instance(),
+    notificacionesService = NotificacionesService.instance(),
                } = {} ) {
     this.usuariosService = usuariosService;
     this.medicosService = medicosService;
     this.pacientesService = pacientesService;
-    this.notificacionService = notificacionService;
+    this.turnosRepository = turnosRepository;
+    this.notificacionesService = notificacionesService;
   }
 
   registrarUsuarios(datos) {
