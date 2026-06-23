@@ -73,11 +73,17 @@
     font-size: 0.9rem;
 }
 
-.detalles-turno p {
+/* Clases agregadas para los micro-componentes de la refactorización */
+.turno-detalle-item {
     display: flex;
     align-items: center;
     gap: 0.4rem;
     margin: 0;
+}
+
+.turno-detalle-icon {
+    display: flex;
+    align-items: center;
 }
 
 .motivo-cancelacion-box {
@@ -90,8 +96,21 @@
     color: #c53030;
 }
 
-/* --- Botones de Acción con Efectos Activos --- */
 .turno-card-actions {
     display: flex;
     gap: 0.75rem;
+}
+
+/* Responsive Turno */
+@media (max-width: 768px) {
+    .turno-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .turno-card-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
 }
