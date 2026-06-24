@@ -4,7 +4,6 @@ import sedesService from '../../services/sedesService';
 import { FaMapMarkerAlt, FaPlus, FaTrash } from 'react-icons/fa';
 import './SedesMedico.css';
 
-// ─── helpers ────────────────────────────────────────────────────────────────
 
 function sedeDesdeDTO(dto) {
     return {
@@ -15,7 +14,6 @@ function sedeDesdeDTO(dto) {
     };
 }
 
-// ────────────────────────────────────────────────────────────────────────────
 
 export default function SedesMedico() {
     const { usuario } = useAuth();
@@ -26,16 +24,13 @@ export default function SedesMedico() {
     const [errorGeneral, setErrorGeneral] = useState(null);
     const [sedeSeleccionada, setSedeSeleccionada] = useState(null);
 
-    // — modal alta
     const [modalAltaAbierto, setModalAltaAbierto] = useState(false);
     const [sedeAAgregar, setSedeAAgregar] = useState('');
     const [guardandoAlta, setGuardandoAlta] = useState(false);
 
-    // — modal baja
     const [sedeADarDeBaja, setSedeADarDeBaja] = useState(null);
     const [guardandoBaja, setGuardandoBaja] = useState(false);
 
-    // ── CARGA INICIAL ──────────────────────────────────────────────────────
     useEffect(() => {
         if (!usuario?.perfilId) return;
 
@@ -66,7 +61,6 @@ export default function SedesMedico() {
             .finally(() => setCargando(false));
     }, [usuario]);
 
-    // ── ALTA DE SEDE ───────────────────────────────────────────────────────
     const abrirModalAlta = () => {
         setSedeAAgregar('');
         setModalAltaAbierto(true);
@@ -91,7 +85,6 @@ export default function SedesMedico() {
             .finally(() => setGuardandoAlta(false));
     };
 
-    // ── BAJA DE SEDE ───────────────────────────────────────────────────────
     const confirmarBaja = () => {
         setGuardandoBaja(true);
 
@@ -111,13 +104,11 @@ export default function SedesMedico() {
             .finally(() => setGuardandoBaja(false));
     };
 
-    // ── DERIVADOS ──────────────────────────────────────────────────────────
     const sedeActual = sedes.find(s => s.id === sedeSeleccionada);
     const sedesDisponiblesParaAlta = todasLasSedes.filter(
         s => !sedes.some(sm => sm.id === s.id)
     );
 
-    // ── RENDER ─────────────────────────────────────────────────────────────
     return (
         <div className="sedes-container">
             <section className="sedes-section">
@@ -205,7 +196,6 @@ export default function SedesMedico() {
                 )}
             </section>
 
-            {/* ── Modal: Agregar sede ───────────────────────────────────── */}
             {modalAltaAbierto && (
                 <div className="modal-overlay">
                     <div className="modal-content">
@@ -249,7 +239,6 @@ export default function SedesMedico() {
                 </div>
             )}
 
-            {/* ── Modal: Dar de baja ────────────────────────────────────── */}
             {sedeADarDeBaja && (
                 <div className="modal-overlay">
                     <div className="modal-content">
