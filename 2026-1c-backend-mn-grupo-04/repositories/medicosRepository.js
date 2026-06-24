@@ -105,6 +105,14 @@ export class MedicosRepository {
         )
     }
 
+    quitarSede(medicoId, sedeId) {
+        return this.model.findByIdAndUpdate(
+            medicoId,
+            { $pull: { sedes: sedeId } },
+            { returnDocument: 'after' }
+        );
+    }
+
     agregarDisponibilidad(medicoId, disponibilidadId) {
         return this.model.findByIdAndUpdate(
             medicoId,
