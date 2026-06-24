@@ -27,6 +27,10 @@ export class SedesController {
             .then(sede => res.status(201).json(sede))
     }
 
+    quitarSede(req, res) {
+        return this.sedesService.quitarSede(req.params.idMedico, req.params.idSede)
+            .then(() => res.status(204).send());
+    }
 
     static instance() {
         this._instance ||= new this();
