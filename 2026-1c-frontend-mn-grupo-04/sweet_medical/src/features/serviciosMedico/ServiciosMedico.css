@@ -170,6 +170,29 @@
     margin: 0;
 }
 
+.servicios-loading {
+    display: flex;
+    justify-content: center;
+    padding: 3rem 0;
+}
+
+.servicios-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1.5rem;
+    background: #fff5f5;
+    border: 1px solid #fed7d7;
+    border-radius: 8px;
+    color: var(--primary-red);
+}
+
+.servicios-error p {
+    margin: 0;
+    font-size: 0.88rem;
+}
+
 @media (max-width: 600px) {
     .servicios-section { padding: 1rem; }
     .btn-baja-servicio span { display: none; }

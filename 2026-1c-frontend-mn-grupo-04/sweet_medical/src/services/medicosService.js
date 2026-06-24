@@ -8,6 +8,15 @@ const medicosService = {
                 console.error('Error obteniendo medicos:', error);
                 throw error;
             });
+    },
+
+    obtenerMedicoPorId: (idMedico) => {
+        return api.get(`/medicos/${idMedico}`)
+            .then(response => response.data)
+            .catch(error => {
+                console.error('Error obteniendo medico:', error);
+                throw error;
+            });
     }
 }
 

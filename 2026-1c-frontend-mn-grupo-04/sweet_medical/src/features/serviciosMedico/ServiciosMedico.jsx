@@ -1,32 +1,75 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Spinner } from 'react-bootstrap';
 import { FaStethoscope, FaFlask, FaPlus, FaTrash } from 'react-icons/fa';
-import {
-    todasLasEspecialidades,
-    todasLasPracticas,
-    mockEspecialidadesMedico,
-    mockPracticasMedico,
-} from '../../mockdata/serviciosMedicoData.js';
+import { useAuth } from '../../context/AuthContext.jsx';
+import medicosService from '../../services/medicosService.js';
+import practicasService from '../../services/practicasService.js';
+import serviciosMedicoService from '../../services/serviciosMedicoService.js';
 import './ServiciosMedico.css';
 
-function ModalAlta({ tipo, opciones, onConfirmar, onCancelar }) {
-    const [seleccionado, setSeleccionado] = useState('');
+const especialidadesSugeridas = [
+    { nombre: 'Cardiología' },
+    { nombre: 'Clínica Médica' },
+    { nombre: 'Dermatología' },
+    { nombre: 'Endocrinología' },
+    { nombre: 'Gastroenterología' },
+    { nombre: 'Neurología' },
+    { nombre: 'Traumatología' },
+    { nombre: 'Oftalmología' },
+    { nombre: 'Pediatría' },
+    { nombre: 'Psiquiatría' },
+];
+
+function ModalAltaEspecialidad({ opciones, onConfirmar, onCancelar, guardando }) {
+    const [nombreSeleccionado, setNombreSeleccionado] = useState('');
 
     return (
         <div className="modal-overlay">
             <div className="modal-content">
-                <h3>Agregar {tipo === 'especialidad' ? 'especialidad' : 'práctica'}</h3>
-                <p>
-                    Seleccioná{' '}
-                    {tipo === 'especialidad'
-                        ? 'la especialidad que querés agregar a tu perfil.'
-                        : 'la práctica que querés ofrecer.'}
-                </p>
+                <h3>Agregar especialidad</h3>
+                <p>Seleccioná la especialidad que querés agregar a tu perfil.</p>
                 <div className="form-group">
-                    <label>{tipo === 'especialidad' ? 'Especialidad' : 'Práctica'} disponible</label>
+                    <label>Especialidad</label>
                     <select
                         className="form-control"
-                        value={seleccionado}
-                        onChange={(e) => setSeleccionado(e.target.value)}
+                        value={nombreSeleccionado}
+                        onChange={(e) => setNombreSeleccionado(e.target.value)}
+                    >
+                        <option value="">-- Seleccioná una opción --</option>
+                        {opciones.map((op) => (
+                            <option key={op.nombre} value={op.nombre}>{op.nombre}</option>
+                        ))}
+                    </select>
+                </div>
+                <div className="modal-actions">
+                    <button className="btn-secondary" onClick={onCancelar} disabled={guardando}>Cancelar</button>
+                    <button
+                        className="btn-primary"
+                        onClick={() => onConfirmar(nombreSeleccionado)}
+                        disabled={!nombreSeleccionado || guardando}
+                    >
+                        <FaPlus style={{ marginRight: '0.4rem' }} /> {guardando ? 'Guardando...' : 'Confirmar alta'}
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function ModalAltaPractica({ opciones, onConfirmar, onCancelar, guardando }) {
+    const [idSeleccionado, setIdSeleccionado] = useState('');
+
+    return (
+        <div className="modal-overlay">
+            <div className="modal-content">
+                <h3>Agregar práctica</h3>
+                <p>Seleccioná la práctica que querés ofrecer.</p>
+                <div className="form-group">
+                    <label>Práctica disponible</label>
+                    <select
+                        className="form-control"
+                        value={idSeleccionado}
+                        onChange={(e) => setIdSeleccionado(e.target.value)}
                     >
                         <option value="">-- Seleccioná una opción --</option>
                         {opciones.map((op) => (
@@ -35,13 +78,13 @@ function ModalAlta({ tipo, opciones, onConfirmar, onCancelar }) {
                     </select>
                 </div>
                 <div className="modal-actions">
-                    <button className="btn-secondary" onClick={onCancelar}>Cancelar</button>
+                    <button className="btn-secondary" onClick={onCancelar} disabled={guardando}>Cancelar</button>
                     <button
                         className="btn-primary"
-                        onClick={() => onConfirmar(seleccionado)}
-                        disabled={!seleccionado}
+                        onClick={() => onConfirmar(idSeleccionado)}
+                        disabled={!idSeleccionado || guardando}
                     >
-                        <FaPlus style={{ marginRight: '0.4rem' }} /> Confirmar alta
+                        <FaPlus style={{ marginRight: '0.4rem' }} /> {guardando ? 'Guardando...' : 'Confirmar alta'}
                     </button>
                 </div>
             </div>
@@ -49,7 +92,7 @@ function ModalAlta({ tipo, opciones, onConfirmar, onCancelar }) {
     );
 }
 
-function ModalBaja({ item, tipo, onConfirmar, onCancelar }) {
+function ModalBaja({ item, tipo, onConfirmar, onCancelar, guardando }) {
     return (
         <div className="modal-overlay">
             <div className="modal-content">
@@ -62,9 +105,9 @@ function ModalBaja({ item, tipo, onConfirmar, onCancelar }) {
                     {tipo === 'especialidad' ? 'especialidad' : 'práctica'} no se cancelan automáticamente.
                 </p>
                 <div className="modal-actions">
-                    <button className="btn-secondary" onClick={onCancelar}>Cancelar</button>
-                    <button className="btn-danger" onClick={onConfirmar}>
-                        <FaTrash style={{ marginRight: '0.4rem' }} /> Confirmar baja
+                    <button className="btn-secondary" onClick={onCancelar} disabled={guardando}>Cancelar</button>
+                    <button className="btn-danger" onClick={onConfirmar} disabled={guardando}>
+                        <FaTrash style={{ marginRight: '0.4rem' }} /> {guardando ? 'Eliminando...' : 'Confirmar baja'}
                     </button>
                 </div>
             </div>
@@ -101,43 +144,110 @@ function ListaServicios({ items, onBaja, icono: Icono, emptyMsg }) {
     );
 }
 
+const normalizar = (item) => ({ ...item, id: item.id || item._id });
+
 const ServiciosMedico = () => {
-    const [especialidades, setEspecialidades] = useState(mockEspecialidadesMedico);
-    const [practicas, setPracticas] = useState(mockPracticasMedico);
-    const [modalAlta, setModalAlta] = useState(null);
-    const [modalBaja, setModalBaja] = useState(null);
+    const { usuario } = useAuth();
+    const medicoId = usuario?.perfilId;
 
-    const opcionesEspecialidades = todasLasEspecialidades.filter(
-        (e) => !especialidades.some((x) => x.id === e.id)
+    const [especialidades, setEspecialidades] = useState([]);
+    const [practicas, setPracticas] = useState([]);
+    const [catalogoPracticas, setCatalogoPracticas] = useState([]);
+
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState(null);
+
+    const [modalAlta, setModalAlta] = useState(null); // 'especialidad' | 'practica' | null
+    const [modalBaja, setModalBaja] = useState(null); // { item, tipo } | null
+    const [guardando, setGuardando] = useState(false);
+
+    useEffect(() => {
+        if (!medicoId) return;
+
+        setCargando(true);
+        setError(null);
+
+        Promise.all([
+            medicosService.obtenerMedicoPorId(medicoId),
+            practicasService.obtenerPracticas(),
+        ])
+            .then(([medico, practicasCatalogo]) => {
+                setEspecialidades((medico.especialidades || []).map(normalizar));
+                setPracticas((medico.practicas || []).map(normalizar));
+                setCatalogoPracticas(practicasCatalogo.map(normalizar));
+            })
+            .catch(err => {
+                console.error('Error cargando servicios del médico:', err);
+                setError(err.response?.data?.error || 'No se pudieron cargar tus servicios.');
+            })
+            .finally(() => setCargando(false));
+    }, [medicoId]);
+
+    const opcionesEspecialidades = especialidadesSugeridas.filter(
+        (sugerida) => !especialidades.some((actual) => actual.nombre.toLowerCase() === sugerida.nombre.toLowerCase())
     );
-    const opcionesPracticas = todasLasPracticas.filter(
-        (p) => !practicas.some((x) => x.id === p.id)
+    const opcionesPracticas = catalogoPracticas.filter(
+        (p) => !practicas.some((actual) => actual.id === p.id)
     );
 
-    const handleConfirmarAlta = (itemId) => {
-        if (modalAlta === 'especialidad') {
-            const nueva = todasLasEspecialidades.find((e) => e.id === itemId);
-            console.log('Alta especialidad:', nueva);
-            setEspecialidades((prev) => [...prev, nueva]);
-        } else {
-            const nueva = todasLasPracticas.find((p) => p.id === itemId);
-            console.log('Alta práctica:', nueva);
-            setPracticas((prev) => [...prev, nueva]);
-        }
-        setModalAlta(null);
+    const handleConfirmarAltaEspecialidad = (nombre) => {
+        setGuardando(true);
+        serviciosMedicoService.agregarEspecialidad(medicoId, nombre)
+            .then((nueva) => {
+                setEspecialidades((prev) => [...prev, normalizar(nueva)]);
+                setModalAlta(null);
+            })
+            .catch(err => {
+                setError(err.response?.data?.error || 'No se pudo agregar la especialidad.');
+            })
+            .finally(() => setGuardando(false));
+    };
+
+    const handleConfirmarAltaPractica = (idPractica) => {
+        setGuardando(true);
+        serviciosMedicoService.agregarPractica(medicoId, idPractica)
+            .then((nueva) => {
+                setPracticas((prev) => [...prev, normalizar(nueva)]);
+                setModalAlta(null);
+            })
+            .catch(err => {
+                setError(err.response?.data?.error || 'No se pudo agregar la práctica.');
+            })
+            .finally(() => setGuardando(false));
     };
 
     const handleConfirmarBaja = () => {
         const { item, tipo } = modalBaja;
-        if (tipo === 'especialidad') {
-            console.log('Baja especialidad:', item);
-            setEspecialidades((prev) => prev.filter((e) => e.id !== item.id));
-        } else {
-            console.log('Baja práctica:', item);
-            setPracticas((prev) => prev.filter((p) => p.id !== item.id));
-        }
-        setModalBaja(null);
+        setGuardando(true);
+
+        const pedido = tipo === 'especialidad'
+            ? serviciosMedicoService.eliminarEspecialidad(medicoId, item.id)
+            : serviciosMedicoService.eliminarPractica(medicoId, item.id);
+
+        pedido
+            .then(() => {
+                if (tipo === 'especialidad') {
+                    setEspecialidades((prev) => prev.filter((e) => e.id !== item.id));
+                } else {
+                    setPracticas((prev) => prev.filter((p) => p.id !== item.id));
+                }
+                setModalBaja(null);
+            })
+            .catch(err => {
+                setError(err.response?.data?.error || `No se pudo dar de baja ${item.nombre}.`);
+            })
+            .finally(() => setGuardando(false));
     };
+
+    if (cargando) {
+        return (
+            <div className="servicios-container">
+                <div className="servicios-loading">
+                    <Spinner />
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="servicios-container">
@@ -145,6 +255,13 @@ const ServiciosMedico = () => {
                 <h2>Mis Servicios</h2>
                 <p>Gestioná las especialidades y prácticas que ofrecés.</p>
             </header>
+
+            {error && (
+                <div className="servicios-error" role="alert">
+                    <span>⚠️</span>
+                    <p>{error}</p>
+                </div>
+            )}
 
             <section className="servicios-section">
                 <div className="servicios-section-header">
@@ -188,12 +305,20 @@ const ServiciosMedico = () => {
                 />
             </section>
 
-            {modalAlta && (
-                <ModalAlta
-                    tipo={modalAlta}
-                    opciones={modalAlta === 'especialidad' ? opcionesEspecialidades : opcionesPracticas}
-                    onConfirmar={handleConfirmarAlta}
+            {modalAlta === 'especialidad' && (
+                <ModalAltaEspecialidad
+                    opciones={opcionesEspecialidades}
+                    onConfirmar={handleConfirmarAltaEspecialidad}
                     onCancelar={() => setModalAlta(null)}
+                    guardando={guardando}
+                />
+            )}
+            {modalAlta === 'practica' && (
+                <ModalAltaPractica
+                    opciones={opcionesPracticas}
+                    onConfirmar={handleConfirmarAltaPractica}
+                    onCancelar={() => setModalAlta(null)}
+                    guardando={guardando}
                 />
             )}
             {modalBaja && (
@@ -202,6 +327,7 @@ const ServiciosMedico = () => {
                     tipo={modalBaja.tipo}
                     onConfirmar={handleConfirmarBaja}
                     onCancelar={() => setModalBaja(null)}
+                    guardando={guardando}
                 />
             )}
         </div>
