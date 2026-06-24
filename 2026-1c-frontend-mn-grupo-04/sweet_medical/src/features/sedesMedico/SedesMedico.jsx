@@ -1,95 +1,123 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import sedesService from '../../services/sedesService';
 import { FaMapMarkerAlt, FaPlus, FaTrash } from 'react-icons/fa';
 import './SedesMedico.css';
 
+// ─── helpers ────────────────────────────────────────────────────────────────
 
-const mockSedesMedico = [
-    {
-        id: 'centro',
-        nombre: 'Sede Boedo',
-        direccion: 'Av. La Plata 1782, CABA',
-        iframeSrc: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3282.7901592253197!2d-58.42732898701881!3d-34.634742759027446!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bccbaebfe15b4f%3A0x429977a4959abb6b!2sSede%20Boedo%20-%20Club%20Atl%C3%A9tico%20San%20Lorenzo%20de%20Almagro!5e0!3m2!1ses!2sar!4v1780808475650!5m2!1ses!2sar',
-    },
-    {
-        id: 'bajoflores',
-        nombre: 'Sede Bajo Flores',
-        direccion: 'Av. Perito Moreno 2145, CABA',
-        iframeSrc: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3282.7901592253197!2d-58.42732898701881!3d-34.634742759027446!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bccbbf80977ed5%3A0xb7eedcbe4a3ab64e!2sEstadio%20Pedro%20Bidegain!5e0!3m2!1ses!2sar!4v1780808373944!5m2!1ses!2sar',
-    },
-];
+function sedeDesdeDTO(dto) {
+    return {
+        id: dto._id ?? dto.id,
+        nombre: dto.nombre,
+        direccion: dto.direccion,
+        iframeSrc: dto.iframeSrc ?? null,
+    };
+}
 
-
-const todasLasSedes = [
-    {
-        id: 'centro',
-        nombre: 'Sede Boedo',
-        direccion: 'Av. La Plata 1782, CABA',
-        iframeSrc: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3282.7901592253197!2d-58.42732898701881!3d-34.634742759027446!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bccbaebfe15b4f%3A0x429977a4959abb6b!2sSede%20Boedo%20-%20Club%20Atl%C3%A9tico%20San%20Lorenzo%20de%20Almagro!5e0!3m2!1ses!2sar!4v1780808475650!5m2!1ses!2sar',
-    },
-    {
-        id: 'bajoflores',
-        nombre: 'Sede Bajo Flores',
-        direccion: 'Av. Perito Moreno 2145, CABA',
-        iframeSrc: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3282.7901592253197!2d-58.42732898701881!3d-34.634742759027446!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bccbbf80977ed5%3A0xb7eedcbe4a3ab64e!2sEstadio%20Pedro%20Bidegain!5e0!3m2!1ses!2sar!4v1780808373944!5m2!1ses!2sar',
-    },
-    {
-        id: 'almagro',
-        nombre: 'Sede Almagro',
-        direccion: 'Mexico 4050, CABA',
-        iframeSrc: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3283.3564960173417!2d-58.425892787019215!3d-34.62043035827108!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bccbec096937f1%3A0xd02294670de5329d!2sIglesia%20de%20San%20Antonio%20(casa%20salesiana%20san%20antonio)!5e0!3m2!1ses!2sar!4v1780808554255!5m2!1ses!2sar',
-    },
-];
+// ────────────────────────────────────────────────────────────────────────────
 
 export default function SedesMedico() {
-    const [sedes, setSedes] = useState(mockSedesMedico);
-    const [sedeSeleccionada, setSedeSeleccionada] = useState(mockSedesMedico[0].id);
+    const { usuario } = useAuth();
 
+    const [sedes, setSedes] = useState([]);
+    const [todasLasSedes, setTodasLasSedes] = useState([]);
+    const [cargando, setCargando] = useState(true);
+    const [errorGeneral, setErrorGeneral] = useState(null);
+    const [sedeSeleccionada, setSedeSeleccionada] = useState(null);
 
+    // — modal alta
     const [modalAltaAbierto, setModalAltaAbierto] = useState(false);
     const [sedeAAgregar, setSedeAAgregar] = useState('');
+    const [guardandoAlta, setGuardandoAlta] = useState(false);
 
-
+    // — modal baja
     const [sedeADarDeBaja, setSedeADarDeBaja] = useState(null);
+    const [guardandoBaja, setGuardandoBaja] = useState(false);
 
-    const sedeActual = sedes.find(s => s.id === sedeSeleccionada);
+    // ── CARGA INICIAL ──────────────────────────────────────────────────────
+    useEffect(() => {
+        if (!usuario?.perfilId) return;
 
+        setCargando(true);
+        setErrorGeneral(null);
 
-    const sedesDisponiblesParaAlta = todasLasSedes.filter(
-        s => !sedes.some(sm => sm.id === s.id)
-    );
+        Promise.all([
+            sedesService.obtenerSedesDeMedico(usuario.perfilId),
+            sedesService.obtenerSedes(),
+        ])
+            .then(([idsSedeMedico, catalogo]) => {
+                const catalogoMapeado = catalogo.map(sedeDesdeDTO);
 
+                const ids = idsSedeMedico.map(s =>
+                    typeof s === 'string' ? s : (s._id ?? s.id)
+                );
 
+                const misSedes = catalogoMapeado.filter(s => ids.includes(String(s.id)));
+
+                setTodasLasSedes(catalogoMapeado);
+                setSedes(misSedes);
+                if (misSedes.length > 0) setSedeSeleccionada(misSedes[0].id);
+            })
+            .catch(err => {
+                console.error('Error al cargar sedes:', err);
+                setErrorGeneral('No se pudieron cargar las sedes. Intentá de nuevo más tarde.');
+            })
+            .finally(() => setCargando(false));
+    }, [usuario]);
+
+    // ── ALTA DE SEDE ───────────────────────────────────────────────────────
     const abrirModalAlta = () => {
         setSedeAAgregar('');
         setModalAltaAbierto(true);
     };
 
     const confirmarAlta = () => {
-        const sede = todasLasSedes.find(s => s.id === sedeAAgregar);
+        const sede = todasLasSedes.find(s => String(s.id) === sedeAAgregar);
         if (!sede) return;
 
-        console.log('Dando de alta sede:', sedeAAgregar);
-        setSedes(prev => [...prev, sede]);
-        setSedeSeleccionada(sede.id);
-        setModalAltaAbierto(false);
+        setGuardandoAlta(true);
+
+        sedesService.agregarSede(usuario.perfilId, sede.id)
+            .then(() => {
+                setSedes(prev => [...prev, sede]);
+                setSedeSeleccionada(sede.id);
+                setModalAltaAbierto(false);
+            })
+            .catch(err => {
+                console.error('Error al agregar sede:', err);
+                alert('No se pudo agregar la sede. Intentá de nuevo.');
+            })
+            .finally(() => setGuardandoAlta(false));
     };
 
-
-    const abrirModalBaja = (sede) => {
-        setSedeADarDeBaja(sede);
-    };
-
+    // ── BAJA DE SEDE ───────────────────────────────────────────────────────
     const confirmarBaja = () => {
+        setGuardandoBaja(true);
 
-        console.log('Dando de baja sede:', sedeADarDeBaja.id);
-        const nuevasSedes = sedes.filter(s => s.id !== sedeADarDeBaja.id);
-        setSedes(nuevasSedes);
-        if (sedeSeleccionada === sedeADarDeBaja.id && nuevasSedes.length > 0) {
-            setSedeSeleccionada(nuevasSedes[0].id);
-        }
-        setSedeADarDeBaja(null);
+        sedesService.quitarSede(usuario.perfilId, sedeADarDeBaja.id)
+            .then(() => {
+                const nuevasSedes = sedes.filter(s => s.id !== sedeADarDeBaja.id);
+                setSedes(nuevasSedes);
+                if (sedeSeleccionada === sedeADarDeBaja.id && nuevasSedes.length > 0) {
+                    setSedeSeleccionada(nuevasSedes[0].id);
+                }
+                setSedeADarDeBaja(null);
+            })
+            .catch(err => {
+                console.error('Error al dar de baja la sede:', err);
+                alert('No se pudo dar de baja la sede. Intentá de nuevo.');
+            })
+            .finally(() => setGuardandoBaja(false));
     };
 
+    // ── DERIVADOS ──────────────────────────────────────────────────────────
+    const sedeActual = sedes.find(s => s.id === sedeSeleccionada);
+    const sedesDisponiblesParaAlta = todasLasSedes.filter(
+        s => !sedes.some(sm => sm.id === s.id)
+    );
+
+    // ── RENDER ─────────────────────────────────────────────────────────────
     return (
         <div className="sedes-container">
             <section className="sedes-section">
@@ -98,13 +126,23 @@ export default function SedesMedico() {
                     <p>Consultá, agregá o quitá las sedes donde atendés.</p>
                 </header>
 
-                {sedes.length === 0 ? (
+                {errorGeneral && (
+                    <div className="error-banner">{errorGeneral}</div>
+                )}
+
+                {cargando ? (
+                    <div className="no-sedes">
+                        <p>Cargando sedes...</p>
+                    </div>
+                ) : sedes.length === 0 ? (
                     <div className="no-sedes">
                         <FaMapMarkerAlt className="no-sedes-icon" />
                         <p>No tenés sedes asignadas.</p>
-                        <button className="btn-alta-sede" onClick={abrirModalAlta}>
-                            <FaPlus /> Agregar sede
-                        </button>
+                        {sedesDisponiblesParaAlta.length > 0 && (
+                            <button className="btn-alta-sede" onClick={abrirModalAlta}>
+                                <FaPlus /> Agregar sede
+                            </button>
+                        )}
                     </div>
                 ) : (
                     <div className="map-container">
@@ -134,24 +172,32 @@ export default function SedesMedico() {
                                         <button
                                             className="btn-baja-sede"
                                             title="Dar de baja esta sede"
-                                            onClick={() => abrirModalBaja(sedeActual)}
+                                            onClick={() => setSedeADarDeBaja(sedeActual)}
                                         >
                                             <FaTrash /> Dar de baja
                                         </button>
                                     </div>
                                 </div>
+
                                 <div className="map-responsive-wrapper">
-                                    <iframe
-                                        key={sedeSeleccionada}
-                                        src={sedeActual.iframeSrc}
-                                        width="600"
-                                        height="450"
-                                        style={{ border: 0 }}
-                                        allowFullScreen=""
-                                        loading="lazy"
-                                        referrerPolicy="no-referrer-when-downgrade"
-                                        title={`Mapa de ${sedeActual.nombre}`}
-                                    />
+                                    {sedeActual.iframeSrc ? (
+                                        <iframe
+                                            key={sedeSeleccionada}
+                                            src={sedeActual.iframeSrc}
+                                            width="600"
+                                            height="450"
+                                            style={{ border: 0 }}
+                                            allowFullScreen=""
+                                            loading="lazy"
+                                            referrerPolicy="no-referrer-when-downgrade"
+                                            title={`Mapa de ${sedeActual.nombre}`}
+                                        />
+                                    ) : (
+                                        <div className="no-mapa">
+                                            <FaMapMarkerAlt />
+                                            <p>Mapa no disponible para esta sede.</p>
+                                        </div>
+                                    )}
                                 </div>
                             </>
                         )}
@@ -159,7 +205,7 @@ export default function SedesMedico() {
                 )}
             </section>
 
-
+            {/* ── Modal: Agregar sede ───────────────────────────────────── */}
             {modalAltaAbierto && (
                 <div className="modal-overlay">
                     <div className="modal-content">
@@ -175,26 +221,35 @@ export default function SedesMedico() {
                             >
                                 <option value="">-- Seleccioná una sede --</option>
                                 {sedesDisponiblesParaAlta.map(s => (
-                                    <option key={s.id} value={s.id}>{s.nombre} — {s.direccion}</option>
+                                    <option key={s.id} value={String(s.id)}>
+                                        {s.nombre} — {s.direccion}
+                                    </option>
                                 ))}
                             </select>
                         </div>
 
                         <div className="modal-actions">
-                            <button className="btn-secondary" onClick={() => setModalAltaAbierto(false)}>Cancelar</button>
+                            <button
+                                className="btn-secondary"
+                                onClick={() => setModalAltaAbierto(false)}
+                                disabled={guardandoAlta}
+                            >
+                                Cancelar
+                            </button>
                             <button
                                 className="btn-primary"
                                 onClick={confirmarAlta}
-                                disabled={!sedeAAgregar}
+                                disabled={!sedeAAgregar || guardandoAlta}
                             >
-                                <FaPlus style={{ marginRight: '0.4rem' }} /> Confirmar alta
+                                <FaPlus style={{ marginRight: '0.4rem' }} />
+                                {guardandoAlta ? 'Guardando...' : 'Confirmar alta'}
                             </button>
                         </div>
                     </div>
                 </div>
             )}
 
-
+            {/* ── Modal: Dar de baja ────────────────────────────────────── */}
             {sedeADarDeBaja && (
                 <div className="modal-overlay">
                     <div className="modal-content">
@@ -203,11 +258,24 @@ export default function SedesMedico() {
                             ¿Confirmás que querés dejar de atender en{' '}
                             <strong>{sedeADarDeBaja.nombre}</strong>?
                         </p>
-                        <p className="warning-text">Los turnos ya reservados en esa sede no se cancelan automáticamente.</p>
+                        <p className="warning-text">
+                            Los turnos ya reservados en esa sede no se cancelan automáticamente.
+                        </p>
                         <div className="modal-actions">
-                            <button className="btn-secondary" onClick={() => setSedeADarDeBaja(null)}>Cancelar</button>
-                            <button className="btn-danger" onClick={confirmarBaja}>
-                                <FaTrash style={{ marginRight: '0.4rem' }} /> Confirmar baja
+                            <button
+                                className="btn-secondary"
+                                onClick={() => setSedeADarDeBaja(null)}
+                                disabled={guardandoBaja}
+                            >
+                                Cancelar
+                            </button>
+                            <button
+                                className="btn-danger"
+                                onClick={confirmarBaja}
+                                disabled={guardandoBaja}
+                            >
+                                <FaTrash style={{ marginRight: '0.4rem' }} />
+                                {guardandoBaja ? 'Dando de baja...' : 'Confirmar baja'}
                             </button>
                         </div>
                     </div>
