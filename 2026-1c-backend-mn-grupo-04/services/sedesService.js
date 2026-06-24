@@ -34,6 +34,13 @@ export class SedesService {
         })
     }
 
+    quitarSede(medicoId, sedeId) {
+        return this.sedesRepository.obtenerSedePorId(sedeId)
+            .then(sede => {
+                if (!sede) throw new SedeNotFoundError();
+                return this.medicosRepository.quitarSede(medicoId, sedeId);
+            });
+    }
 
     static instance() {
 

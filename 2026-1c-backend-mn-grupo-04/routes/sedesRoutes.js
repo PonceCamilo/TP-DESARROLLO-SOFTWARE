@@ -12,4 +12,7 @@ router.route('/')
 router.route('/:idMedico')
     .patch(authenticateUser,(req, res) => sedesController.insertarSede(req, res))
 
+router.route('/:idMedico/:idSede')
+    .delete(authenticateUser, (req, res) => sedesController.quitarSede(req, res));
+
 export default router
