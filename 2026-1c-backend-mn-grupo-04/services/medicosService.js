@@ -20,6 +20,7 @@ export class MedicosService {
             usuario: medico.usuario,
             matricula: medico.matricula,
             nombre: medico.nombre,
+            imagen: medico.imagen ?? null,
             especialidades: medico.especialidades,
             practicas: medico.practicas,
             sedes: medico.sedes,
