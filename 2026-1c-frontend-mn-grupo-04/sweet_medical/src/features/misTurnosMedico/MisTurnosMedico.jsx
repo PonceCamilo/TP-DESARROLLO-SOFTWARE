@@ -1,20 +1,30 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../utils/api';
+import turnosService from '../../services/turnosService';
+import DatePicker, { registerLocale } from 'react-datepicker';
+import { es } from 'date-fns/locale';
+import 'react-datepicker/dist/react-datepicker.css';
 import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUserMd, FaTimes, FaCheckCircle, FaIdCard, FaExchangeAlt } from 'react-icons/fa';
 import './MisTurnosMedico.css';
 
+registerLocale('es', es);
+
 export default function MisTurnosMedico() {
     const { usuario } = useAuth();
+
     const [turnos, setTurnos] = useState([]);
     const [cargando, setCargando] = useState(true);
+    const [errorGeneral, setErrorGeneral] = useState(null);
 
     const [turnoACompletar, setTurnoACompletar] = useState(null);
 
     const [turnoAReprogramar, setTurnoAReprogramar] = useState(null);
-    const [nuevaFecha, setNuevaFecha] = useState('');
-    const [horariosDisponibles, setHorariosDisponibles] = useState([]);
+    const [fechaSeleccionada, setFechaSeleccionada] = useState(null);
+    const [turnosDisponibles, setTurnosDisponibles] = useState([]);
+    const [fechasHabilitadas, setFechasHabilitadas] = useState([]);
+    const [horariosDelDia, setHorariosDelDia] = useState([]);
     const [horarioSeleccionado, setHorarioSeleccionado] = useState('');
+    const [cargandoDisponibles, setCargandoDisponibles] = useState(false);
     const [notificacionEnviada, setNotificacionEnviada] = useState(false);
 
     const [turnoACancelar, setTurnoACancelar] = useState(null);
@@ -22,35 +32,36 @@ export default function MisTurnosMedico() {
     const [errorCancelacion, setErrorCancelacion] = useState(false);
 
     const cargarTurnos = useCallback(() => {
-        if (!usuario?._id) return;
+        if (!usuario?.perfilId) return;
+
         setCargando(true);
-        api.get(`/turnos?medico=${usuario._id}&limit=100`)
-            .then(res => {
-                const turnosRaw = res.data.data || [];
-                const turnosMapeados = turnosRaw.map(t => ({
+        setErrorGeneral(null);
+
+        turnosService.obtenerTurnosDeMedico(usuario.perfilId)
+            .then(data => {
+                const turnosMapeados = data.map(t => ({
                     id: t.idTurno || t._id,
-                    medico: t.medico,
-                    fecha: t.fechaHoraInicio ? new Date(t.fechaHoraInicio).toLocaleDateString('es-AR', {
-                        day: '2-digit', month: '2-digit', year: 'numeric'
-                    }) : 'Fecha pendiente',
-                    hora: t.fechaHoraInicio ? new Date(t.fechaHoraInicio).toLocaleTimeString('es-AR', {
-                        hour: '2-digit', minute: '2-digit'
-                    }) : 'Hora pendiente',
-                    sede: t.sede?.nombre || 'Sede Central',
-                    estadoReal: t.estado,
                     paciente: t.paciente,
+                    fecha: t.fechaHoraInicio
+                        ? new Date(t.fechaHoraInicio).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+                        : 'Fecha pendiente',
+                    hora: t.fechaHoraInicio
+                        ? new Date(t.fechaHoraInicio).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+                        : 'Hora pendiente',
+                    sede: t.sede?.nombre || 'Sede Central',
                     practica: t.practica?.nombre || t.practica || 'Consulta',
                     especialidad: t.especialidad?.nombre || t.especialidad || 'General',
-                    fechaHoraInicio: t.fechaHoraInicio
+                    estadoReal: t.estado,
+                    fechaHoraInicio: t.fechaHoraInicio,
                 }));
                 setTurnos(turnosMapeados);
-                setCargando(false);
             })
-            .catch(error => {
-                console.error('Error al cargar los turnos del médico:', error);
-                setCargando(false);
-            });
-    }, [usuario?._id]);
+            .catch(err => {
+                console.error('Error al cargar los turnos del médico:', err);
+                setErrorGeneral('No se pudieron cargar los turnos. Intentá de nuevo más tarde.');
+            })
+            .finally(() => setCargando(false));
+    }, [usuario?.perfilId]);
 
     useEffect(() => {
         cargarTurnos();
@@ -58,10 +69,17 @@ export default function MisTurnosMedico() {
 
     const turnosFiltrados = turnos.filter(t => t.estadoReal === 'RESERVADO' || t.estadoReal === 'CONFIRMADO');
 
-    const abrirModalCompletar = (turno) => setTurnoACompletar(turno);
+    const handleConfirmarTurno = (id) => {
+        turnosService.confirmarTurno(id)
+            .then(() => cargarTurnos())
+            .catch(err => {
+                console.error('Error al confirmar turno:', err);
+                alert('No se pudo confirmar el turno.');
+            });
+    };
 
     const confirmarRealizado = () => {
-        api.patch(`/turnos/${turnoACompletar.id}`, { estado: 'REALIZADO' })
+        turnosService.marcarRealizado(turnoACompletar.id)
             .then(() => {
                 cargarTurnos();
                 setTurnoACompletar(null);
@@ -72,58 +90,6 @@ export default function MisTurnosMedico() {
             });
     };
 
-    const handleConfirmarTurno = (id) => {
-        api.patch(`/turnos/${id}`, { estado: 'CONFIRMADO' })
-            .then(() => {
-                cargarTurnos();
-            })
-            .catch(err => {
-                console.error('Error al confirmar turno:', err);
-                alert('No se pudo confirmar el turno.');
-            });
-    };
-
-    const handleFechaChange = (e) => {
-        const fecha = e.target.value;
-        setNuevaFecha(fecha);
-        setHorarioSeleccionado('');
-
-        if (fecha) {
-            setHorariosDisponibles(['09:00', '09:30', '11:00', '11:30', '14:00']);
-        } else {
-            setHorariosDisponibles([]);
-        }
-    };
-
-    const abrirModalReprogramar = (turno) => {
-        setTurnoAReprogramar(turno);
-        setNuevaFecha('');
-        setHorarioSeleccionado('');
-        setHorariosDisponibles([]);
-        setNotificacionEnviada(false);
-    };
-
-    const confirmarReprogramacion = () => {
-        if (!nuevaFecha || !horarioSeleccionado) {
-            alert('Por favor seleccioná una fecha y un horario.');
-            return;
-        }
-
-        console.log('Notificando reprogramación sugerida al paciente del turno:', turnoAReprogramar.id, '| Fecha sugerida:', nuevaFecha, '| Hora sugerida:', horarioSeleccionado);
-        setNotificacionEnviada(true);
-    };
-
-    const cerrarModalReprogramar = () => {
-        setTurnoAReprogramar(null);
-        setNotificacionEnviada(false);
-    };
-
-    const abrirModalCancelar = (turno) => {
-        setTurnoACancelar(turno);
-        setMotivoCancelacion('');
-        setErrorCancelacion(false);
-    };
-
     const confirmarCancelacion = () => {
         if (motivoCancelacion.trim() === '') {
             setErrorCancelacion(true);
@@ -131,7 +97,7 @@ export default function MisTurnosMedico() {
             return;
         }
 
-        api.patch(`/turnos/${turnoACancelar.id}`, { estado: 'CANCELADO', motivo: motivoCancelacion })
+        turnosService.cancelarTurnoConMotivo(turnoACancelar.id, motivoCancelacion)
             .then(() => {
                 cargarTurnos();
                 setTurnoACancelar(null);
@@ -142,6 +108,70 @@ export default function MisTurnosMedico() {
             });
     };
 
+    const abrirModalReprogramar = (turno) => {
+        setTurnoAReprogramar(turno);
+        setFechaSeleccionada(null);
+        setHorarioSeleccionado('');
+        setHorariosDelDia([]);
+        setTurnosDisponibles([]);
+        setFechasHabilitadas([]);
+        setNotificacionEnviada(false);
+
+        setCargandoDisponibles(true);
+
+        turnosService.obtenerTodosLosDisponiblesDeMedico(usuario.perfilId)
+            .then(turnosResp => {
+                setTurnosDisponibles(turnosResp);
+                const fechasUnicas = [...new Set(
+                    turnosResp.map(t => new Date(t.fechaHoraInicio).toDateString())
+                )].map(f => new Date(f));
+                setFechasHabilitadas(fechasUnicas);
+            })
+            .catch(err => {
+                console.error('Error al cargar turnos disponibles:', err);
+                alert('No se pudieron cargar los horarios disponibles.');
+            })
+            .finally(() => setCargandoDisponibles(false));
+    };
+
+    const handleFechaChange = (fecha) => {
+        setFechaSeleccionada(fecha);
+        setHorarioSeleccionado('');
+
+        const horariosFiltrados = turnosDisponibles
+            .filter(t => new Date(t.fechaHoraInicio).toDateString() === fecha.toDateString())
+            .sort((a, b) => new Date(a.fechaHoraInicio) - new Date(b.fechaHoraInicio))  // ordenados por hora
+            .map(t => ({
+                idTurno: t.idTurno || t._id,
+                hora: new Date(t.fechaHoraInicio).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+            }));
+
+        setHorariosDelDia(horariosFiltrados);
+    };
+
+    const confirmarReprogramacion = () => {
+        if (!fechaSeleccionada || !horarioSeleccionado) {
+            alert('Por favor seleccioná una fecha y un horario.');
+            return;
+        }
+
+        const destinatario = turnoAReprogramar.paciente?.usuario;
+        const fecha = fechaSeleccionada.toLocaleDateString('es-AR');
+        const hora = horariosDelDia.find(h => h.idTurno === horarioSeleccionado)?.hora;
+
+        turnosService.sugerirReprogramacion(destinatario, fecha, hora)
+            .then(() => setNotificacionEnviada(true))
+            .catch(err => {
+                console.error('Error al enviar la sugerencia:', err);
+                alert('No se pudo enviar la notificación. Intentá de nuevo.');
+            });
+    };
+
+    const cerrarModalReprogramar = () => {
+        setTurnoAReprogramar(null);
+        setNotificacionEnviada(false);
+    };
+
     const esCancelable = (turno) => {
         if (!turno.fechaHoraInicio) return false;
         const ahora = new Date();
@@ -149,12 +179,18 @@ export default function MisTurnosMedico() {
         return (fechaTurno.getTime() - ahora.getTime()) > 60 * 60 * 1000;
     };
 
+    const horarioSeleccionadoLabel = horariosDelDia.find(h => h.idTurno === horarioSeleccionado)?.hora;
+
     return (
         <div className="mis-turnos-container">
             <header className="mis-turnos-header">
                 <h2>Mis Turnos</h2>
                 <p>Consulte, gestione y registre la atención de sus pacientes.</p>
             </header>
+
+            {errorGeneral && (
+                <div className="error-banner">{errorGeneral}</div>
+            )}
 
             <div className="turnos-list">
                 {cargando ? (
@@ -170,7 +206,6 @@ export default function MisTurnosMedico() {
                     turnosFiltrados.map(turno => (
                         <div key={turno.id} className={`turno-card status-${turno.estadoReal.toLowerCase()}`}>
                             <div className="turno-card-body">
-
                                 <div className="doctor-info">
                                     <FaUserMd className="icon-md" />
                                     <div>
@@ -207,7 +242,7 @@ export default function MisTurnosMedico() {
                                     <button
                                         className="action-btn btn-done"
                                         title="Registrar que el paciente fue atendido"
-                                        onClick={() => abrirModalCompletar(turno)}
+                                        onClick={() => setTurnoACompletar(turno)}
                                     >
                                         <FaCheckCircle /> Marcar Realizado
                                     </button>
@@ -222,7 +257,11 @@ export default function MisTurnosMedico() {
                                 <button
                                     className="action-btn btn-cancel"
                                     title={esCancelable(turno) ? 'Cancelar turno' : 'Solo podés cancelar con más de 1 hora de anticipación'}
-                                    onClick={() => abrirModalCancelar(turno)}
+                                    onClick={() => {
+                                        setTurnoACancelar(turno);
+                                        setMotivoCancelacion('');
+                                        setErrorCancelacion(false);
+                                    }}
                                     disabled={!esCancelable(turno)}
                                 >
                                     <FaTimes /> Cancelar
@@ -232,7 +271,6 @@ export default function MisTurnosMedico() {
                     ))
                 )}
             </div>
-
 
             {turnoACompletar && (
                 <div className="modal-overlay">
@@ -258,10 +296,9 @@ export default function MisTurnosMedico() {
                 </div>
             )}
 
-
             {turnoAReprogramar && (
                 <div className="modal-overlay">
-                    <div className="modal-content">
+                    <div className="modal-content modal-reprogramar">
                         {!notificacionEnviada ? (
                             <>
                                 <h3>Reprogramar Turno</h3>
@@ -271,40 +308,54 @@ export default function MisTurnosMedico() {
                                     Se le enviará una notificación para que confirme el cambio.
                                 </p>
 
-                                <div className="form-group">
-                                    <label>1. Elegí una nueva fecha</label>
-                                    <input
-                                        type="date"
-                                        className="form-control"
-                                        value={nuevaFecha}
-                                        onChange={handleFechaChange}
-                                        min={new Date().toISOString().split('T')[0]}
-                                    />
-                                </div>
+                                <div className="modal-reprogramar-body">
+                                    {cargandoDisponibles ? (
+                                        <p className="texto-secundario">Cargando fechas disponibles...</p>
+                                    ) : fechasHabilitadas.length === 0 ? (
+                                        <p className="texto-secundario">No tenés turnos disponibles para ofrecer.</p>
+                                    ) : (
+                                        <>
+                                            <div className="form-group">
+                                                <label>1. Elegí una fecha disponible</label>
+                                                <DatePicker
+                                                    selected={fechaSeleccionada}
+                                                    onChange={handleFechaChange}
+                                                    includeDates={fechasHabilitadas}
+                                                    minDate={new Date()}
+                                                    locale="es"
+                                                    dateFormat="dd/MM/yyyy"
+                                                    placeholderText="Seleccioná una fecha"
+                                                    className="form-control"
+                                                    showMonthYearDropdown
+                                                />
+                                            </div>
 
-                                {horariosDisponibles.length > 0 && (
-                                    <div className="form-group">
-                                        <label>2. Elegí un horario disponible</label>
-                                        <div className="horarios-grid">
-                                            {horariosDisponibles.map(hora => (
-                                                <button
-                                                    key={hora}
-                                                    className={`btn-horario ${horarioSeleccionado === hora ? 'active' : ''}`}
-                                                    onClick={() => setHorarioSeleccionado(hora)}
-                                                >
-                                                    {hora} hs
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
+                                            {fechaSeleccionada && horariosDelDia.length > 0 && (
+                                                <div className="form-group">
+                                                    <label>2. Elegí un horario</label>
+                                                    <div className="horarios-grid">
+                                                        {horariosDelDia.map(h => (
+                                                            <button
+                                                                key={h.idTurno}
+                                                                className={`btn-horario ${horarioSeleccionado === h.idTurno ? 'active' : ''}`}
+                                                                onClick={() => setHorarioSeleccionado(h.idTurno)}
+                                                            >
+                                                                {h.hora} hs
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </>
+                                    )}
+                                </div>
 
                                 <div className="modal-actions">
                                     <button className="btn-secondary" onClick={cerrarModalReprogramar}>Volver</button>
                                     <button
                                         className="btn-primary"
                                         onClick={confirmarReprogramacion}
-                                        disabled={!horarioSeleccionado}
+                                        disabled={!horarioSeleccionado || cargandoDisponibles}
                                     >
                                         Enviar notificación
                                     </button>
@@ -317,8 +368,9 @@ export default function MisTurnosMedico() {
                                     <h3>¡Notificación enviada!</h3>
                                     <p>
                                         Se le avisó a <strong>{turnoAReprogramar.paciente?.nombre}</strong> que
-                                        sugerís reprogramar el turno para el <strong>{nuevaFecha}</strong> a
-                                        las <strong>{horarioSeleccionado} hs</strong>.
+                                        sugerís reprogramar el turno para el{' '}
+                                        <strong>{fechaSeleccionada?.toLocaleDateString('es-AR')}</strong> a
+                                        las <strong>{horarioSeleccionadoLabel} hs</strong>.
                                     </p>
                                     <p className="warning-text">El turno actual se mantiene sin cambios hasta que el paciente confirme.</p>
                                 </div>
@@ -330,7 +382,6 @@ export default function MisTurnosMedico() {
                     </div>
                 </div>
             )}
-
 
             {turnoACancelar && (
                 <div className="modal-overlay">
