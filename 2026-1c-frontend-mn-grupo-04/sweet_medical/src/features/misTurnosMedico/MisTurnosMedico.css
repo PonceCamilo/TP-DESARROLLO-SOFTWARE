@@ -1,6 +1,5 @@
 @import '../misTurnos/MisTurnos.css';
 
-/* Botón: Marcar como Realizado */
 .btn-done {
     background-color: #f0fff4;
     color: #276749;
@@ -12,7 +11,6 @@
     transform: scale(1.02);
 }
 
-/* Botón confirmar en el modal de realizado */
 .btn-done-confirm {
     display: flex;
     align-items: center;
@@ -31,7 +29,6 @@
     background-color: #276749;
 }
 
-
 .notificacion-enviada {
     display: flex;
     flex-direction: column;
@@ -49,4 +46,41 @@
 .notificacion-icon {
     font-size: 3rem;
     color: #38a169;
+}
+
+.modal-reprogramar {
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-reprogramar-body {
+    overflow-y: auto;
+    flex: 1;
+    padding-right: 0.25rem;
+}
+
+.texto-secundario {
+    color: #888;
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 1rem 0;
+}
+
+.modal-reprogramar .react-datepicker-wrapper {
+    width: 100%;
+}
+
+.modal-reprogramar .react-datepicker-wrapper input {
+    width: 100%;
+}
+.react-datepicker__navigation-icon::before {
+    border-color: #555;
+    border-width: 2px 2px 0 0;
+    width: 10px;
+    height: 10px;
+}
+
+.react-datepicker__navigation:hover .react-datepicker__navigation-icon::before {
+    border-color: #222;
 }
