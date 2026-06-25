@@ -87,6 +87,30 @@ const turnosService = {
         console.error(`Error cancelando turno ${id}:`, error);
         throw error;
       });
+  },
+
+  obtenerHistorialMedico: (medicoId) => {
+    const params = (estado) => {
+      const p = new URLSearchParams();
+      p.append('medico', medicoId);
+      p.append('estado', estado);
+      p.append('page', 1);
+      p.append('limit', 200);
+      return p;
+    };
+
+    return Promise.all([
+      api.get('/turnos', { params: params('REALIZADO') }),
+      api.get('/turnos', { params: params('CANCELADO') }),
+    ]).then(([realizados, cancelados]) => {
+      const todos = [
+        ...(realizados.data?.data ?? []),
+        ...(cancelados.data?.data ?? []),
+      ];
+      return todos.sort(
+          (a, b) => new Date(b.fechaHoraInicio) - new Date(a.fechaHoraInicio)
+      );
+    });
   }
 };
 
