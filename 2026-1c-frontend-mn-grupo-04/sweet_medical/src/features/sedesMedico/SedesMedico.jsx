@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import sedesService from '../../services/sedesService';
+import medicosService from '../../services/medicosService';
 import { FaMapMarkerAlt, FaPlus, FaTrash } from 'react-icons/fa';
 import './SedesMedico.css';
 
@@ -38,7 +39,7 @@ export default function SedesMedico() {
         setErrorGeneral(null);
 
         Promise.all([
-            sedesService.obtenerSedesDeMedico(usuario.perfilId),
+            medicosService.obtenerSedesDeMedico(usuario.perfilId),
             sedesService.obtenerSedes(),
         ])
             .then(([idsSedeMedico, catalogo]) => {
