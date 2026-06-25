@@ -1,12 +1,12 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaCalendarCheck, FaUserInjured, FaClock } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
-import { mockTurnosDisponibles } from '../../mockdata/turnosData.js';
+import turnosService from '../../services/turnosService';
 import './HomeMedico.css';
 
 const formatFecha = (fechaStr) => {
-    const fecha = new Date(fechaStr + 'T00:00:00');
+    const fecha = new Date(fechaStr);
     return fecha.toLocaleDateString('es-AR', {
         weekday: 'short',
         day: '2-digit',
@@ -18,7 +18,40 @@ const HomeMedico = () => {
     const navigate = useNavigate();
     const { usuario } = useAuth();
 
-    const turnosMedico = mockTurnosDisponibles.filter((t) => t.medicoId === 1);
+    const [turnos, setTurnos] = useState([]);
+    const [cargando, setCargando] = useState(true);
+
+    const cargarTurnos = useCallback(() => {
+        if (!usuario?.perfilId) return;
+        setCargando(true);
+        turnosService.obtenerTurnosDeMedico(usuario.perfilId)
+            .then(data => {
+                const activos = data
+                    .filter(t => t.estado === 'RESERVADO' || t.estado === 'CONFIRMADO')
+                    .sort((a, b) => new Date(a.fechaHoraInicio) - new Date(b.fechaHoraInicio));
+                setTurnos(activos);
+            })
+            .catch(err => console.error('Error al cargar turnos:', err))
+            .finally(() => setCargando(false));
+    }, [usuario?.perfilId]);
+
+    useEffect(() => {
+        cargarTurnos();
+    }, [cargarTurnos]);
+
+    const hoy = new Date().toDateString();
+
+    const turnosHoy = turnos.filter(t => new Date(t.fechaHoraInicio).toDateString() === hoy);
+
+    const pacientesHoy = new Set(
+        turnosHoy.map(t => t.paciente?.dni).filter(Boolean)
+    ).size;
+
+    const proximoTurno = turnos[0]
+        ? new Date(turnos[0].fechaHoraInicio).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+        : '—';
+
+    const turnosProximos = turnos.slice(0, 5);
 
     return (
         <div className="home-medico-container">
@@ -32,21 +65,21 @@ const HomeMedico = () => {
                 <div className="stat-card">
                     <FaCalendarCheck className="stat-icon" />
                     <div>
-                        <p className="stat-value">{turnosMedico.length}</p>
+                        <p className="stat-value">{cargando ? '…' : turnos.length}</p>
                         <p className="stat-label">Turnos próximos</p>
                     </div>
                 </div>
                 <div className="stat-card">
                     <FaUserInjured className="stat-icon" />
                     <div>
-                        <p className="stat-value">3</p>
+                        <p className="stat-value">{cargando ? '…' : pacientesHoy}</p>
                         <p className="stat-label">Pacientes hoy</p>
                     </div>
                 </div>
                 <div className="stat-card">
                     <FaClock className="stat-icon" />
                     <div>
-                        <p className="stat-value">09:00</p>
+                        <p className="stat-value">{cargando ? '…' : proximoTurno}</p>
                         <p className="stat-label">Próximo turno</p>
                     </div>
                 </div>
@@ -55,18 +88,22 @@ const HomeMedico = () => {
             <section className="home-medico-section">
                 <h3 className="home-medico-section-title">Próximos Turnos</h3>
                 <div className="turnos-medico-list">
-                    {turnosMedico.length === 0 ? (
+                    {cargando ? (
+                        <p className="sin-turnos">Cargando...</p>
+                    ) : turnosProximos.length === 0 ? (
                         <p className="sin-turnos">No tenés turnos próximos.</p>
                     ) : (
-                        turnosMedico.map((turno) => (
-                            <div key={turno.id} className="turno-medico-card">
+                        turnosProximos.map((turno) => (
+                            <div key={turno.idTurno} className="turno-medico-card">
                                 <div className="turno-medico-fecha">
-                                    <span className="turno-fecha-text">{formatFecha(turno.fecha)}</span>
-                                    <span className="turno-hora-text">{turno.hora}</span>
+                                    <span className="turno-fecha-text">{formatFecha(turno.fechaHoraInicio)}</span>
+                                    <span className="turno-hora-text">
+                                        {new Date(turno.fechaHoraInicio).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
+                                    </span>
                                 </div>
                                 <div className="turno-medico-info">
-                                    <p className="turno-practica">{turno.practica}</p>
-                                    <p className="turno-sede">{turno.sede}</p>
+                                    <p className="turno-practica">{turno.paciente?.nombre || 'Paciente'}</p>
+                                    <p className="turno-sede">{turno.sede?.nombre || 'Sede Central'}</p>
                                 </div>
                             </div>
                         ))
