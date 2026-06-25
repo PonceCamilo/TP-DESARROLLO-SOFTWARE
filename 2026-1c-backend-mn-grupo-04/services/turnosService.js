@@ -71,7 +71,26 @@ export class TurnosService{
            });
        }
 
-        return this.turnosRepository.obtenerTurnos(filtros, page, limit).then(({ data, total, page, totalPages }) => ({
+        let prepPromise = Promise.resolve(filtros);
+
+        if (filtros.paciente) {
+            prepPromise = this.pacientesService.obtenerPacientePorId(filtros.paciente).then(paciente => {
+                if (paciente) {
+                    const newFiltros = { ...filtros };
+                    delete newFiltros.paciente;
+                    newFiltros.$or = [
+                        { 'paciente._id': paciente._id },
+                        { 'paciente.usuario': paciente.usuario }
+                    ];
+                    return newFiltros;
+                }
+                return filtros;
+            });
+        }
+
+        return prepPromise.then(resolvedFiltros => {
+            return this.turnosRepository.obtenerTurnos(resolvedFiltros, page, limit);
+        }).then(({ data, total, page, totalPages }) => ({
             data: data.map(turno => this.toDTO(turno)),
             total,
             page,
