@@ -14,7 +14,11 @@ export const AuthProvider = ({ children }) => {
         return {
             ...perfil,
             ...usuarioBack,
+<<<<<<< Updated upstream
             perfilId: perfil.id,
+=======
+            _id: perfil?._id || perfil?.id || usuarioBack?._id || usuarioBack?.id,
+>>>>>>> Stashed changes
             rol: usuarioBack.tipoUsuario, // alias temporal de compatibilidad
         };
     };

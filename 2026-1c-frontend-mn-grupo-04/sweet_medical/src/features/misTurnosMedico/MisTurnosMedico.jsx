@@ -1,15 +1,15 @@
-import React, { useState, useEffect } from 'react';
-import { getTurnosMedico } from '../../mockdata/turnosData';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import api from '../../utils/api';
 import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUserMd, FaTimes, FaCheckCircle, FaIdCard, FaExchangeAlt } from 'react-icons/fa';
 import './MisTurnosMedico.css';
 
 export default function MisTurnosMedico() {
+    const { usuario } = useAuth();
     const [turnos, setTurnos] = useState([]);
     const [cargando, setCargando] = useState(true);
 
-
     const [turnoACompletar, setTurnoACompletar] = useState(null);
-
 
     const [turnoAReprogramar, setTurnoAReprogramar] = useState(null);
     const [nuevaFecha, setNuevaFecha] = useState('');
@@ -17,45 +17,71 @@ export default function MisTurnosMedico() {
     const [horarioSeleccionado, setHorarioSeleccionado] = useState('');
     const [notificacionEnviada, setNotificacionEnviada] = useState(false);
 
-
     const [turnoACancelar, setTurnoACancelar] = useState(null);
     const [motivoCancelacion, setMotivoCancelacion] = useState('');
     const [errorCancelacion, setErrorCancelacion] = useState(false);
 
-    useEffect(() => {
+    const cargarTurnos = useCallback(() => {
+        if (!usuario?._id) return;
         setCargando(true);
-        let isMounted = true;
-
-
-        getTurnosMedico()
-            .then(data => {
-                if (isMounted) {
-                    setTurnos(data);
-                    setCargando(false);
-                }
+        api.get(`/turnos?medico=${usuario._id}&limit=100`)
+            .then(res => {
+                const turnosRaw = res.data.data || [];
+                const turnosMapeados = turnosRaw.map(t => ({
+                    id: t.idTurno || t._id,
+                    medico: t.medico,
+                    fecha: t.fechaHoraInicio ? new Date(t.fechaHoraInicio).toLocaleDateString('es-AR', {
+                        day: '2-digit', month: '2-digit', year: 'numeric'
+                    }) : 'Fecha pendiente',
+                    hora: t.fechaHoraInicio ? new Date(t.fechaHoraInicio).toLocaleTimeString('es-AR', {
+                        hour: '2-digit', minute: '2-digit'
+                    }) : 'Hora pendiente',
+                    sede: t.sede?.nombre || 'Sede Central',
+                    estadoReal: t.estado,
+                    paciente: t.paciente,
+                    practica: t.practica?.nombre || t.practica || 'Consulta',
+                    especialidad: t.especialidad?.nombre || t.especialidad || 'General',
+                    fechaHoraInicio: t.fechaHoraInicio
+                }));
+                setTurnos(turnosMapeados);
+                setCargando(false);
             })
             .catch(error => {
                 console.error('Error al cargar los turnos del médico:', error);
-                if (isMounted) setCargando(false);
+                setCargando(false);
             });
+    }, [usuario?._id]);
 
-        return () => { isMounted = false; };
-    }, []);
+    useEffect(() => {
+        cargarTurnos();
+    }, [cargarTurnos]);
 
-    const turnosFiltrados = turnos.filter(t => t.estadoReal === 'RESERVADO');
-
+    const turnosFiltrados = turnos.filter(t => t.estadoReal === 'RESERVADO' || t.estadoReal === 'CONFIRMADO');
 
     const abrirModalCompletar = (turno) => setTurnoACompletar(turno);
 
     const confirmarRealizado = () => {
-
-        console.log('Marcando turno como realizado:', turnoACompletar.id);
-        setTurnos(prev =>
-            prev.map(t => t.id === turnoACompletar.id ? { ...t, estadoReal: 'REALIZADO' } : t)
-        );
-        setTurnoACompletar(null);
+        api.patch(`/turnos/${turnoACompletar.id}`, { estado: 'REALIZADO' })
+            .then(() => {
+                cargarTurnos();
+                setTurnoACompletar(null);
+            })
+            .catch(err => {
+                console.error('Error al marcar realizado:', err);
+                alert('No se pudo marcar como realizado el turno.');
+            });
     };
 
+    const handleConfirmarTurno = (id) => {
+        api.patch(`/turnos/${id}`, { estado: 'CONFIRMADO' })
+            .then(() => {
+                cargarTurnos();
+            })
+            .catch(err => {
+                console.error('Error al confirmar turno:', err);
+                alert('No se pudo confirmar el turno.');
+            });
+    };
 
     const handleFechaChange = (e) => {
         const fecha = e.target.value;
@@ -92,7 +118,6 @@ export default function MisTurnosMedico() {
         setNotificacionEnviada(false);
     };
 
-
     const abrirModalCancelar = (turno) => {
         setTurnoACancelar(turno);
         setMotivoCancelacion('');
@@ -106,19 +131,21 @@ export default function MisTurnosMedico() {
             return;
         }
 
-        console.log('Cancelando turno:', turnoACancelar.id, '| Motivo:', motivoCancelacion);
-        setTurnos(prev =>
-            prev.map(t =>
-                t.id === turnoACancelar.id ? { ...t, estadoReal: 'CANCELADO', motivoCancelacion } : t
-            )
-        );
-        setTurnoACancelar(null);
+        api.patch(`/turnos/${turnoACancelar.id}`, { estado: 'CANCELADO', motivo: motivoCancelacion })
+            .then(() => {
+                cargarTurnos();
+                setTurnoACancelar(null);
+            })
+            .catch(err => {
+                console.error('Error al cancelar:', err);
+                alert('No se pudo cancelar el turno.');
+            });
     };
 
     const esCancelable = (turno) => {
-        if (!turno.fecha || !turno.hora) return false;
+        if (!turno.fechaHoraInicio) return false;
         const ahora = new Date();
-        const fechaTurno = new Date(`${turno.fecha}T${turno.hora}`);
+        const fechaTurno = new Date(turno.fechaHoraInicio);
         return (fechaTurno.getTime() - ahora.getTime()) > 60 * 60 * 1000;
     };
 
@@ -167,13 +194,24 @@ export default function MisTurnosMedico() {
                             </div>
 
                             <div className="turno-card-actions">
-                                <button
-                                    className="action-btn btn-done"
-                                    title="Registrar que el paciente fue atendido"
-                                    onClick={() => abrirModalCompletar(turno)}
-                                >
-                                    <FaCheckCircle /> Marcar Realizado
-                                </button>
+                                {turno.estadoReal === 'RESERVADO' ? (
+                                    <button
+                                        className="action-btn"
+                                        title="Confirmar el turno reservado"
+                                        style={{ backgroundColor: '#20c997', color: 'white' }}
+                                        onClick={() => handleConfirmarTurno(turno.id)}
+                                    >
+                                        <FaCheckCircle /> Confirmar Turno
+                                    </button>
+                                ) : (
+                                    <button
+                                        className="action-btn btn-done"
+                                        title="Registrar que el paciente fue atendido"
+                                        onClick={() => abrirModalCompletar(turno)}
+                                    >
+                                        <FaCheckCircle /> Marcar Realizado
+                                    </button>
+                                )}
                                 <button
                                     className="action-btn btn-change"
                                     title="Sugerir un nuevo horario al paciente"
