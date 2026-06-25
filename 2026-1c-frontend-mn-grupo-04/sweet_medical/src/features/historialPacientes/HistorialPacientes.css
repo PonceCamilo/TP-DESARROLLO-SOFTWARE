@@ -225,6 +225,12 @@
     border: 1px solid #c6f6d5;
 }
 
+.badge-cancelado {
+    background-color: #fef2f2;
+    color: #ef4444;
+    border: 1px solid #fee2e2;
+}
+
 .costo-cubierto {
     color: var(--success-green);
     font-weight: 500;
@@ -330,3 +336,98 @@
         padding-top: 0.75rem;
     }
 }
+
+.search-all-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.4rem;
+    background-color: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.search-all-btn:hover:not(:disabled) {
+    background-color: #e5e7eb;
+    transform: translateY(-1px);
+}
+
+.search-all-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.pacientes-list-section {
+    margin-top: 2rem;
+    animation: fadeIn 0.4s ease-out;
+}
+
+.pacientes-list-title {
+    font-size: 1.25rem;
+    color: var(--text-dark);
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.pacientes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.paciente-card-selectable {
+    background: #fff;
+    border: 1px solid var(--border-gray);
+    border-radius: 12px;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.paciente-card-selectable:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    border-color: var(--primary-red);
+}
+
+.paciente-card-selectable-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.paciente-avatar-small {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #fee2e2;
+    color: var(--primary-red);
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.paciente-card-selectable-header h4 {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+.paciente-card-selectable-body p {
+    margin: 0.25rem 0;
+    font-size: 0.85rem;
+    color: #4b5563;
+}
