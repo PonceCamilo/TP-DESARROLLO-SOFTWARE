@@ -232,10 +232,11 @@ export const getPacientePorDni = (dni) => {
 };
 
 export const getTurnosPorIdPaciente = (idPaciente) => {
-    return api.get(`/turnos?paciente=${idPaciente}&estado=REALIZADO&limit=100`)
+    return api.get(`/turnos?paciente=${idPaciente}&limit=100`)
         .then(res => {
             const turnosRaw = res.data.data || [];
-            return turnosRaw.map(turno => ({
+            const turnosFiltrados = turnosRaw.filter(t => t.estado === 'REALIZADO' || t.estado === 'CANCELADO');
+            return turnosFiltrados.map(turno => ({
                 idTurno: turno.idTurno || turno._id,
                 medico: {
                     nombre: turno.medico?.nombre || 'Médico no registrado',
@@ -256,7 +257,22 @@ export const getTurnosPorIdPaciente = (idPaciente) => {
                     dni: turno.paciente?.dni,
                     obraSocial: turno.paciente?.obraSocial?.nombre || turno.paciente?.obraSocial || '',
                     plan: turno.paciente?.plan?.nombre || turno.paciente?.plan || ''
-                }
+                },
+                motivoCancelacion: turno.historialEstados?.find(h => h.estado === 'CANCELADO')?.motivo || ''
             }));
         });
 };
+
+export const getTodosLosPacientes = () => {
+    return api.get('/pacientes')
+        .then(res => {
+            const pacientesRaw = res.data || [];
+            return pacientesRaw.map(paciente => ({
+                idPaciente: paciente.id,
+                nombre: paciente.nombre,
+                dni: paciente.dni,
+                obraSocial: paciente.plan?.obraSocialId?.nombre || 'Particular',
+                plan: paciente.plan?.nombre || 'Sin Plan'
+            }));
+        });
+};
