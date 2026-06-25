@@ -1,18 +1,28 @@
 import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import disponibilidadesService from '../../services/disponibilidadesService';
+import medicosService from '../../services/medicosService';
+import sedesService from "../../services/sedesService";
 import {
     FaClock, FaMapMarkerAlt, FaCalendarAlt,
     FaPlus, FaEdit, FaTrash, FaCheckCircle,
 } from 'react-icons/fa';
-import {
-    getDisponibilidadesMedico,
-    getSedes,
-    crearDisponibilidad,
-    modificarDisponibilidad,
-    eliminarDisponibilidad,
-    DIAS_SEMANA,
-    getDiaLabel,
-} from '../../mockdata/disponibilidadesData';
 import './Disponibilidades.css';
+
+export const DIAS_SEMANA = [
+    { value: 'LUNES',     label: 'Lunes' },
+    { value: 'MARTES',    label: 'Martes' },
+    { value: 'MIERCOLES', label: 'Miércoles' },
+    { value: 'JUEVES',    label: 'Jueves' },
+    { value: 'VIERNES',   label: 'Viernes' },
+    { value: 'SABADO',    label: 'Sábado' },
+    { value: 'DOMINGO',   label: 'Domingo' },
+];
+
+export const getDiaLabel = (value) => {
+    const dia = DIAS_SEMANA.find(d => d.value === value);
+    return dia ? dia.label : value;
+};
 
 const FORM_VACIO = {
     diaSemana: '',
@@ -21,41 +31,50 @@ const FORM_VACIO = {
     sedeId: '',
 };
 
-const MEDICO_ID_MOCK = 1;
-
 export default function Disponibilidades() {
-    const [disponibilidades, setDisponibilidades] = useState([]);
-    const [sedes, setSedes] = useState([]);
-    const [cargando, setCargando] = useState(true);
+    const { usuario } = useAuth();
+    const medicoId = usuario?.perfilId;
 
-    const [modalFormAbierto, setModalFormAbierto] = useState(false);
-    const [modoEdicion, setModoEdicion] = useState(false);
+    const [disponibilidades, setDisponibilidades] = useState([]);
+    const [sedes, setSedes]                       = useState([]);
+    const [cargando, setCargando]                 = useState(true);
+    const [error, setError]                       = useState(null);
+
+    const [modalFormAbierto, setModalFormAbierto]             = useState(false);
+    const [modoEdicion, setModoEdicion]                       = useState(false);
     const [disponibilidadEditando, setDisponibilidadEditando] = useState(null);
-    const [form, setForm] = useState(FORM_VACIO);
-    const [erroresForm, setErroresForm] = useState({});
-    const [guardando, setGuardando] = useState(false);
-    const [exitoGuardado, setExitoGuardado] = useState(false);
+    const [form, setForm]                                     = useState(FORM_VACIO);
+    const [erroresForm, setErroresForm]                       = useState({});
+    const [guardando, setGuardando]                           = useState(false);
+    const [exitoGuardado, setExitoGuardado]                   = useState(false);
+    const [errorGuardado, setErrorGuardado]                   = useState(null);
 
     const [disponibilidadAEliminar, setDisponibilidadAEliminar] = useState(null);
-    const [eliminando, setEliminando] = useState(false);
+    const [eliminando, setEliminando]                           = useState(false);
 
     useEffect(() => {
+        if (!medicoId) return;
         setCargando(true);
-        Promise.all([getDisponibilidadesMedico(), getSedes()])
-            .then(([disps, sedesData]) => {
+
+        Promise.all([
+            disponibilidadesService.obtenerPorMedico(medicoId),
+            medicosService.obtenerSedesDeMedico(medicoId),
+            sedesService.obtenerSedes(),
+        ])
+            .then(([disps, idsSedes, todasLasSedes]) => {
+                const ids = idsSedes.map(s => typeof s === 'string' ? s : (s._id ?? s.id));
+                const sedesDelMedico = todasLasSedes.filter(s => ids.includes(String(s._id ?? s.id)));
                 setDisponibilidades(disps);
-                setSedes(sedesData);
+                setSedes(sedesDelMedico);
             })
-            .catch(err => console.error('Error al cargar datos:', err))
+            .catch(() => setError('No se pudieron cargar las disponibilidades.'))
             .finally(() => setCargando(false));
-    }, []);
+    }, [medicoId]);
 
     const handleFormChange = (e) => {
         const { name, value } = e.target;
         setForm(prev => ({ ...prev, [name]: value }));
-        if (erroresForm[name]) {
-            setErroresForm(prev => ({ ...prev, [name]: '' }));
-        }
+        if (erroresForm[name]) setErroresForm(prev => ({ ...prev, [name]: '' }));
     };
 
     const validarForm = () => {
@@ -76,6 +95,7 @@ export default function Disponibilidades() {
         setForm(FORM_VACIO);
         setErroresForm({});
         setExitoGuardado(false);
+        setErrorGuardado(null);
         setModalFormAbierto(true);
     };
 
@@ -86,16 +106,18 @@ export default function Disponibilidades() {
             diaSemana: disp.diaSemana,
             horaDesde: disp.horaDesde,
             horaHasta: disp.horaHasta,
-            sedeId: disp.sede._id,
+            sedeId: disp.sede?._id ?? disp.sede,
         });
         setErroresForm({});
         setExitoGuardado(false);
+        setErrorGuardado(null);
         setModalFormAbierto(true);
     };
 
     const cerrarModalForm = () => {
         setModalFormAbierto(false);
         setExitoGuardado(false);
+        setErrorGuardado(null);
     };
 
     const handleGuardar = () => {
@@ -106,6 +128,7 @@ export default function Disponibilidades() {
         }
 
         setGuardando(true);
+        setErrorGuardado(null);
 
         const payload = {
             diaSemana: form.diaSemana,
@@ -115,8 +138,8 @@ export default function Disponibilidades() {
         };
 
         const operacion = modoEdicion
-            ? modificarDisponibilidad(disponibilidadEditando.id, payload)
-            : crearDisponibilidad({ ...payload, medicoId: MEDICO_ID_MOCK });
+            ? disponibilidadesService.modificar(disponibilidadEditando.id, payload)
+            : disponibilidadesService.crear({ ...payload, medicoId });
 
         operacion
             .then(resultado => {
@@ -129,18 +152,21 @@ export default function Disponibilidades() {
                 }
                 setExitoGuardado(true);
             })
-            .catch(err => console.error('Error al guardar:', err))
+            .catch(err => {
+                const msg = err.response?.data?.error || 'Ocurrió un error al guardar.';
+                setErrorGuardado(msg);
+            })
             .finally(() => setGuardando(false));
     };
 
-    const abrirModalEliminar = (disp) => {
-        setDisponibilidadAEliminar(disp);
-    };
+    const abrirModalEliminar = (disp) => setDisponibilidadAEliminar(disp);
 
     const confirmarEliminar = () => {
         if (!disponibilidadAEliminar) return;
+        console.log('Eliminando id:', disponibilidadAEliminar.id);
         setEliminando(true);
-        eliminarDisponibilidad(disponibilidadAEliminar.id)
+
+        disponibilidadesService.eliminar(disponibilidadAEliminar.id)
             .then(() => {
                 setDisponibilidades(prev =>
                     prev.filter(d => d.id !== disponibilidadAEliminar.id)
@@ -151,7 +177,7 @@ export default function Disponibilidades() {
             .finally(() => setEliminando(false));
     };
 
-    const nombreSedeSeleccionada = sedes.find(s => s._id === form.sedeId)?.nombre || '';
+    const nombreSedeSeleccionada = sedes.find(s => (s._id ?? s) === form.sedeId)?.nombre || form.sedeId;
 
     return (
         <div className="disponibilidades-container">
@@ -174,6 +200,8 @@ export default function Disponibilidades() {
                             <div className="skeleton-line body"></div>
                         </div>
                     ))
+                ) : error ? (
+                    <div className="no-disponibilidades"><p>{error}</p></div>
                 ) : disponibilidades.length === 0 ? (
                     <div className="no-disponibilidades">
                         <p>No tenés disponibilidades cargadas.</p>
@@ -188,14 +216,8 @@ export default function Disponibilidades() {
                                     <span className="dia-label">{getDiaLabel(disp.diaSemana)}</span>
                                 </div>
                                 <div className="disponibilidad-detalle">
-                                    <p>
-                                        <FaClock />
-                                        {disp.horaDesde} — {disp.horaHasta} hs
-                                    </p>
-                                    <p>
-                                        <FaMapMarkerAlt />
-                                        {disp.sede.nombre}  {/* sede es { _id, nombre } */}
-                                    </p>
+                                    <p><FaClock /> {disp.horaDesde} — {disp.horaHasta} hs</p>
+                                    <p><FaMapMarkerAlt /> {sedes.find(s => (s._id ?? s.id) === disp.sede)?.nombre ?? disp.sede}</p>
                                 </div>
                             </div>
                             <div className="disponibilidad-card-actions">
@@ -233,9 +255,7 @@ export default function Disponibilidades() {
                                 </p>
 
                                 <div className="form-group">
-                                    <label>
-                                        Día de la semana <span className="required">*</span>
-                                    </label>
+                                    <label>Día de la semana <span className="required">*</span></label>
                                     <select
                                         name="diaSemana"
                                         className={`form-control-select ${erroresForm.diaSemana ? 'input-error' : ''}`}
@@ -254,9 +274,7 @@ export default function Disponibilidades() {
 
                                 <div className="horario-row">
                                     <div className="form-group">
-                                        <label>
-                                            Desde <span className="required">*</span>
-                                        </label>
+                                        <label>Desde <span className="required">*</span></label>
                                         <input
                                             type="time"
                                             name="horaDesde"
@@ -270,9 +288,7 @@ export default function Disponibilidades() {
                                     </div>
                                     <span className="horario-separador">→</span>
                                     <div className="form-group">
-                                        <label>
-                                            Hasta <span className="required">*</span>
-                                        </label>
+                                        <label>Hasta <span className="required">*</span></label>
                                         <input
                                             type="time"
                                             name="horaHasta"
@@ -287,9 +303,7 @@ export default function Disponibilidades() {
                                 </div>
 
                                 <div className="form-group">
-                                    <label>
-                                        Sede <span className="required">*</span>
-                                    </label>
+                                    <label>Sede <span className="required">*</span></label>
                                     <select
                                         name="sedeId"
                                         className={`form-control-select ${erroresForm.sedeId ? 'input-error' : ''}`}
@@ -297,25 +311,28 @@ export default function Disponibilidades() {
                                         onChange={handleFormChange}
                                     >
                                         <option value="">Seleccioná una sede...</option>
-                                        {sedes.map(s => (
-
-                                            <option key={s._id} value={s._id}>{s.nombre}</option>
-                                        ))}
+                                        {sedes.map(s => {
+                                            const id = s._id ?? s;
+                                            const nombre = s.nombre ?? s;
+                                            return <option key={id} value={id}>{nombre}</option>;
+                                        })}
                                     </select>
                                     {erroresForm.sedeId && (
                                         <span className="error-message">{erroresForm.sedeId}</span>
                                     )}
                                 </div>
 
+                                {errorGuardado && (
+                                    <p className="error-message" style={{ marginBottom: '0.75rem' }}>
+                                        {errorGuardado}
+                                    </p>
+                                )}
+
                                 <div className="modal-actions">
                                     <button className="btn-secondary" onClick={cerrarModalForm} disabled={guardando}>
                                         Cancelar
                                     </button>
-                                    <button
-                                        className="btn-primary"
-                                        onClick={handleGuardar}
-                                        disabled={guardando}
-                                    >
+                                    <button className="btn-primary" onClick={handleGuardar} disabled={guardando}>
                                         {guardando ? 'Guardando...' : modoEdicion ? 'Guardar cambios' : 'Crear disponibilidad'}
                                     </button>
                                 </div>
@@ -324,9 +341,7 @@ export default function Disponibilidades() {
                             <>
                                 <div className="notificacion-enviada">
                                     <FaCheckCircle className="notificacion-icon" />
-                                    <h3>
-                                        {modoEdicion ? '¡Disponibilidad actualizada!' : '¡Disponibilidad creada!'}
-                                    </h3>
+                                    <h3>{modoEdicion ? '¡Disponibilidad actualizada!' : '¡Disponibilidad creada!'}</h3>
                                     <p>
                                         {modoEdicion
                                             ? `Tu franja del ${getDiaLabel(form.diaSemana)} de ${form.horaDesde} a ${form.horaHasta} hs fue actualizada correctamente.`
@@ -359,11 +374,13 @@ export default function Disponibilidades() {
                             </span>
                             <span>
                                 <FaMapMarkerAlt style={{ marginRight: '0.35rem' }} />
-                                {disponibilidadAEliminar.sede.nombre}  {/* sede es { _id, nombre } */}
+                                {sedes.find(s => (s._id ?? s.id) === disponibilidadAEliminar.sede)?.nombre ?? disponibilidadAEliminar.sede}
                             </span>
                         </div>
 
-                        <p className="warning-text">Esta acción no se puede deshacer. Los turnos futuros generados en esta franja serán cancelados.</p>
+                        <p className="warning-text">
+                            Esta acción no se puede deshacer. Los turnos futuros generados en esta franja serán cancelados.
+                        </p>
 
                         <div className="modal-actions">
                             <button
@@ -373,11 +390,7 @@ export default function Disponibilidades() {
                             >
                                 Cancelar
                             </button>
-                            <button
-                                className="btn-danger"
-                                onClick={confirmarEliminar}
-                                disabled={eliminando}
-                            >
+                            <button className="btn-danger" onClick={confirmarEliminar} disabled={eliminando}>
                                 {eliminando ? 'Eliminando...' : 'Sí, eliminar'}
                             </button>
                         </div>

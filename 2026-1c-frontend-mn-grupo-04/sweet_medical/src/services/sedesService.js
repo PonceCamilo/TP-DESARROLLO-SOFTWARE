@@ -11,15 +11,6 @@ const sedesService = {
             });
     },
 
-    obtenerSedesDeMedico: (idMedico) => {
-        return api.get(`/medicos/${idMedico}`)
-            .then(response => response.data.sedes ?? [])
-            .catch(error => {
-                console.error(`Error obteniendo sedes del médico ${idMedico}:`, error);
-                throw error;
-            });
-    },
-
     agregarSede: (idMedico, idSede) => {
         return api.patch(`/sedes/${idMedico}`, { id: idSede })
             .then(response => response.data)
