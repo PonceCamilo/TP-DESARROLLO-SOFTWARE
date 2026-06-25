@@ -68,6 +68,7 @@ function App() {
                 <Route index element={<HomeMedico />} />
                 <Route path="mis-turnos" element={<MisTurnosMedico />} />
                 <Route path="sedes" element={<SedesMedico />} />
+                <Route path="nuestras-sedes" element={<Sedes />} />
                 <Route path="historial" element={<HistorialMedico />} />
                 <Route path="servicios" element={<ServiciosMedico />} />
                 <Route path="historial-pacientes" element={<HistorialPacientes />} />
