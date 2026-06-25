@@ -1,0 +1,96 @@
+.cobertura-search-card {
+    background-color: white;
+    border: 1px solid var(--border-gray);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.search-instruction {
+    color: var(--text-gray);
+    font-size: 0.85rem;
+    margin-bottom: 1.25rem;
+}
+
+.search-form-plan {
+    margin-bottom: 1.5rem;
+}
+
+.search-controls-row {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+}
+
+.filter-select-wrapper,
+.search-input-wrapper {
+    position: relative;
+    flex: 1;
+}
+
+.filter-select-wrapper {
+    flex: 0.8;
+}
+
+.input-search-icon,
+.input-filter-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-gray);
+    pointer-events: none;
+}
+
+.plan-search-input,
+.plan-filter-select {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 2.5rem;
+    border: 1px solid var(--border-gray);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    outline: none;
+    background-color: white;
+    transition: border-color 0.2s;
+}
+
+.plan-filter-select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236c757d' viewBox='0 0 16 16'><path d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/></svg>");
+    background-repeat: no-repeat;
+    background-position: calc(100% - 1rem) center;
+    padding-right: 2.5rem;
+}
+
+.plan-search-input:focus,
+.plan-filter-select:focus {
+    border-color: var(--primary-red);
+}
+
+.practicas-list-container {
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.practicas-list-container::-webkit-scrollbar {
+    width: 6px;
+}
+.practicas-list-container::-webkit-scrollbar-thumb {
+    background-color: #e0e0e0;
+    border-radius: 4px;
+}
+
+@media (max-width: 600px) {
+    .search-controls-row {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    .filter-select-wrapper {
+        flex: 1;
+    }
+}
