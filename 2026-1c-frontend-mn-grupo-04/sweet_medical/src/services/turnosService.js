@@ -1,7 +1,6 @@
 import api from '../utils/api';
 import { obtenerUsuario } from './sessionService'
 
-const usuario = obtenerUsuario();
 
 /**
  * Servicio centralizado para todas las llamadas a la API de turnos
@@ -12,7 +11,8 @@ const turnosService = {
    */
 
   obtenerTurnosDisponibles: (filtros = {}, page = 1) => {
-    if(usuario.tipoUsuario !== "PACIENTE") throw new Error("Para buscar turnos disponibles debe logearse como paciente")
+    const usuario = obtenerUsuario();
+    if(!usuario || usuario.tipoUsuario !== "PACIENTE") throw new Error("Para buscar turnos disponibles debe logearse como paciente")
     const params = new URLSearchParams();
     params.append('page', page);  // ← dinámico
     params.append('limit', 5);
