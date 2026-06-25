@@ -25,6 +25,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: 2rem;
+    align-items: stretch;
 }
 
 .medico-card {
@@ -35,6 +36,9 @@
     box-shadow: 0 4px 12px rgba(0,0,0,0.05);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     border: 1px solid var(--border-gray);
+    height: 100%;
+    box-sizing: border-box;
+    min-height: 350px;
 }
 
 .medico-card:hover {
@@ -49,6 +53,21 @@
     object-fit: cover;
     margin: 0 auto 1rem;
     border: 4px solid white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.medico-avatar-placeholder {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background-color: var(--primary-red);
+    color: white;
+    font-size: 2.5rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
@@ -71,7 +90,13 @@
     margin-bottom: 0.5rem;
 }
 
-/* Skeletons */
+.medicos-error {
+    text-align: center;
+    color: var(--primary-red);
+    font-size: 1rem;
+    margin-top: 2rem;
+}
+
 .medico-card-skeleton {
     background: white;
     border-radius: 12px;
