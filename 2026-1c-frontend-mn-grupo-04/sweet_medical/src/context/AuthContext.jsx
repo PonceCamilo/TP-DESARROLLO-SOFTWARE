@@ -14,6 +14,7 @@ export const AuthProvider = ({ children }) => {
         return {
             ...perfil,
             ...usuarioBack,
+            _id: perfil?._id || perfil?.id || usuarioBack?._id || usuarioBack?.id,
             rol: usuarioBack.tipoUsuario, // alias temporal de compatibilidad
         };
     };
