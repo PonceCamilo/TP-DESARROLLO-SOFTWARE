@@ -4,7 +4,7 @@ import {getDiaLabel} from "../../utils/utils";
 import './NuestrosMedicos.css';
 
 function getImagen(medico) {
-    if (medico.imagen) return `/src/assets/${medico.imagen}`;
+    if (medico.imagen) return `/${medico.imagen}`;
     return null;
 }
 
