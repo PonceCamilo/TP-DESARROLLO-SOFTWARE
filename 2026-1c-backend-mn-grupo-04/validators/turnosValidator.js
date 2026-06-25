@@ -130,7 +130,7 @@ export class TurnosValidator {
 
     validarTurnoRealizable(estadoTurno){
         if(estadoTurno !== EstadoTurno.CONFIRMADO){
-        throw new TurnoNoReservadoError("El turno no esta DISPONIBLE")
+            throw new TurnoNoReservadoError("El turno no esta DISPONIBLE")
         }
     }
 

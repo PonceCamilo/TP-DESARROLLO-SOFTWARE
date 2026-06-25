@@ -137,6 +137,10 @@ export class TurnosService{
         this.turnosValidator.validarCamposReservaTurnos(data);
         data.turno.estado = data.estado;
 
+        if (data.turno.paciente && !data.turno.paciente._id && data.turno.paciente.id) {
+            data.turno.paciente._id = data.turno.paciente.id;
+        }
+
         const cambioEstadoTurno = new CambioEstadoTurno(new Date(), data.estado, usuario.nombreUsuario, "Reservación paciente : " + usuario.nombreUsuario)
 
         data.turno.historialEstados.push(cambioEstadoTurno);
