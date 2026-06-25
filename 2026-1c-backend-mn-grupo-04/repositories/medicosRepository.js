@@ -125,6 +125,14 @@ export class MedicosRepository {
         )
     }
 
+    eliminarDisponibilidad(medicoId, disponibilidadId){
+        return this.model.findByIdAndUpdate(
+            medicoId,
+            { $pull: { disponibilidades: disponibilidadId } },
+            { returnDocument: 'after' }
+        );
+    }
+
     obtenerMedicoSegun(filtro) {
         return this.model.findOne(filtro)
     }
