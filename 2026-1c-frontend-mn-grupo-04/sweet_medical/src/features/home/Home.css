@@ -79,6 +79,16 @@
 .estado-aprobado { color: var(--accent-red); }
 .estado-pendiente { color: var(--warning-orange); }
 .estado-cancelado { color: var(--danger-red); }
+.estado-reservado { color: var(--warning-orange); }
+.estado-confirmado { color: var(--success-green); }
+
+.no-turnos-msg {
+  color: var(--text-gray);
+  font-size: 0.9rem;
+  padding: 1rem 0;
+  text-align: center;
+  width: 100%;
+}
 
 .agenda-card-footer {
   background-color: var(--primary-red);
