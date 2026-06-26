@@ -1,7 +1,7 @@
 
 import {PracticaModel} from "../schemas/practicaSchema.js"
 
-export class ServiciosRepository {
+export class PracticasRepository {
 
     constructor() {
 

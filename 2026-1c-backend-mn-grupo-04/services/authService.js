@@ -42,7 +42,6 @@ export class AuthService {
             usuario: nombreUsuario,
             nombre: resto.nombre,
             matricula: resto.matricula,
-            especialidad: resto.especialidad
           }).then(medico => {
             return this.construirRespuesta(nuevoUsuario, medico);
           }).catch(error => {
