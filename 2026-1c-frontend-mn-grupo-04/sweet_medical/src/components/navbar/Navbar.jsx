@@ -2,14 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FaBars, FaBell, FaCalendarCheck, FaSignOutAlt} from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
+import {usePreseleccion} from "../../context/PreseleccionContext";
 import './Navbar.css';
 import '../../index.css';
 
-const Navbar = ({ preseleccion, onMenuClick }) => {
+const Navbar = ({ onMenuClick }) => {
   const navigate = useNavigate();
   const { usuario, logout, notificaciones } = useAuth();
   const [animarCampana, setAnimarCampana] = useState(false);
-
+  const { cantidadPreseleccionada } = usePreseleccion();
 
   const cantidadNoLeidas = notificaciones.filter(n => !n.leida).length;
 
@@ -79,8 +80,8 @@ const Navbar = ({ preseleccion, onMenuClick }) => {
             {usuario?.rol !== 'MEDICO' && (
                 <button className="nav-icon-btn cart-btn" onClick={irAPreseleccion} title="Turnos preseleccionados">
                   <FaCalendarCheck color="white" size={20} />
-                  {preseleccion.length > 0 && (
-                      <span className="cart-count animated-pop">{preseleccion.length}</span>
+                  {cantidadPreseleccionada > 0 && (
+                      <span className="cart-count animated-pop">{cantidadPreseleccionada}</span>
                   )}
                 </button>
             )}
