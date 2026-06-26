@@ -49,7 +49,7 @@ export class ServiciosService {
                 if (!medico) throw new MedicoNotFoundError(medicoId)
                 return this.medicosRepository.agregarEspecialidad(medicoId, data.id)
             })
-            .then(medico => medico.especialidades)
+            .then(medico => medico.especialidades.at(-1))
     }
 
     modificarEspecialidad(idEspecialidad, data) {
