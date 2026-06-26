@@ -1,40 +1,53 @@
 import React, { useState, useEffect } from 'react';
-import { getTurnosDisponibles } from '../../mockdata/turnosData';
+import { useAuth } from '../../context/AuthContext';
+import api from '../../utils/api';
 import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUserMd } from 'react-icons/fa';
 import './Historial.css';
 import '../misTurnos/MisTurnos.css';
 
 export default function Historial() {
+    const { usuario } = useAuth();
     const [pantallaActiva, setPantallaActiva] = useState('realizados');
     const [turnos, setTurnos] = useState([]);
     const [cargando, setCargando] = useState(true);
 
     useEffect(() => {
+        if (!usuario?._id) return;
         setCargando(true);
         let isMounted = true;
 
-        getTurnosDisponibles()
-            .then(todosLosTurnos => {
-                if(isMounted){
-                    const turnosMokeados = todosLosTurnos.map((t, idx) => ({
-                        ...t,
-                        id: t.id || `t-${idx}`,
-                        estadoReal: idx % 3 === 0 ? 'RESERVADO' : idx % 3 === 1 ? 'REALIZADO' : 'CANCELADO',
-                        motivoCancelacion: idx % 3 === 2 ? 'Superposición con otra actividad laboral.' : ''
+        api.get(`/turnos?paciente=${usuario._id}&limit=100`)
+            .then(res => {
+                if (isMounted) {
+                    const turnosRaw = res.data.data || [];
+                    const turnosMapeados = turnosRaw.map((t, idx) => ({
+                        id: t.idTurno || t._id,
+                        medico: t.medico,
+                        especialidad: t.especialidad?.nombre || t.especialidad || 'General',
+                        practica: t.practica?.nombre || t.practica || 'Consulta',
+                        fecha: t.fechaHoraInicio ? new Date(t.fechaHoraInicio).toLocaleDateString('es-AR', {
+                            day: '2-digit', month: '2-digit', year: 'numeric'
+                        }) : 'Fecha pendiente',
+                        hora: t.fechaHoraInicio ? new Date(t.fechaHoraInicio).toLocaleTimeString('es-AR', {
+                            hour: '2-digit', minute: '2-digit'
+                        }) : 'Hora pendiente',
+                        sede: t.sede?.nombre || 'Sede Central',
+                        estadoReal: t.estado,
+                        motivoCancelacion: t.historialEstados?.find(h => h.estado === 'CANCELADO')?.motivo || ''
                     }));
-                    setTurnos(turnosMokeados);
+                    setTurnos(turnosMapeados);
                     setCargando(false);
                 }
             })
             .catch(error => {
                 console.error("Error al cargar el historial:", error);
-                if(isMounted){
+                if (isMounted) {
                     setCargando(false);
                 }
             });
         
         return () => { isMounted = false; }
-    }, []);
+    }, [usuario?._id]);
 
     const turnosFiltrados = turnos.filter(turno => {
         if (pantallaActiva === 'realizados') return turno.estadoReal === 'REALIZADO';

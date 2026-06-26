@@ -1,17 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { mockMedicos } from '../../mockdata/turnosData';
+import medicosService from '../../services/medicosService';
+import {getDiaLabel} from "../../utils/utils";
 import './NuestrosMedicos.css';
+
+function getImagen(medico) {
+    if (medico.imagen) return `/${medico.imagen}`;
+    return null;
+}
 
 export default function NuestrosMedicos() {
     const [medicos, setMedicos] = useState([]);
     const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState(null);
 
     useEffect(() => {
-
-        setTimeout(() => {
-            setMedicos(mockMedicos);
-            setCargando(false);
-        }, 500);
+        medicosService.obtenerMedicos()
+            .then(data => setMedicos(data))
+            .catch(() => setError('No se pudieron cargar los médicos. Intentá de nuevo más tarde.'))
+            .finally(() => setCargando(false));
     }, []);
 
     return (
@@ -32,21 +38,45 @@ export default function NuestrosMedicos() {
                         </div>
                     ))}
                 </div>
+            ) : error ? (
+                <p className="medicos-error">{error}</p>
             ) : (
                 <div className="medicos-grid">
-                    {medicos.map(medico => (
-                        <div key={medico.id} className="medico-card">
-                            <img src={medico.imagen} alt={`Foto de ${medico.nombre}`} className="medico-avatar" />
-                            <h3 className="medico-nombre">{medico.nombre}</h3>
-                            <p className="medico-especialidad">{medico.especialidad}</p>
-                            <div className="medico-info">
-                                <strong>Sede:</strong> {medico.sede}
+                    {medicos.map(medico => {
+                        const imagen = getImagen(medico);
+                        return (
+                            <div key={medico.id} className="medico-card">
+                                {imagen ? (
+                                    <img
+                                        src={imagen}
+                                        alt={`Foto de ${medico.nombre}`}
+                                        className="medico-avatar"
+                                    />
+                                ) : (
+                                    <div className="medico-avatar-placeholder">
+                                        {medico.nombre?.charAt(0).toUpperCase() ?? '?'}
+                                    </div>
+                                )}
+                                <h3 className="medico-nombre">{medico.nombre}</h3>
+                                <p className="medico-especialidad">
+                                    {medico.especialidades?.length > 0
+                                        ? medico.especialidades.map(e => e.nombre).join(', ')
+                                        : 'Sin especialidad'}
+                                </p>
+                                {medico.sedes?.length > 0 && (
+                                    <div className="medico-info">
+                                        <strong>Sede:</strong> {medico.sedes.map(s => s.nombre).join(', ')}
+                                    </div>
+                                )}
+                                {medico.disponibilidades?.length > 0 && (
+                                    <div className="medico-info">
+                                        <strong>Disponibilidad:</strong>{' '}
+                                        {medico.disponibilidades.map(d => getDiaLabel(d.diaSemana)).join(', ')}
+                                    </div>
+                                )}
                             </div>
-                            <div className="medico-info">
-                                <strong>Disponibilidad:</strong> {medico.disponibilidad.join(', ')}
-                            </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
             )}
         </div>
