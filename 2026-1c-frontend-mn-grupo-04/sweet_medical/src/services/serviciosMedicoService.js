@@ -1,8 +1,8 @@
 import api from '../utils/api.js'
 
 const serviciosMedicoService = {
-    agregarEspecialidad: (idMedico, nombre) => {
-        return api.post(`/medicos/${idMedico}/especialidades/especialidad`, { nombre })
+    agregarEspecialidad: (idMedico, idEspecialidad) => {
+        return api.patch(`/especialidades/medico/${idMedico}`, { id: idEspecialidad })
             .then(response => response.data)
             .catch(error => {
                 console.error('Error agregando especialidad:', error);
@@ -11,7 +11,7 @@ const serviciosMedicoService = {
     },
 
     eliminarEspecialidad: (idMedico, idEspecialidad) => {
-        return api.delete(`/medicos/${idMedico}/especialidades/especialidad/${idEspecialidad}`)
+        return api.delete(`/especialidades/medico/${idMedico}`, { data: { idEspecialidad } })
             .then(response => response.data)
             .catch(error => {
                 console.error('Error eliminando especialidad:', error);

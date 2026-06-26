@@ -5,23 +5,11 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import medicosService from '../../services/medicosService.js';
 import practicasService from '../../services/practicasService.js';
 import serviciosMedicoService from '../../services/serviciosMedicoService.js';
+import especialidadesService from '../../services/especialidadesService.js';
 import './ServiciosMedico.css';
 
-const especialidadesSugeridas = [
-    { nombre: 'Cardiología' },
-    { nombre: 'Clínica Médica' },
-    { nombre: 'Dermatología' },
-    { nombre: 'Endocrinología' },
-    { nombre: 'Gastroenterología' },
-    { nombre: 'Neurología' },
-    { nombre: 'Traumatología' },
-    { nombre: 'Oftalmología' },
-    { nombre: 'Pediatría' },
-    { nombre: 'Psiquiatría' },
-];
-
 function ModalAltaEspecialidad({ opciones, onConfirmar, onCancelar, guardando }) {
-    const [nombreSeleccionado, setNombreSeleccionado] = useState('');
+    const [idSeleccionado, setIdSeleccionado] = useState('');
 
     return (
         <div className="modal-overlay">
@@ -32,12 +20,12 @@ function ModalAltaEspecialidad({ opciones, onConfirmar, onCancelar, guardando })
                     <label>Especialidad</label>
                     <select
                         className="form-control"
-                        value={nombreSeleccionado}
-                        onChange={(e) => setNombreSeleccionado(e.target.value)}
+                        value={idSeleccionado}
+                        onChange={(e) => setIdSeleccionado(e.target.value)}
                     >
                         <option value="">-- Seleccioná una opción --</option>
                         {opciones.map((op) => (
-                            <option key={op.nombre} value={op.nombre}>{op.nombre}</option>
+                            <option key={op.id} value={op.id}>{op.nombre}</option>
                         ))}
                     </select>
                 </div>
@@ -45,8 +33,8 @@ function ModalAltaEspecialidad({ opciones, onConfirmar, onCancelar, guardando })
                     <button className="btn-secondary" onClick={onCancelar} disabled={guardando}>Cancelar</button>
                     <button
                         className="btn-primary"
-                        onClick={() => onConfirmar(nombreSeleccionado)}
-                        disabled={!nombreSeleccionado || guardando}
+                        onClick={() => onConfirmar(idSeleccionado)}
+                        disabled={!idSeleccionado || guardando}
                     >
                         <FaPlus style={{ marginRight: '0.4rem' }} /> {guardando ? 'Guardando...' : 'Confirmar alta'}
                     </button>
@@ -152,6 +140,7 @@ const ServiciosMedico = () => {
 
     const [especialidades, setEspecialidades] = useState([]);
     const [practicas, setPracticas] = useState([]);
+    const [catalogoEspecialidades, setCatalogoEspecialidades] = useState([]);
     const [catalogoPracticas, setCatalogoPracticas] = useState([]);
 
     const [cargando, setCargando] = useState(true);
@@ -170,11 +159,13 @@ const ServiciosMedico = () => {
         Promise.all([
             medicosService.obtenerMedicoPorId(medicoId),
             practicasService.obtenerPracticas(),
+            especialidadesService.obtenerEspecialidades(),
         ])
-            .then(([medico, practicasCatalogo]) => {
+            .then(([medico, practicasCatalogo, especialidadesCatalogo]) => {
                 setEspecialidades((medico.especialidades || []).map(normalizar));
                 setPracticas((medico.practicas || []).map(normalizar));
                 setCatalogoPracticas(practicasCatalogo.map(normalizar));
+                setCatalogoEspecialidades(especialidadesCatalogo.map(normalizar));
             })
             .catch(err => {
                 console.error('Error cargando servicios del médico:', err);
@@ -183,16 +174,16 @@ const ServiciosMedico = () => {
             .finally(() => setCargando(false));
     }, [medicoId]);
 
-    const opcionesEspecialidades = especialidadesSugeridas.filter(
-        (sugerida) => !especialidades.some((actual) => actual.nombre.toLowerCase() === sugerida.nombre.toLowerCase())
+    const opcionesEspecialidades = catalogoEspecialidades.filter(
+        (cat) => !especialidades.some((actual) => actual.id === cat.id)
     );
     const opcionesPracticas = catalogoPracticas.filter(
         (p) => !practicas.some((actual) => actual.id === p.id)
     );
 
-    const handleConfirmarAltaEspecialidad = (nombre) => {
+    const handleConfirmarAltaEspecialidad = (idEspecialidad) => {
         setGuardando(true);
-        serviciosMedicoService.agregarEspecialidad(medicoId, nombre)
+        serviciosMedicoService.agregarEspecialidad(medicoId, idEspecialidad)
             .then((nueva) => {
                 setEspecialidades((prev) => [...prev, normalizar(nueva)]);
                 setModalAlta(null);
