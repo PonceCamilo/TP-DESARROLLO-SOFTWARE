@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FaTrash, FaCalendarCheck, FaArrowLeft } from 'react-icons/fa';
 import './Preseleccion.css';
 import turnosService from '../../services/turnosService.js';
+import {useAuth} from "../../context/AuthContext";
 
 /*
 const coberturaLabel = {
@@ -15,6 +16,7 @@ const Preseleccion = ({ preseleccion, quitarDePreseleccion, limpiarPreseleccion 
   const navigate = useNavigate();
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState(null);
+  const { usuario } = useAuth();
 
   const total = preseleccion.reduce((acc, t) => acc + t.costo, 0);
 
@@ -24,7 +26,13 @@ const Preseleccion = ({ preseleccion, quitarDePreseleccion, limpiarPreseleccion 
     setCargando(true);
     setError(null);
 
-    turnosService.reservarMultiples(preseleccion)
+    // Adjuntar paciente a cada turno antes de enviar
+    const turnosConPaciente = preseleccion.map(turno => ({
+      ...turno,
+      paciente: usuario  // el objeto paciente que espera el backend
+    }));
+
+    turnosService.reservarMultiples(turnosConPaciente)
       .then(() => {
         alert(`✅ ${preseleccion.length} turno(s) reservado(s) correctamente.`);
         limpiarPreseleccion();

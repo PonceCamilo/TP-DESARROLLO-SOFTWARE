@@ -36,6 +36,7 @@ const turnosService = {
           params.append('page', page);
           params.append('limit', limit);
           params.append('estado', 'RESERVADO');
+          params.append('paciente', usuario.id);
 
           return api.get('/turnos', { params }).then(r => r.data);
       }).catch(error => {
@@ -75,9 +76,12 @@ const turnosService = {
    * Reservar múltiples turnos
    */
   reservarMultiples: (turnos) => {
-    const promesas = turnos.map(turno =>
-        api.patch(`/turnos/${turno.idTurno}`, { estado: 'RESERVADO', turno: turno })
-    );
+      const promesas = turnos.map(turno =>
+          api.patch(`/turnos/${turno.idTurno}`, {
+              estado: 'RESERVADO',
+              turno: turno
+          })
+      );
 
     return Promise.all(promesas)
         .then(resultados => resultados.map(res => res.data))
