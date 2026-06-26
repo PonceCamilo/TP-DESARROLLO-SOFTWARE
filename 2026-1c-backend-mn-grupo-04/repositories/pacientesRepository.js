@@ -26,9 +26,11 @@ export class PacientesRepository {
         return this.model.findById(idPaciente)
     }
 
-    obtenerPacientes() {
+    obtenerPacientes(filtros = {}) {
+        const query = { eliminado: false };
+        if (filtros.usuarioId) query.usuario = filtros.usuarioId;
 
-        return this.model.find({eliminado: false})
+        return this.model.find(query);
     }
 
     modificarPaciente(idPaciente, data) {

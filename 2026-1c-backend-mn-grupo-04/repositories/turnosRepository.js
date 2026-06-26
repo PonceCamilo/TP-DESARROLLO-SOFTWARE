@@ -37,7 +37,7 @@ export class TurnosRepository {
         }
 
         if (medico) {
-            query['medico._id'] = medico;
+            query['medico._id'] = new mongoose.Types.ObjectId(medico);
         }
 
         if (practicaId) {
@@ -49,7 +49,7 @@ export class TurnosRepository {
         }
 
         if (paciente) {
-            query['paciente._id'] = paciente;
+            query['paciente._id'] = new mongoose.Types.ObjectId(paciente);
         }
 
         return Promise.all([

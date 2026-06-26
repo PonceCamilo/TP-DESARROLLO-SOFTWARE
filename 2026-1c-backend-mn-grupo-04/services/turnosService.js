@@ -52,24 +52,34 @@ export class TurnosService{
     }
 
 
-    obtenerTurnos(filtros, page = 1, limit = 5) {
-       if(filtros.pacienteId && (filtros.estado === "DISPONIBLE") && filtros.practicaId) {
-           const { pacienteId, ...restoFiltros } = filtros;
-           const practicaId = restoFiltros.practicaId;
+    obtenerTurnos(filtros, page = 1, limit = 5, usuario = null) {
+        if (usuario?.tipoUsuario === 'PACIENTE') {
+            filtros.pacienteId = usuario.idPerfil;
+        }
 
-           return this.pacientesService.obtenerPacientePorId(pacienteId).then(paciente => {
-               if (!paciente) throw new PacienteNotFoundError(pacienteId)
-               return this.serviciosService.obtenerPracticaPorId(practicaId).then(practica => {
-                   if (!practica) throw new PracticaNotFoundError(practicaId)
-                   return this.turnosRepository.obtenerTurnos(restoFiltros, page, limit).then(({ data, total, page, totalPages }) => ({
-                       data: this.turnosBuscadosSegunPaciente(paciente, data, practica).map(turno => this.toDTO(turno)),
-                       total,
-                       page,
-                       totalPages
-                   }));
-               })
-           });
-       }
+        if (filtros.pacienteId && filtros.estado === "DISPONIBLE" && filtros.practicaId) {
+            const { pacienteId, ...restoFiltros } = filtros;
+            const practicaId = restoFiltros.practicaId;
+
+            return this.pacientesService.obtenerPacientePorId(pacienteId).then(paciente => {
+                if (!paciente) throw new PacienteNotFoundError(pacienteId);
+                return this.serviciosService.obtenerPracticaPorId(practicaId).then(practica => {
+                    if (!practica) throw new PracticaNotFoundError(practicaId);
+                    return this.turnosRepository.obtenerTurnos(restoFiltros, page, limit).then(({ data, total, page, totalPages }) => ({
+                        data: this.turnosBuscadosSegunPaciente(paciente, data, practica).map(turno => this.toDTO(turno)),
+                        total,
+                        page,
+                        totalPages
+                    }));
+                });
+            });
+        }
+
+        // Mapear pacienteId → paciente para que el repo lo entienda (caso RESERVADO)
+        if (filtros.pacienteId) {
+            filtros.paciente = filtros.pacienteId;
+            delete filtros.pacienteId;
+        }
 
         return this.turnosRepository.obtenerTurnos(filtros, page, limit).then(({ data, total, page, totalPages }) => ({
             data: data.map(turno => this.toDTO(turno)),
@@ -137,17 +147,36 @@ export class TurnosService{
         this.turnosValidator.validarCamposReservaTurnos(data);
         data.turno.estado = data.estado;
 
-        const cambioEstadoTurno = new CambioEstadoTurno(new Date(), data.estado, usuario.nombreUsuario, "Reservación paciente : " + usuario.nombreUsuario)
+        return this.pacientesService.obtenerPacientePorUsuario(usuario.nombreUsuario).then(pacienteDB => {
 
-        data.turno.historialEstados.push(cambioEstadoTurno);
-        return this.turnosRepository.guardarTurno(data.turno).then(turnoGuardado => {
-            const mensajeMedico = this.notificacionesService.generarMensajeReservaMedico(turnoGuardado)
-            const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turnoGuardado)
+            console.log("Paciente encontrado: ", pacienteDB);
 
-            return this.notificacionesService.crearNotificacion("Sistema",turnoGuardado.medico.usuario,  mensajeMedico)
-                .then(() => { return this.notificacionesService.crearNotificacion("Sistema",usuario.nombreUsuario, mensajePaciente)})
-                .then(() => this.toDTO(turnoGuardado))
-        })
+            data.turno.paciente._id = pacienteDB._id;
+
+            const cambioEstadoTurno = new CambioEstadoTurno(
+                new Date(),
+                data.estado,
+                usuario.nombreUsuario,
+                "Reservación paciente : " + usuario.nombreUsuario
+            );
+
+            data.turno.historialEstados.push(cambioEstadoTurno);
+
+            return this.turnosRepository.guardarTurno(data.turno);
+
+        }).then(turnoGuardado => {
+
+            console.log("Turno guardado:", JSON.stringify(turnoGuardado, null, 2));
+
+            const mensajeMedico = this.notificacionesService.generarMensajeReservaMedico(turnoGuardado);
+            const mensajePaciente = this.notificacionesService.generarMensajeReservaPaciente(turnoGuardado);
+
+            return this.notificacionesService.crearNotificacion("Sistema", turnoGuardado.medico.usuario, mensajeMedico)
+                .then(() => {
+                    return this.notificacionesService.crearNotificacion("Sistema", usuario.nombreUsuario, mensajePaciente);
+                })
+                .then(() => this.toDTO(turnoGuardado));
+        });
     }
 
     cancelarTurno(turno, data, usuario) {

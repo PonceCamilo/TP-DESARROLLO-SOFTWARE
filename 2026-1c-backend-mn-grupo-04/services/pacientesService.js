@@ -13,7 +13,7 @@ export class PacientesService {
     }
 
     toDTO(paciente) {
-        return {id: paciente.id || paciente._id,
+        return {idPaciente: paciente.id || paciente._id,
             usuario: paciente.usuario,
             dni: paciente.dni,
             nombre: paciente.nombre,
@@ -21,9 +21,8 @@ export class PacientesService {
         }
     }
 
-    obtenerPacientes(){
-        return this.pacientesRepository.obtenerPacientes().then(pacientes => {
-
+    obtenerPacientes(filtros = {}){
+        return this.pacientesRepository.obtenerPacientes(filtros).then(pacientes => {
             return pacientes.map(paciente => this.toDTO(paciente))
         })
     }
@@ -36,6 +35,10 @@ export class PacientesService {
                 }
                 return this.toDTO(paciente);
             });
+    }
+
+    obtenerPacientePorUsuario(nombreUsuario) {
+        return this.pacientesRepository.obtenerPaciente({ usuario: nombreUsuario });
     }
 
     obtenerPaciente(filtro) {
