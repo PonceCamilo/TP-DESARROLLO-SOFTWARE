@@ -1,15 +1,27 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { loginUsuario, registrarUsuario } from '../services/authService';
 import { guardarSesion, cerrarSesion, obtenerUsuario } from '../services/sessionService';
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-    const [usuario, setUsuario] = useState(obtenerUsuario());
+    const [usuario, setUsuario] = useState(null);
+    const [cargando, setCargando] = useState(true);
     const [notificaciones, setNotificaciones] = useState([]);
 
-    // Fusiona usuario (id, nombreUsuario, tipoUsuario) + perfil (nombre, dni/matricula, etc.)
-    // en un solo objeto, para minimizar roturas en componentes que esperaban la forma del mock.
+    // Verificamos la sesión inicial cuando la app arranca o se recarga (F5)
+    useEffect(() => {
+        obtenerUsuario()
+            .then((data) => {
+                setUsuario(data);
+                setCargando(false);
+            })
+            .catch(() => {
+                setUsuario(null);
+                setCargando(false);
+            });
+    }, []);
+
     const construirUsuarioCompleto = (usuarioBack, perfil) => {
         return {
             ...perfil,
@@ -62,10 +74,20 @@ export const AuthProvider = ({ children }) => {
         marcarTodasComoLeidas
     };
 
+    // Si todavía estamos esperando la respuesta del back para saber si hay sesión,
+    // mostramos una pantalla de carga para evitar que ProtectedRoute se rompa.
+    if (cargando) {
+        return (
+            <div style={{ height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                <h3>Cargando sesión...</h3>
+            </div>
+        );
+    }
+
     return (
-      <AuthContext.Provider value={valor}>
-          {children}
-      </AuthContext.Provider>
+        <AuthContext.Provider value={valor}>
+            {children}
+        </AuthContext.Provider>
     );
 };
 

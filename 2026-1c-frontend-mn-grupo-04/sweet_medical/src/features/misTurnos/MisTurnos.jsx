@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getTurnosDisponibles } from '../../mockdata/turnosData';
+import turnosService from '../../services/turnosService';
 import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUserMd, FaTimes, FaExchangeAlt } from 'react-icons/fa';
 import './MisTurnos.css';
 
@@ -15,13 +15,12 @@ export default function MisTurnos() {
     const [turnoACancelar, setTurnoACancelar] = useState(null);
     const [motivoCancelacion, setMotivoCancelacion] = useState('');
     const [errorCancelacion, setErrorCancelacion] = useState(false);
-
+    const [cancelando, setCancelando] = useState(false);
 
     const handleFechaChange = (e) => {
         const fecha = e.target.value;
         setNuevaFecha(fecha);
         setHorarioSeleccionado('');
-
 
         if (fecha) {
             setHorariosDisponibles(['09:00', '09:30', '11:00', '11:30', '14:00']);
@@ -30,28 +29,34 @@ export default function MisTurnos() {
         }
     };
 
+    // Mapea el DTO del backend a los campos que usa esta vista
+    const mapearTurno = (t) => {
+        const inicio = new Date(t.fechaHoraInicio);
+        return {
+            id: t.idTurno,
+            medico: t.medico,                              // objeto { nombre, ... }
+            especialidad: t.especialidad?.nombre || t.medico?.especialidad,
+            sede: t.sede?.nombre,
+            fecha: inicio.toISOString().split('T')[0],     // YYYY-MM-DD
+            hora: inicio.toTimeString().slice(0, 5),       // HH:mm
+            estadoReal: t.estado,
+        };
+    };
+
     useEffect(() => {
         setCargando(true);
         let isMounted = true;
 
-        getTurnosDisponibles()
-            .then(todosLosTurnos => {
-                if (isMounted) {
-                    const turnosMokeados = todosLosTurnos.map((t, idx) => ({
-                        ...t,
-                        id: t.id || `t-${idx}`,
-                        estadoReal: idx % 3 === 0 ? 'RESERVADO' : idx % 3 === 1 ? 'REALIZADO' : 'CANCELADO',
-                        motivoCancelacion: idx % 3 === 2 ? 'Superposición con otra actividad laboral.' : ''
-                    }));
-                    setTurnos(turnosMokeados);
-                    setCargando(false);
-                }
+        turnosService.obtenerMisTurnos()
+            .then(res => {
+                if (!isMounted) return;
+                const lista = (res.data || []).map(mapearTurno);
+                setTurnos(lista);
+                setCargando(false);
             })
             .catch(error => {
                 console.error("Error al cargar los turnos:", error);
-                if (isMounted) {
-                    setCargando(false);
-                }
+                if (isMounted) setCargando(false);
             });
 
         return () => {
@@ -60,7 +65,6 @@ export default function MisTurnos() {
     }, []);
 
     const turnosFiltrados = turnos.filter(turno => turno.estadoReal === 'RESERVADO');
-
 
     const abrirModalReprogramar = (turno) => {
         setTurnoAReprogramar(turno);
@@ -74,11 +78,12 @@ export default function MisTurnos() {
             alert("Por favor selecciona una fecha y un horario.");
             return;
         }
+        // NOTA: el backend no expone un endpoint para mover fecha/hora de un turno.
+        // Por ahora solo se actualiza localmente. Ver nota más abajo.
         console.log("Reprogramando turno ", turnoAReprogramar.id, " para el ", nuevaFecha, " a las ", horarioSeleccionado);
         setTurnos(turnos.map(t => t.id === turnoAReprogramar.id ? { ...t, fecha: nuevaFecha, hora: horarioSeleccionado } : t));
         setTurnoAReprogramar(null);
     };
-
 
     const abrirModalCancelar = (turno) => {
         setTurnoACancelar(turno);
@@ -87,14 +92,22 @@ export default function MisTurnos() {
     };
 
     const confirmarCancelacion = () => {
-        if (motivoCancelacion.trim() === '') {
+        if (motivoCancelacion.trim().length < 10) {   // el backend exige >= 10 caracteres
             setErrorCancelacion(true);
             setTimeout(() => setErrorCancelacion(false), 1500);
             return;
         }
-        console.log("Cancelando turno ", turnoACancelar.id, " \nMotivo: ", motivoCancelacion);
-        setTurnos(turnos.map(t => t.id === turnoACancelar.id ? { ...t, estadoReal: 'CANCELADO', motivoCancelacion } : t));
-        setTurnoACancelar(null);
+        setCancelando(true);
+        turnosService.cancelarTurno(turnoACancelar.id, motivoCancelacion)
+            .then(() => {
+                setTurnos(prev => prev.filter(t => t.id !== turnoACancelar.id));
+                setTurnoACancelar(null);
+            })
+            .catch(err => {
+                const msg = err.response?.data?.error || err.response?.data?.message || 'No se pudo cancelar el turno.';
+                alert(`❌ ${msg}`);
+            })
+            .finally(() => setCancelando(false));
     };
 
     const esCancelable = (turno) => {
@@ -115,7 +128,7 @@ export default function MisTurnos() {
 
             <div className="turnos-list">
                 {cargando ? (
-                    Array(2).fill(0).map((_, idx) => (
+                    new Array(2).fill(0).map((_, idx) => (
                         <div key={idx} className="turno-card skeleton">
                             <div className="skeleton-line title"></div>
                             <div className="skeleton-line body"></div>
@@ -164,13 +177,11 @@ export default function MisTurnos() {
                 )}
             </div>
 
-
             {turnoAReprogramar && (
                 <div className="modal-overlay">
                     <div className="modal-content">
                         <h3>Reprogramar Cita</h3>
                         <p>Selecciona un nuevo slot para tu turno con <strong>{turnoAReprogramar.medico?.nombre}</strong>.</p>
-
 
                         <div className="form-group">
                             <label>1. Elige una nueva fecha</label>
@@ -182,7 +193,6 @@ export default function MisTurnos() {
                                 min={new Date().toISOString().split('T')[0]}
                             />
                         </div>
-
 
                         {horariosDisponibles.length > 0 && (
                             <div className="form-group">
@@ -226,20 +236,22 @@ export default function MisTurnos() {
                             <label>Motivo de la cancelación <span className="required">*</span></label>
                             <textarea
                                 className={`form-control ${errorCancelacion ? 'input-error shake-animation' : ''}`}
-                                placeholder="Por favor, indícanos el motivo..."
+                                placeholder="Por favor, indícanos el motivo (mínimo 10 caracteres)..."
                                 value={motivoCancelacion}
                                 onChange={(e) => {
                                     setMotivoCancelacion(e.target.value);
-                                    if(e.target.value.trim() !== '') setErrorCancelacion(false);
+                                    if (e.target.value.trim().length >= 10) setErrorCancelacion(false);
                                 }}
                                 rows="3"
                             ></textarea>
-                            {errorCancelacion && <span className="error-message">El motivo es obligatorio.</span>}
+                            {errorCancelacion && <span className="error-message">El motivo es obligatorio (mínimo 10 caracteres).</span>}
                         </div>
 
                         <div className="modal-actions">
-                            <button className="btn-secondary" onClick={() => setTurnoACancelar(null)}>Mantener Cita</button>
-                            <button className="btn-danger" onClick={confirmarCancelacion}>Sí, Cancelar</button>
+                            <button className="btn-secondary" onClick={() => setTurnoACancelar(null)} disabled={cancelando}>Mantener Cita</button>
+                            <button className="btn-danger" onClick={confirmarCancelacion} disabled={cancelando}>
+                                {cancelando ? 'Cancelando...' : 'Sí, Cancelar'}
+                            </button>
                         </div>
                     </div>
                 </div>
