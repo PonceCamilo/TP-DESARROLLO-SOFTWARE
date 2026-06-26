@@ -1,8 +1,6 @@
 import api from '../utils/api';
 import { obtenerUsuario } from './sessionService'
 
-const usuario = obtenerUsuario();
-
 /**
  * Servicio centralizado para todas las llamadas a la API de turnos
  */
@@ -10,26 +8,39 @@ const turnosService = {
   /**
    * Obtener turnos disponibles con filtros opcionales
    */
-
   obtenerTurnosDisponibles: (filtros = {}, page = 1) => {
-    if(usuario.tipoUsuario !== "PACIENTE") throw new Error("Para buscar turnos disponibles debe logearse como paciente")
-    const params = new URLSearchParams();
-    params.append('page', page);  // ← dinámico
-    params.append('limit', 5);
-    params.append('estado', 'DISPONIBLE');
-    params.append('pacienteId', usuario._id);
+      return obtenerUsuario().then(usuario => {
+          if (usuario?.tipoUsuario !== "PACIENTE") throw new Error("Para buscar turnos disponibles debe logearse como paciente");
 
-    Object.keys(filtros).forEach(key => {
-      if (filtros[key]) {
-        params.append(key, filtros[key]);
-      }
-    });
+          const params = new URLSearchParams();
+          params.append('page', page);
+          params.append('limit', 5);
+          params.append('estado', 'DISPONIBLE');
 
-    return api.get('/turnos', { params })
-      .then(response => response.data)
-      .catch(error => {
-        console.error('Error obteniendo turnos disponibles:', error);
-        throw error;
+          Object.keys(filtros).forEach(key => {
+              if (filtros[key]) params.append(key, filtros[key]);
+          });
+
+          return api.get('/turnos', { params }).then(r => r.data);
+      });
+  },
+
+  /**
+   * Obtener los turnos RESERVADOS del paciente logueado ("Mis Turnos")
+   */
+  obtenerMisTurnos: (page = 1, limit = 20) => {
+      return obtenerUsuario().then(usuario => {
+          if (usuario?.tipoUsuario !== "PACIENTE") throw new Error("Debe logearse como paciente para ver sus turnos");
+
+          const params = new URLSearchParams();
+          params.append('page', page);
+          params.append('limit', limit);
+          params.append('estado', 'RESERVADO');
+
+          return api.get('/turnos', { params }).then(r => r.data);
+      }).catch(error => {
+          console.error('Error obteniendo mis turnos:', error);
+          throw error;
       });
   },
 
@@ -38,11 +49,11 @@ const turnosService = {
    */
   obtenerTurnoPorId: (id) => {
     return api.get(`/turnos/${id}`)
-      .then(response => response.data)
-      .catch(error => {
-        console.error(`Error obteniendo turno ${id}:`, error);
-        throw error;
-      });
+        .then(response => response.data)
+        .catch(error => {
+          console.error(`Error obteniendo turno ${id}:`, error);
+          throw error;
+        });
   },
 
   /**
@@ -53,44 +64,40 @@ const turnosService = {
       estado: 'RESERVADO',
       ...pacienteData
     })
-      .then(response => response.data)
-      .catch(error => {
-        console.error(`Error reservando turno ${id}:`, error);
-        throw error;
-      });
+        .then(response => response.data)
+        .catch(error => {
+          console.error(`Error reservando turno ${id}:`, error);
+          throw error;
+        });
   },
 
   /**
    * Reservar múltiples turnos
    */
-
   reservarMultiples: (turnos) => {
     const promesas = turnos.map(turno =>
-      api.patch(`/turnos/${turno.idTurno}`, { estado: 'RESERVADO', turno: turno})
+        api.patch(`/turnos/${turno.idTurno}`, { estado: 'RESERVADO', turno: turno })
     );
 
     return Promise.all(promesas)
-      .then(resultados => resultados.map(res => res.data))
-      .catch(error => {
-        console.error('Error reservando múltiples turnos:', error);
-        throw error;
-      });
+        .then(resultados => resultados.map(res => res.data))
+        .catch(error => {
+          console.error('Error reservando múltiples turnos:', error);
+          throw error;
+        });
   },
 
   /**
-   * Cancelar un turno
+   * Cancelar un turno. El backend exige un motivo de al menos 10 caracteres.
    */
-  cancelarTurno: (id) => {
-    return api.patch(`/turnos/${id}`, { estado: 'CANCELADO' })
-      .then(response => response.data)
-      .catch(error => {
-        console.error(`Error cancelando turno ${id}:`, error);
-        throw error;
-      });
+  cancelarTurno: (id, motivo) => {
+    return api.patch(`/turnos/${id}`, { estado: 'CANCELADO', motivo })
+        .then(response => response.data)
+        .catch(error => {
+          console.error(`Error cancelando turno ${id}:`, error);
+          throw error;
+        });
   }
 };
 
 export default turnosService;
-
-
-
