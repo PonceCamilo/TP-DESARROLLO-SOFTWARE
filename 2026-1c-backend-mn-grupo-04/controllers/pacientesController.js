@@ -10,7 +10,7 @@ export class PacientesController {
     }
 
     obtenerPacientes(req, res){
-        return this.pacientesService.obtenerPacientes()
+        return this.pacientesService.obtenerPacientes(req.query)
             .then(pacientes => res.status(200).json(pacientes))
     }
 
