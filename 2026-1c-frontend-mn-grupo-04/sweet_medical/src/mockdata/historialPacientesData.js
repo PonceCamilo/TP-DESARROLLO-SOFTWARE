@@ -1,3 +1,5 @@
+import api from '../utils/api';
+
 export const mockHistorialPacientes = [
 
     {
@@ -209,24 +211,68 @@ export const mockHistorialPacientes = [
     },
 ];
 
-export const getPacientePorDni = (dni) =>
-    new Promise((resolve, reject) => {
-        setTimeout(() => {
-            const turno = mockHistorialPacientes.find(t => t.paciente?.dni === dni);
-            if (turno) {
-                resolve(turno.paciente);
-            } else {
-                reject(new Error('Paciente no encontrado'));
+export const getPacientePorDni = (dni) => {
+    return api.get(`/pacientes?dni=${dni}`)
+        .then(res => {
+            const paciente = res.data;
+            return {
+                idPaciente: paciente.id,
+                nombre: paciente.nombre,
+                dni: paciente.dni,
+                obraSocial: paciente.plan?.obraSocialId?.nombre || 'Particular',
+                plan: paciente.plan?.nombre || 'Sin Plan'
+            };
+        })
+        .catch(err => {
+            if (err.response?.status === 404) {
+                throw new Error('Paciente no encontrado');
             }
-        }, 400);
-    });
+            throw err;
+        });
+};
 
-export const getTurnosPorIdPaciente = (idPaciente) =>
-    new Promise((resolve) => {
-        setTimeout(() => {
-            const resultado = mockHistorialPacientes.filter(
-                t => t.paciente?.idPaciente === idPaciente && t.estado === 'REALIZADO'
-            );
-            resolve(resultado);
-        }, 500);
-    });
+export const getTurnosPorIdPaciente = (idPaciente) => {
+    return api.get(`/turnos?paciente=${idPaciente}&limit=100`)
+        .then(res => {
+            const turnosRaw = res.data.data || [];
+            const turnosFiltrados = turnosRaw.filter(t => t.estado === 'REALIZADO' || t.estado === 'CANCELADO');
+            return turnosFiltrados.map(turno => ({
+                idTurno: turno.idTurno || turno._id,
+                medico: {
+                    nombre: turno.medico?.nombre || 'Médico no registrado',
+                    especialidad: turno.medico?.especialidad || ''
+                },
+                fechaHoraInicio: turno.fechaHoraInicio,
+                fechaHoraFin: turno.fechaHoraFin,
+                estado: turno.estado,
+                sede: {
+                    nombre: turno.sede?.nombre || 'Sede no asignada',
+                    direccion: turno.sede?.direccion || ''
+                },
+                especialidad: turno.especialidad?.nombre || turno.especialidad || 'Sin Especialidad',
+                practica: turno.practica?.nombre || turno.practica || 'Consulta',
+                paciente: {
+                    idPaciente: turno.paciente?._id || turno.paciente?.idPaciente,
+                    nombre: turno.paciente?.nombre,
+                    dni: turno.paciente?.dni,
+                    obraSocial: turno.paciente?.obraSocial?.nombre || turno.paciente?.obraSocial || '',
+                    plan: turno.paciente?.plan?.nombre || turno.paciente?.plan || ''
+                },
+                motivoCancelacion: turno.historialEstados?.find(h => h.estado === 'CANCELADO')?.motivo || ''
+            }));
+        });
+};
+
+export const getTodosLosPacientes = () => {
+    return api.get('/pacientes')
+        .then(res => {
+            const pacientesRaw = res.data || [];
+            return pacientesRaw.map(paciente => ({
+                idPaciente: paciente.id,
+                nombre: paciente.nombre,
+                dni: paciente.dni,
+                obraSocial: paciente.plan?.obraSocialId?.nombre || 'Particular',
+                plan: paciente.plan?.nombre || 'Sin Plan'
+            }));
+        });
+};

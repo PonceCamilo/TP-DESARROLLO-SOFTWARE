@@ -84,3 +84,13 @@
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+.spinner-sedes {
+    display: inline-block;
+    border-radius: 50%;
+    animation: spin-sedes 1s linear infinite;
+}
+
+@keyframes spin-sedes {
+    to { transform: rotate(360deg); }
+}
