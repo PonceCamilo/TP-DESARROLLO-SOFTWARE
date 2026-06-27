@@ -63,7 +63,7 @@ const menuItemsMedico = [
     mobileOnly: true,
     items: [
       { label: 'Nuestros Médicos', icon: <FaUserMd />, path: '/app/medico/nuestros-medicos' },
-      { label: 'Nuestras Sedes', icon: <FaMapMarkerAlt />, path: '/app/sedes' },
+      { label: 'Nuestras Sedes', icon: <FaMapMarkerAlt />, path: '/app/medico/nuestras-sedes' },
     ]
   },
 ];
