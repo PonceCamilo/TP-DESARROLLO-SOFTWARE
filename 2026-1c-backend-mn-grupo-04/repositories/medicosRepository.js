@@ -105,6 +105,14 @@ export class MedicosRepository {
         )
     }
 
+    quitarSede(medicoId, sedeId) {
+        return this.model.findByIdAndUpdate(
+            medicoId,
+            { $pull: { sedes: sedeId } },
+            { returnDocument: 'after' }
+        );
+    }
+
     agregarDisponibilidad(medicoId, disponibilidadId) {
         return this.model.findByIdAndUpdate(
             medicoId,
@@ -115,6 +123,14 @@ export class MedicosRepository {
             },
             { returnDocument: 'after' }
         )
+    }
+
+    eliminarDisponibilidad(medicoId, disponibilidadId){
+        return this.model.findByIdAndUpdate(
+            medicoId,
+            { $pull: { disponibilidades: disponibilidadId } },
+            { returnDocument: 'after' }
+        );
     }
 
     obtenerMedicoSegun(filtro) {

@@ -29,7 +29,12 @@ const PacienteSchema = new Schema({
 PacienteSchema.loadClass(Paciente)
 
 PacienteSchema.pre(/^find/, function(next) {
-    this.populate("plan")
+    this.populate({
+        path: "plan",
+        populate: {
+            path: "obraSocialId"
+        }
+    })
 })
 
 export const PacienteModel = mongoose.model('Paciente', PacienteSchema);

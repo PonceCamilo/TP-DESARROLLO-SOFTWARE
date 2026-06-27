@@ -1,0 +1,12 @@
+# Use this workspace to collaborate
+workspace:
+  id: ""
+
+localResources:
+  specs:
+    - ..\docs\disponibilidades.yaml
+    - ..\docs\medicos.yaml
+    - ..\docs\notificaciones.yaml
+    - ..\docs\sedes.yaml
+    - ..\docs\turnos.yaml
+    - ..\docs\usuarios.yaml
