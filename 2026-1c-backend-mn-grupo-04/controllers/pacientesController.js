@@ -10,7 +10,17 @@ export class PacientesController {
     }
 
     obtenerPacientes(req, res){
-        return this.pacientesService.obtenerPacientes(req.query)
+        const { dni } = req.query;
+        if (dni) {
+            return this.pacientesService.obtenerPaciente({ dni, eliminado: false })
+                .then(paciente => {
+                    if (!paciente) {
+                        return res.status(404).json({ message: "Paciente no encontrado" });
+                    }
+                    return res.status(200).json(this.pacientesService.toDTO(paciente));
+                });
+        }
+        return this.pacientesService.obtenerPacientes()
             .then(pacientes => res.status(200).json(pacientes))
     }
 

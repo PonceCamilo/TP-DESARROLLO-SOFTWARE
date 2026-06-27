@@ -28,6 +28,12 @@ const medicoSchema = new mongoose.Schema({
         trim: true
     },
 
+    imagen: {
+        type: String,
+        trim: true,
+        default: null
+    },
+
     disponibilidades: [
         {
             type: mongoose.Schema.Types.ObjectId,
