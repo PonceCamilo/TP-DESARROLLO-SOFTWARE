@@ -6,7 +6,7 @@ const VIGENCIA_PLACEHOLDER = '01/2028'; // TODO: reemplazar cuando el back expon
 
 export const CredencialDigital = ({ planInfo }) => {
   return (
-    <>
+    <div className="credential-container">
       <div className="digital-credential-card">
         <div className="credential-top">
           <div className="credential-logo-block">
@@ -48,6 +48,6 @@ export const CredencialDigital = ({ planInfo }) => {
         <FaInfoCircle className="info-icon" aria-hidden="true" />
         <p>Esta credencial digital es válida para presentar en cualquiera de nuestras sedes junto a tu Documento de Identidad.</p>
       </div>
-    </>
+    </div>
   );
 };
