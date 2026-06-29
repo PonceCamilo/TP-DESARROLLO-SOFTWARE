@@ -22,7 +22,6 @@ export class PacientesRepository {
     }
 
     obtenerPacientePorId(idPaciente) {
-
         return this.model.findById(idPaciente)
     }
 
