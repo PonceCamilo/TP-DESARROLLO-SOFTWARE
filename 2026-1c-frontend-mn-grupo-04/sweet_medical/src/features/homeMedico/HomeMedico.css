@@ -1,0 +1,207 @@
+.home-medico-container {
+    max-width: 1100px;
+}
+
+.home-medico-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.home-medico-greeting {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin: 0;
+}
+
+.home-medico-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid var(--border-gray);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.stat-icon {
+    font-size: 1.75rem;
+    color: var(--primary-red);
+    flex-shrink: 0;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin: 0;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.78rem;
+    color: var(--text-gray);
+    margin: 0.2rem 0 0 0;
+}
+
+.home-medico-section {
+    margin-bottom: 2rem;
+}
+
+.home-medico-section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--secondary-red);
+    margin-bottom: 1rem;
+}
+
+.turnos-medico-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.sin-turnos {
+    color: var(--text-gray);
+    font-size: 0.9rem;
+}
+
+.turno-medico-card {
+    background: white;
+    border: 1px solid var(--border-gray);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    transition: box-shadow 0.2s;
+}
+
+.turno-medico-card:hover {
+    box-shadow: 0 4px 12px rgba(176,28,46,0.08);
+}
+
+.turno-medico-fecha {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 70px;
+    background: var(--primary-red);
+    color: white;
+    border-radius: 8px;
+    padding: 0.5rem;
+    text-align: center;
+}
+
+.turno-fecha-text {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.turno-hora-text {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.turno-medico-info {
+    flex: 1;
+}
+
+.turno-practica {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    margin: 0 0 0.2rem 0;
+}
+
+.turno-sede {
+    font-size: 0.8rem;
+    color: var(--text-gray);
+    margin: 0;
+}
+
+.turno-cobertura {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+}
+
+.cobertura-total {
+    background: #d4edda;
+    color: #155724;
+}
+
+.cobertura-parcial {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.cobertura-no-cubierta {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.acciones-medico-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.accion-medico-card {
+    background: white;
+    border: 1px solid var(--border-gray);
+    border-radius: 10px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    cursor: pointer;
+    transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.accion-medico-card:hover {
+    box-shadow: 0 4px 12px rgba(176,28,46,0.1);
+    border-color: var(--accent-red);
+}
+
+.accion-medico-icon {
+    font-size: 1.5rem;
+    color: var(--secondary-red);
+}
+
+.accion-medico-label {
+    flex: 1;
+    font-weight: 500;
+    color: var(--text-dark);
+    font-size: 0.95rem;
+}
+
+.accion-medico-arrow {
+    font-size: 1.2rem;
+    color: var(--text-gray);
+}
+
+@media (max-width: 768px) {
+    .home-medico-stats {
+        grid-template-columns: 1fr;
+    }
+    .acciones-medico-grid {
+        grid-template-columns: 1fr;
+    }
+}
