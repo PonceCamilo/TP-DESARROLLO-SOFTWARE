@@ -20,7 +20,7 @@ const MiPlan = () => {
             return;
         }
 
-        obrasSocialesService.obtenerObraSocialPorId(usuario.plan.obraSocialId)
+        obrasSocialesService.obtenerObraSocialPorId(usuario.plan.obraSocialId._id)
           .then(data => setObraSocial(data))
           .catch(e => setErrorObraSocial(e.message))
           .finally(() => setCargando(false));
