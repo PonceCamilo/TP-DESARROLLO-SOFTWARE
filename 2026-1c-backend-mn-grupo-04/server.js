@@ -28,7 +28,7 @@ function iniciarServidor() {
         })
         .then(() => {
 */
-            app.listen(PORT, HOST, () => {
+            app.listen(PORT, '0.0.0.0', () => {
                 console.log(
                     "El servidor arrancó correctamente en el puerto " + PORT
                 )
