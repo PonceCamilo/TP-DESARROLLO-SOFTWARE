@@ -1,5 +1,6 @@
 import { UsuariosRepository } from "../repositories/usuariosRepository.js"
 import { UsuariosValidator } from "../validators/usuariosValidator.js"
+import {UsuarioInexistenteError} from "../errors/usuariosErrors.js";
 
 
 export class UsuariosService {
@@ -25,6 +26,33 @@ export class UsuariosService {
         return this.usuariosValidator.usuarioUnico(data.nombreUsuario).then(() => {
             return this.usuariosRepository.crearUsuario(data)}).then(nuevo => {
             return this.toDTO(nuevo)
+        })
+    }
+
+    buscarPorNombreUsuario(nombreUsuario) {
+        return this.usuariosRepository.obtenerPorNombreUsuario(nombreUsuario).then(usuario => {
+            if(!usuario) {
+                throw new UsuarioInexistenteError()
+            }
+            return this.toDTO(usuario)
+        })
+    }
+
+    eliminarUsuario(id) {
+        return this.usuariosRepository.eliminarUsuario(id).then(usuario => {
+            if (!usuario) {
+                throw new UsuarioInexistenteError()
+            }
+            return this.toDTO(usuario)
+        })
+    }
+
+    eliminarUsuarioFisico(id) {
+        return this.usuariosRepository.eliminarUsuarioFisico(id).then(usuario => {
+            if (!usuario) {
+                throw new UsuarioInexistenteError()
+            }
+            return this.toDTO(usuario)
         })
     }
 

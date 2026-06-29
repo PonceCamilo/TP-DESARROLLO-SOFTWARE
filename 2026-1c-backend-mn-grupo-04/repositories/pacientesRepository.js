@@ -46,13 +46,6 @@ export class PacientesRepository {
         return this.model.findById(id).populate('planId').exec();
     }
 
-    /*buscarPorId(id) {
-        return this.pacienteModel.findById(id).populate('planId').exec();
-    }*/
-
-    obtenerPacientePorId(idPaciente) {
-        return this.model.findById(idPaciente);
-    }
 
     guardar(pacienteData) {
         const nuevoPaciente = new this.model(pacienteData);

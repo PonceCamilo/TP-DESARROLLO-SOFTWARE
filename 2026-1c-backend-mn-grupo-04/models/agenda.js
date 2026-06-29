@@ -44,7 +44,9 @@ export class Agenda {
 
             if (disponibilidad.diaSemana === nombreDia) {
                 let horaIterador = horaDesdeEnMins;
-
+                if (!duracion || duracion <= 0) {
+                    throw new Error("La duración del turno debe ser mayor a 0 minutos para poder generarlos.");
+                }
                 while (horaIterador + duracion <= horaHastaEnMins) {
                     const fechaConHora = new Date(fechaActual);
 
@@ -59,13 +61,13 @@ export class Agenda {
 
                     fechaConHoraFin.setMinutes(fechaConHoraFin.getMinutes() + duracion)
 
-                    const { id, matricula, nombre, usuario, practicas, especialidad } = medico
+                    const { _id, matricula, nombre, usuario, practicas, especialidad } = medico
 
                     const nuevoTurno = {
-                        medico: { id, matricula, nombre, usuario, practicas, especialidad },
+                        medico: { _id, matricula, nombre, usuario, practicas, especialidad },
                         fechaHoraInicio: fechaConHoraArg.toISOString(),
                         fechaHoraFin: fechaConHoraFin.toISOString(),
-                        sede: sede,
+                        sede: { nombre: sede.nombre, direccion: sede.direccion },
                         disponibilidad: disponibilidad.id
                     };
 
@@ -88,6 +90,11 @@ export class Agenda {
             medico.practicas.forEach(p => {
                 if(p.duracion > duracionTotal) duracionTotal = p.duracion
             })
+
+            if (duracionTotal === 0) {
+                throw new Error("El médico no tiene prácticas asignadas o las prácticas no tienen duración.");
+            }
+
             return this.sedeRepository.obtenerSedePorId(disponibilidad.sede).then(sede => {
                 return this.generarTurnos(disponibilidad, sede, medico, duracionTotal)
             })
