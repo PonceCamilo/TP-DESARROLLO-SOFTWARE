@@ -1,0 +1,371 @@
+.mis-turnos-container {
+    padding: 1.5rem;
+    max-width: 900px;
+    margin: 0 auto;
+    animation: fadeIn 0.4s ease-out;
+}
+
+.mis-turnos-header h2 {
+    color: var(--text-dark);
+    font-size: 1.8rem;
+    margin-bottom: 0.25rem;
+}
+
+.mis-turnos-header p {
+    color: #666;
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+}
+
+/* --- Diseño y Efectos en las Tarjetas (Cards) --- */
+.turnos-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.turno-card {
+    background: #fff;
+    border-radius: 7px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    position: relative;
+    overflow: hidden;
+    animation: cardEnter 0.5s ease-out forwards;
+}
+
+/* Efecto Elevación (Hover) */
+.turno-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Bordes Semánticos según el estado */
+.turno-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+}
+
+.turno-card.status-reservado::before { background-color: #3182ce; }
+.turno-card.status-realizado::before { background-color: var(--success-green, #38a169); }
+.turno-card.status-cancelado::before { background-color: var(--primary-red); }
+.turno-card.status-disponible::before { background-color: #2b6cb0; }
+
+.turno-card-body {
+    flex: 1;
+}
+
+.doctor-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.icon-md {
+    font-size: 1.5rem;
+    color: #4a5568;
+}
+
+.doctor-info h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--text-dark);
+}
+
+.insignia-especialidad {
+    font-size: 0.75rem;
+    background-color: #f7fafc;
+    color: #4a5568;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid #e2e8f0;
+}
+
+.detalles-turno {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    color: #4a5568;
+    font-size: 0.9rem;
+}
+
+.detalles-turno p {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+}
+
+.motivo-cancelacion-box {
+    margin-top: 0.75rem;
+    background-color: #fff5f5;
+    border: 1px solid #fed7d7;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: #c53030;
+}
+
+/* --- Botones de Acción con Efectos Activos --- */
+.turno-card-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-change {
+    background-color: #ebf8ff;
+    color: #2b6cb0;
+}
+
+.btn-change:hover {
+    background-color: #cee8ff;
+    transform: scale(1.02);
+}
+
+.btn-cancel {
+    background-color: #fff5f5;
+    color: var(--primary-red);
+}
+
+.btn-cancel:hover {
+    background-color: var(--primary-red);
+    color: #fff;
+    transform: scale(1.02);
+}
+
+.action-btn:active {
+    transform: scale(0.97);
+}
+
+/* --- Efecto Esqueleto (Skeleton Screen) --- */
+.turno-card.skeleton {
+    pointer-events: none;
+    border-color: #edf2f7;
+}
+
+.turno-card.skeleton::before {
+    background-color: #e2e8f0;
+}
+
+.skeleton-line {
+    background: linear-gradient(90deg, #edf2f7 25%, #e2e8f0 50%, #edf2f7 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite linear;
+    border-radius: 4px;
+}
+
+.skeleton-line.title {
+    height: 1.25rem;
+    width: 40%;
+    margin-bottom: 0.75rem;
+}
+
+.skeleton-line.body {
+    height: 0.9rem;
+    width: 75%;
+    margin-bottom: 0.5rem;
+}
+
+.skeleton-line.body.short {
+    width: 50%;
+    margin-bottom: 0;
+}
+
+.no-turnos {
+    text-align: center;
+    padding: 3rem;
+    color: #a0aec0;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px dashed #cbd5e0;
+}
+
+/* --- Keyframes Animaciones --- */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+/* --- Keyframes para la animación de entrada de las tarjetas de Turnos --- */
+@keyframes cardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* --- Modales --- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.modal-content {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 450px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.modal-content h3 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.danger-text { color: var(--primary-red); }
+.warning-text { font-size: 0.85rem; color: #718096; margin-bottom: 1.5rem; }
+
+.form-group {
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #4a5568;
+}
+
+.required { color: var(--primary-red); }
+
+.form-control {
+    padding: 0.75rem;
+    border: 1px solid #cbd5e0;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #3182ce;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.modal-actions button {
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+}
+
+.btn-secondary { background-color: #edf2f7; color: #4a5568; }
+.btn-secondary:hover { background-color: #e2e8f0; }
+
+.btn-primary { background-color: #3182ce; color: white; }
+.btn-primary:hover { background-color: #2b6cb0; }
+
+.btn-danger { background-color: var(--primary-red); color: white; }
+.btn-danger:hover { background-color: #c53030; opacity: 0.9; }
+
+/* --- Errores y Animación Shake --- */
+.input-error {
+    border-color: var(--primary-red) !important;
+    background-color: #fff5f5;
+}
+
+.error-message {
+    color: var(--primary-red);
+    font-size: 0.8rem;
+    margin-top: 0.4rem;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+}
+
+.shake-animation {
+    animation: shake 0.4s ease-in-out;
+}
+
+/* --- Estilos para Slots de Horarios --- */
+.horarios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 0.75rem;
+}
+
+.btn-horario {
+    padding: 0.6rem;
+    border: 1px solid #cbd5e0;
+    border-radius: 6px;
+    background-color: #f7fafc;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+}
+
+.btn-horario:hover {
+    background-color: #ebf8ff;
+    border-color: #3182ce;
+}
+
+.btn-horario.active {
+    background-color: #3182ce;
+    color: white;
+    border-color: #3182ce;
+}
+
+/* --- Estilos para Botones Deshabilitados --- */
+.action-btn:disabled,
+.modal-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+}

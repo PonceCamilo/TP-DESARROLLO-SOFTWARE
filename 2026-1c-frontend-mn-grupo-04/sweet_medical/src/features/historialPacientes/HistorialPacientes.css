@@ -1,0 +1,433 @@
+.historial-pac-container {
+    padding: 1.5rem;
+    max-width: 900px;
+    margin: 0 auto;
+    animation: fadeIn 0.4s ease-out;
+}
+
+.historial-pac-header h2 {
+    color: var(--text-dark);
+    font-size: 1.8rem;
+    margin-bottom: 0.25rem;
+}
+
+.historial-pac-header p {
+    color: #666;
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+}
+
+.historial-pac-search-card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid var(--border-gray);
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    margin-bottom: 2rem;
+}
+
+.historial-pac-search-form {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.search-input-wrapper {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.search-input-icon {
+    position: absolute;
+    left: 0.9rem;
+    color: #9ca3af;
+    font-size: 1rem;
+    pointer-events: none;
+}
+
+.search-input {
+    width: 100%;
+    padding: 0.75rem 2.5rem 0.75rem 2.5rem;
+    border: 1.5px solid var(--border-gray);
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    background-color: #fafafa;
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--primary-red);
+    box-shadow: 0 0 0 3px rgba(176, 28, 46, 0.1);
+    background-color: #fff;
+}
+
+.search-input.input-error {
+    border-color: var(--danger-red);
+    animation: shake 0.35s ease;
+}
+
+.search-clear-btn {
+    position: absolute;
+    right: 0.75rem;
+    color: #9ca3af;
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0.2rem;
+    transition: color 0.2s;
+}
+
+.search-clear-btn:hover {
+    color: var(--primary-red);
+}
+
+.search-submit-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.4rem;
+    background-color: var(--primary-red);
+    color: #fff;
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.search-submit-btn:hover:not(:disabled) {
+    background-color: var(--secondary-red);
+    transform: translateY(-1px);
+}
+
+.search-submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.search-error-msg {
+    color: var(--danger-red);
+    font-size: 0.85rem;
+    margin-top: 0.6rem;
+    margin-left: 0.25rem;
+}
+
+.paciente-info-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid var(--border-gray);
+    border-left: 5px solid var(--success-green);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    animation: cardEnter 0.4s ease-out;
+}
+
+.paciente-info-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: var(--primary-red);
+    color: #fff;
+    font-size: 1.4rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.paciente-info-datos {
+    flex: 1;
+}
+
+.paciente-info-datos h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.1rem;
+    color: var(--text-dark);
+}
+
+.paciente-info-chips {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.chip {
+    font-size: 0.75rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border: 1px solid #e2e8f0;
+}
+
+.chip-dni {
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    border-color: #bee3f8;
+}
+
+.chip-obra {
+    background-color: #f0fff4;
+    color: #276749;
+    border-color: #c6f6d5;
+}
+
+.paciente-info-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--border-gray);
+    flex-shrink: 0;
+}
+
+.stat-number {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--success-green);
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    color: #718096;
+    text-align: center;
+    margin-top: 0.2rem;
+}
+
+.turno-card-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.3rem 0.8rem;
+    border-radius: 9999px;
+    margin-left: 1rem;
+    flex-shrink: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.badge-realizado {
+    background-color: #f0fff4;
+    color: var(--success-green);
+    border: 1px solid #c6f6d5;
+}
+
+.badge-cancelado {
+    background-color: #fef2f2;
+    color: #ef4444;
+    border: 1px solid #fee2e2;
+}
+
+.costo-cubierto {
+    color: var(--success-green);
+    font-weight: 500;
+}
+
+.costo-parcial {
+    color: var(--warning-orange);
+    font-weight: 500;
+}
+
+.historial-pac-empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #a0aec0;
+    animation: fadeIn 0.4s ease-out;
+}
+
+.empty-state-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    opacity: 0.35;
+}
+
+.historial-pac-empty-state p {
+    font-size: 0.95rem;
+    max-width: 380px;
+    margin: 0 auto;
+}
+
+.no-turnos {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 2.5rem 1rem;
+    color: #718096;
+    text-align: center;
+}
+
+.no-turnos-icon {
+    font-size: 2.8rem;
+    opacity: 0.3;
+}
+
+.no-turnos-sub {
+    font-size: 0.85rem;
+    color: #a0aec0;
+}
+
+.spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardEnter {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%       { transform: translateX(-6px); }
+    40%       { transform: translateX(6px); }
+    60%       { transform: translateX(-4px); }
+    80%       { transform: translateX(4px); }
+}
+
+@media (max-width: 600px) {
+    .historial-pac-search-form {
+        flex-direction: column;
+    }
+
+    .search-submit-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .paciente-info-card {
+        flex-wrap: wrap;
+    }
+
+    .paciente-info-stat {
+        width: 100%;
+        flex-direction: row;
+        gap: 0.4rem;
+        border-left: none;
+        border-top: 1px solid var(--border-gray);
+        padding-left: 0;
+        padding-top: 0.75rem;
+    }
+}
+
+.search-all-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.4rem;
+    background-color: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.search-all-btn:hover:not(:disabled) {
+    background-color: #e5e7eb;
+    transform: translateY(-1px);
+}
+
+.search-all-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.pacientes-list-section {
+    margin-top: 2rem;
+    animation: fadeIn 0.4s ease-out;
+}
+
+.pacientes-list-title {
+    font-size: 1.25rem;
+    color: var(--text-dark);
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.pacientes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.paciente-card-selectable {
+    background: #fff;
+    border: 1px solid var(--border-gray);
+    border-radius: 12px;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.paciente-card-selectable:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    border-color: var(--primary-red);
+}
+
+.paciente-card-selectable-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.paciente-avatar-small {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #fee2e2;
+    color: var(--primary-red);
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.paciente-card-selectable-header h4 {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+.paciente-card-selectable-body p {
+    margin: 0.25rem 0;
+    font-size: 0.85rem;
+    color: #4b5563;
+}
