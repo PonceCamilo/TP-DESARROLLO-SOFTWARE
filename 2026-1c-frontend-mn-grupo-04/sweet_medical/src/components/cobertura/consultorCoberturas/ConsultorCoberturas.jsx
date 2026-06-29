@@ -10,7 +10,8 @@ export const ConsultorCoberturas = ({ coberturas, planNombre, headingId }) => {
   const coberturasFiltradas = useMemo(() => {
     return coberturas.filter(c => {
       const coincideTexto = c.nombre?.toLowerCase().includes(busqueda.toLowerCase());
-      const coincideFiltro = filtroCobertura === 'todos' || c.nivelCobertura === filtroCobertura;
+      const coincideFiltro = filtroCobertura === 'todos' || 
+        c.nivelCobertura?.replace(/\s+/g, '_').toUpperCase() === filtroCobertura.toUpperCase();
       return coincideTexto && coincideFiltro;
     });
   }, [coberturas, busqueda, filtroCobertura]);
