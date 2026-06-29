@@ -1,14 +1,6 @@
 import mongoose from "mongoose"
 import { Medico } from "../models/medico.js"
 
-const especialidadSchema = new mongoose.Schema({
-    nombre:{
-        type: String,
-        required: true,
-        trim: true
-    }
-})
-
 const medicoSchema = new mongoose.Schema({
 
     usuario: {
@@ -41,7 +33,12 @@ const medicoSchema = new mongoose.Schema({
         }
     ],
 
-    especialidades: [especialidadSchema],
+    especialidades: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Especialidad',
+        },
+    ],
 
     practicas: [
         {
@@ -70,6 +67,7 @@ const medicoSchema = new mongoose.Schema({
 medicoSchema.pre(/^find/, function(next) {
 
     this.populate("disponibilidades")
+    this.populate("especialidades")
     this.populate("practicas")
     this.populate("sedes")
 })

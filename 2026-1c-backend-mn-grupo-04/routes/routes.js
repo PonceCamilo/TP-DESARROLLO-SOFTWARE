@@ -5,6 +5,7 @@ import disponibilidadesRoutes from "./disponibilidadesRoutes.js"
 import turnosRoutes from "./turnosRoutes.js";
 import medicosRoutes from "./medicosRoutes.js";
 import practicasRoutes from "./practicasRoutes.js";
+import especialidadesRoutes from "./especialidadesRoutes.js";
 import notificacionesRoutes from "./notificacionesRoutes.js";
 import usuariosRoutes from "./usuariosRoutes.js";
 import sedesRoutes from "./sedesRoutes.js";
@@ -25,6 +26,7 @@ router.use('/disponibilidades', disponibilidadesRoutes);
 router.use('/turnos', turnosRoutes);
 router.use('/medicos', medicosRoutes);
 router.use('/practicas', practicasRoutes);
+router.use('/especialidades', especialidadesRoutes);
 router.use('/notificaciones', notificacionesRoutes);
 router.use('/usuarios', usuariosRoutes);
 router.use('/sedes', sedesRoutes);
