@@ -12,7 +12,7 @@ router.route('/:id')
     .post(authenticateUser,(req, res) => planesController.crearCobertura(req, res))
 
 router.route('/')
-    .get(authenticateUser,(req, res) => planesController.obtenerPlanes(req, res))
+    .get((req, res) => planesController.obtenerPlanes(req, res))
     .post(authenticateUser,(req, res) => planesController.crearPlan(req, res))
 
 router.route('/:id/coberturas/:idCobertura')

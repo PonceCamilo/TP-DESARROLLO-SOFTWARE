@@ -42,3 +42,9 @@ export class UsuarioSinPermisosError extends UsuarioError {
         super(403, 'El usuario no tienes permisos para realizar esta accion');
     }
 }
+
+export class PasswordIncorrectError extends UsuarioError {
+    constructor() {
+        super(401, "La contraseña es incorrecta");
+    }
+}

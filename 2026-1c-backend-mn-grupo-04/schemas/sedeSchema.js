@@ -9,7 +9,10 @@ const SedeSchema = new Schema({
     direccion: {
         type: String,
         required: true
-    }
+    },
+    iframeSrc:  {
+        type: String,
+        default: null }
 });
 
 SedeSchema.loadClass(Sede)

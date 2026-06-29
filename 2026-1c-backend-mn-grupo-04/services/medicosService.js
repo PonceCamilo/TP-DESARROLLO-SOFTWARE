@@ -20,6 +20,7 @@ export class MedicosService {
             usuario: medico.usuario,
             matricula: medico.matricula,
             nombre: medico.nombre,
+            imagen: medico.imagen ?? null,
             especialidades: medico.especialidades,
             practicas: medico.practicas,
             sedes: medico.sedes,
@@ -47,6 +48,15 @@ export class MedicosService {
 
             return this.toDTO(medico)
             })
+    }
+
+    obtenerMedicoPorIdUsuario(idUsuario) {
+        return this.medicosRepository.obtenerMedicoSegun(idUsuario).then(medico => {
+            if(!medico) {
+                throw new MedicoNotFoundError()
+            }
+            return this.toDTO(medico)
+        })
     }
 
     crearMedico(data) {

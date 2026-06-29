@@ -17,6 +17,9 @@ export class SedesService {
         }
     }
 
+    obtenerSedes() {
+        return this.sedesRepository.obtenerSedes();
+    }
 
     crearSede(data) {
         return this.sedesRepository.crearSede(data).then(nueva => {
@@ -31,6 +34,13 @@ export class SedesService {
         })
     }
 
+    quitarSede(medicoId, sedeId) {
+        return this.sedesRepository.obtenerSedePorId(sedeId)
+            .then(sede => {
+                if (!sede) throw new SedeNotFoundError();
+                return this.medicosRepository.quitarSede(medicoId, sedeId);
+            });
+    }
 
     static instance() {
 

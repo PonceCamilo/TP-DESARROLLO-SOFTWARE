@@ -1,17 +1,12 @@
-import { Turno } from '../models/turno.js'
 import {EstadoTurno} from "../enums/estadoTurno.js";
-import mongoose from 'mongoose';
 import { TurnoModel } from "../schemas/turnoSchema.js";
 import { PacienteModel } from "../schemas/pacienteSchema.js";
+import mongoose from "mongoose";
 
 export class TurnosRepository {
 
     constructor(){
-        //this.turnos = [];
         this.model = TurnoModel;
-        //this.sigId = 1
-        //this.sigIdMedico = 1
-        //this._medicoIds = new Map() // usuario -> idMedico
     }
 
 
@@ -21,9 +16,8 @@ export class TurnosRepository {
         const {
             rangoFechaDesde,
             rangoFechaHasta,
-            medicoId,
-            especialidad,
-            practica,
+            medico,
+            practicaId,
             sede,
             paciente,
             ...filtroRestantes
@@ -42,16 +36,12 @@ export class TurnosRepository {
             }
         }
 
-        if (medicoId) {
-            query['medico._id'] = medicoId;
+        if (medico) {
+            query['medico._id'] = medico;
         }
 
-        if (especialidad) {
-            query['practica.nombre'] = especialidad;
-        }
-
-        if (practica) {
-            query['practica.nombre'] = practica;
+        if (practicaId) {
+            query['practica._id'] = new mongoose.Types.ObjectId(practicaId);
         }
 
         if (sede) {
@@ -92,7 +82,7 @@ export class TurnosRepository {
     obtenerTurnoPorId(idTurno) {
         //const query = {_id: idTurno}
 
-        return this.model.findById(idTurno)
+        return this.model.findById(idTurno).lean()
     }
     /**
      * Elimina todos los documentos de la colección de turnos.
@@ -110,11 +100,11 @@ export class TurnosRepository {
 
     guardarTurno(data){
 
-        const query = data._id ? { _id: data._id } : { _id: new this.model()._id };
+        const query = data.idTurno ? { _id: data.idTurno } : { _id: new this.model()._id };
 
 
         const datosParaActualizar = { ...data };
-        delete datosParaActualizar._id;
+        delete datosParaActualizar.idTurno;
 
         if(datosParaActualizar.fechaHora) {
             datosParaActualizar.fechaHora = new Date(datosParaActualizar.fechaHora);
@@ -128,42 +118,27 @@ export class TurnosRepository {
                 returnDocument: 'after',
                 upsert: true
             }
-        );
+        ).lean();
     }
-/*
-    reservarTurno(idTurno, paciente, costo){
-        return TurnoModel.findOne({ idTurno: Number(idTurno) }).then(turno => {
-            turno.paciente = paciente
-            turno.estado = EstadoTurno.RESERVADO
-            turno.historialEstados = [...turno.historialEstados, EstadoTurno.RESERVADO]
-            turno.costo = costo
-            return this.guardarTurno(turno)
-        })
-    }
-*/
-    /*
-    modificarEstadoTurno(idTurno, estado) {
-        return TurnoModel.findOne({ idTurno: Number(idTurno) }).then(turno => {
-            turno.estado = estado
-            turno.historialEstados = [...turno.historialEstados, estado]
-            return this.guardarTurno(turno)
-        })
-    }
-*/
-    /*
-    eliminarTurno(idTurno){
-        return TurnoModel.findOneAndDelete({ idTurno: Number(idTurno) }).exec()
-    }
-*/
+
     obtenerTurnosEntreFechas(nombreUsuario, desde, hasta) {
-        return PacienteModel.findOne({ usuario: nombreUsuario })
-            .then(paciente => {
-                if (!paciente) return []
-                return this.model.find({
-                    paciente: paciente._id,
-                    fechaHora: { $gte: desde, $lte: hasta }
-                })
-            })
+        return this.model.find({
+            $or: [
+                { "paciente.usuario": nombreUsuario },
+                { "medico.usuario": nombreUsuario }
+            ],
+            fechaHoraInicio: { $gte: desde, $lte: hasta },
+            estado: { $in: [EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO] },
+            recordatorioEnviado: false
+        })
+    }
+
+    marcarRecordatorioEnviado(idTurno) {
+        return this.model.findOneAndUpdate(
+          { _id: idTurno, recordatorioEnviado: false },
+          { $set: { recordatorioEnviado: true } },
+          { returnDocument: 'after' }
+        )
     }
 
     static instance() {

@@ -92,7 +92,8 @@ export class DisponibilidadesService {
                 throw new DisponibilidadNotFoundError(id)
                 }
 
-            return this.toDTO(eliminada)
+                return this.medicosRepository.eliminarDisponibilidad(eliminada.medicoId, eliminada._id)
+                    .then(() => this.toDTO(eliminada))
             })
     }
 

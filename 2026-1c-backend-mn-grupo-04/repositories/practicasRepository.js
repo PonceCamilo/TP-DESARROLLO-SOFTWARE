@@ -1,7 +1,7 @@
 
 import {PracticaModel} from "../schemas/practicaSchema.js"
 
-export class ServiciosRepository {
+export class PracticasRepository {
 
     constructor() {
 
@@ -33,6 +33,9 @@ export class ServiciosRepository {
         return this.model.findByIdAndUpdate(idPractica, {eliminado: true}, { returnDocument: 'after' })
     }
 
+    obtenerPracticaPorId(idPractica) {
+        return this.model.findById(idPractica);
+    }
 
     static instance() {
 
