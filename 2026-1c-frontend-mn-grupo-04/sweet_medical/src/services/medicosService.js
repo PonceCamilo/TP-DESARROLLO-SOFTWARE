@@ -18,6 +18,15 @@ const medicosService = {
                 throw error;
             });
     },
+
+    obtenerMedicoPorId: (idMedico) => {
+        return api.get(`/medicos/${idMedico}`)
+            .then(response => response.data)
+            .catch(error => {
+                console.error('Error obteniendo medico:', error);
+                throw error;
+            });
+    },
 }
 
 export default medicosService;
