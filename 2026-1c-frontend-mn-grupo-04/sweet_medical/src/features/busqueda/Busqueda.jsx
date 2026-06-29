@@ -11,9 +11,9 @@ import Turno from '../../components/turno/Turno.jsx'
 import ListaTurnos from "../../components/ListaTurnos/ListaTurnos.jsx";
 import Paginacion from '../../components/paginacion/Paginacion.jsx';
 import { PageMeta } from '../../components/metadata/PageMeta.jsx'
+import { usePreseleccion } from "../../context/PreseleccionContext";
 
-const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
-  const [turnos, setTurnos] = useState([]);
+const Busqueda = () => {
   const [practicas, setPracticas] = useState([]);
   const [medicos, setMedicos] = useState([]);
   const [sedes, setSedes] = useState([]);
@@ -22,9 +22,8 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
   const [error, setError] = useState(null);
   const [paginaActual, setPaginaActual] = useState(1);
   const [totalPaginas, setTotalPaginas] = useState(1);
-  const [totalTurnos, setTotalTurnos] = useState(0);
-  const [idSeleccionados, setIdSeleccionados] = useState([]);
   const [errorPractica, setErrorPractica] = useState(false);
+  const { agregarAPreseleccion, estaPreseleccionado } = usePreseleccion();
 
   const [filtros, setFiltros] = useState({
       sede: '',
@@ -71,17 +70,14 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
       turnosService.obtenerTurnosDisponibles(filtrosConFecha, paginaBusqueda)
           .then(res => {
               const data = (res.data || []);
-              setTurnos(data);
               setTurnosFiltrados(data);
               setTotalPaginas(res.totalPages || 1);
-              setTotalTurnos(res.total || 0);
 
               if (paginaActual !== paginaBusqueda) {
                   setPaginaActual(paginaBusqueda);
               }
           })
           .catch(err => {
-              setTurnos([]);
               setTurnosFiltrados([]);
               console.error('Error cargando turnos:', err);
               setError(err.response?.data?.error || 'Error cargando turnos');
@@ -96,8 +92,6 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
       setError(null);
       setErrorPractica(false);
   };
-
-  const estaPreseleccionado = (id) => idSeleccionados.some(idTurno => idTurno === id);
 
   const handleSubmit = (e) => {
       e.preventDefault();
@@ -181,7 +175,6 @@ const Busqueda = ({ agregarAPreseleccion, preseleccion }) => {
                         className={`btn-preseleccionar ${preseleccionado ? 'btn-quitar' : ''}`}
                         onClick={() => {
                           agregarAPreseleccion(turno);
-                          setIdSeleccionados(prev => [...prev, turno.idTurno]);
                         }}
                         disabled={preseleccionado}
                         aria-label={preseleccionado ? `Turno del ${turno.fechaHoraInicio} preseleccionado` : `Preseleccionar turno del ${turno.fechaHoraInicio}`}
