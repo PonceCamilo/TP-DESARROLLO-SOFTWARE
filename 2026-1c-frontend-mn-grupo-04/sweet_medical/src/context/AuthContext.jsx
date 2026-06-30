@@ -11,15 +11,8 @@ export const AuthProvider = ({ children }) => {
 
     // Verificamos la sesión inicial cuando la app arranca o se recarga (F5)
     useEffect(() => {
-        obtenerUsuario()
-            .then((data) => {
-                setUsuario(data);
-                setCargando(false);
-            })
-            .catch(() => {
-                setUsuario(null);
-                setCargando(false);
-            });
+        setUsuario(obtenerUsuario());
+        setCargando(false);
     }, []);
 
     const construirUsuarioCompleto = (usuarioBack, perfil) => {
