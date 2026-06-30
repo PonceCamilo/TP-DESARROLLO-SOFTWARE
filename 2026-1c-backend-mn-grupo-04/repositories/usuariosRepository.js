@@ -23,7 +23,9 @@ export class UsuariosRepository {
         return this.model.findOne({ nombreUsuario })
             .then(usuario => {
                 if (!usuario) return []
-                return usuario.notificaciones.filter(n => !n.leida)
+                return usuario.notificaciones
+                    .filter(n => !n.leida)
+                    .sort((a, b) => b.createdAt - a.createdAt)
             })
     }
 
@@ -31,7 +33,9 @@ export class UsuariosRepository {
         return this.model.findOne({ nombreUsuario })
             .then(usuario => {
                 if (!usuario) return []
-                return usuario.notificaciones.filter(n => n.leida)
+                return usuario.notificaciones
+                    .filter(n => n.leida)
+                    .sort((a, b) => b.createdAt - a.createdAt)
             })
     }
 
@@ -52,9 +56,9 @@ export class UsuariosRepository {
 
     eliminarUsuario(id) {
         return this.model.findByIdAndUpdate(
-          id,
-          { eliminado: true },
-          { returnDocument: 'after' }
+            id,
+            { eliminado: true },
+            { returnDocument: 'after' }
         )
     }
 
