@@ -15,7 +15,7 @@ export class TurnosController {
         const { page: _p, limit: _l, ...query} = req.query;
         this.turnosValidator.validarFiltrosTurnos(query);
 
-        return this.turnosService.obtenerTurnos(query, page, limit).then(turnos => {
+        return this.turnosService.obtenerTurnos(query, page, limit, req.usuario).then(turnos => {
             return res.status(200).json(turnos)
         }).catch(next)
     }
@@ -36,22 +36,17 @@ export class TurnosController {
         })
     }
 
-    reservarTurno(req, res) {
-        this.turnosValidator.validarExistenciaTurno(req.params.id)
-
-        return this.turnosService.reservarTurno(req.params.id, req.body.paciente, req.body.costo).then(turno => {
-            return res.status(200).json(turno)
-        })
+    modificarEstadoTurno(req, res, next) {
+        return this.turnosService.modificarEstadoTurno(req.params.id, req.body, req.usuario)  // req.user → req.usuario
+            .then(turno => res.status(200).json(turno))
+            .catch(next);
     }
 
-    modificarEstadoTurno(req, res) {
-
-        this.turnosValidator.validarExistenciaEstadoTurno(req.body.estado)
-        //this.turnosValidator.validarExistenciaTurno(req.params.id)
-
-        return this.turnosService.modificarEstadoTurno(req.params.id, req.body,req.user).then(turno => {
-            return res.status(200).json(turno)
-        })
+    reprogramarTurno(req, res) {
+        const { disponibilidadId, fecha } = req.body;
+        this.turnosService.reprogramar(req.params.id, disponibilidadId, fecha)
+            .then(turno => res.json(turno))
+            .catch(err => res.status(400).json({ mensaje: err.message }));
     }
 
     obtenerTurnosPorIdMedico(req, res) {
