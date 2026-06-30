@@ -22,4 +22,8 @@ export class UsuariosController {
         return this._instance;
     }
 
+    obtenerUsuarioActual(req, res) {
+        res.json(req.user);
+    }
+
 }
