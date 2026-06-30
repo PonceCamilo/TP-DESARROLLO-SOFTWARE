@@ -3,19 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { FaTrash, FaCalendarCheck, FaArrowLeft } from 'react-icons/fa';
 import './Preseleccion.css';
 import turnosService from '../../services/turnosService.js';
+import { usePreseleccion } from "../../context/PreseleccionContext";
 import {useAuth} from "../../context/AuthContext";
 
-/*
-const coberturaLabel = {
-  total: { texto: 'Cubierto', clase: 'cobertura-total' },
-  parcial: { texto: 'Parcial', clase: 'cobertura-parcial' },
-  'no cubierta': { texto: 'No cubierto', clase: 'cobertura-no' },
-};
-*/
-const Preseleccion = ({ preseleccion, quitarDePreseleccion, limpiarPreseleccion }) => {
+
+const Preseleccion = () => {
   const navigate = useNavigate();
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState(null);
+  const { preseleccion, limpiarPreseleccion, quitarDePreseleccion } = usePreseleccion();
   const { usuario } = useAuth();
 
   const total = preseleccion.reduce((acc, t) => acc + t.costo, 0);
