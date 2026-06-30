@@ -61,10 +61,10 @@ export class Agenda {
 
                     fechaConHoraFin.setMinutes(fechaConHoraFin.getMinutes() + duracion)
 
-                    const { _id, matricula, nombre, usuario, practicas, especialidad } = medico
+                    const { id, matricula, nombre, usuario, practicas, especialidad } = medico
 
                     const nuevoTurno = {
-                        medico: { _id, matricula, nombre, usuario, practicas, especialidad },
+                        medico: {  _id: id, matricula, nombre, usuario, practicas, especialidad },
                         fechaHoraInicio: fechaConHoraArg.toISOString(),
                         fechaHoraFin: fechaConHoraFin.toISOString(),
                         sede: { nombre: sede.nombre, direccion: sede.direccion },
