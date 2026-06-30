@@ -6,7 +6,6 @@ const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
     const [usuario, setUsuario] = useState(obtenerUsuario());
-    const [notificaciones, setNotificaciones] = useState([]);
 
     // Fusiona usuario (id, nombreUsuario, tipoUsuario) + perfil (nombre, dni/matricula, etc.)
     // en un solo objeto, para minimizar roturas en componentes que esperaban la forma del mock.
@@ -41,17 +40,6 @@ export const AuthProvider = ({ children }) => {
     const logout = () => {
         cerrarSesion();
         setUsuario(null);
-        setNotificaciones([]);
-    };
-
-    const marcarNotificacionComoLeida = (id) => {
-        setNotificaciones(prev => prev.map(n => n.id === id ? { ...n, leida: true } : n));
-        // TODO: Hacer integracion con el back
-    };
-
-    const marcarTodasComoLeidas = () => {
-        setNotificaciones(prev => prev.map(n => ({ ...n, leida: true })));
-        // TODO: Hacer integracion con el back
     };
 
     const valor = {
@@ -59,9 +47,6 @@ export const AuthProvider = ({ children }) => {
         login,
         registrar,
         logout,
-        notificaciones,
-        marcarNotificacionComoLeida,
-        marcarTodasComoLeidas
     };
 
     return (
