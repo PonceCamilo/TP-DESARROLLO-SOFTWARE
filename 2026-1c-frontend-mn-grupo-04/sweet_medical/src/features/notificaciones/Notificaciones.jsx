@@ -1,11 +1,11 @@
 import React from 'react';
-import { FaBell, FaCheckDouble } from 'react-icons/fa';
-import { useAuth } from '../../context/AuthContext';
+import { FaBell, FaCheckDouble, FaCheck } from 'react-icons/fa';
+import { useNotificaciones } from '../../context/NotificacionesContext';
 import './Notificaciones.css';
 
 export default function Notificaciones() {
 
-    const { notificaciones, marcarTodasComoLeidas, marcarNotificacionComoLeida } = useAuth();
+    const { notificaciones, marcarTodasComoLeidas, marcarNotificacionComoLeida } = useNotificaciones();
 
     const hayNoLeidas = notificaciones.some(n => !n.leida);
 
@@ -17,7 +17,7 @@ export default function Notificaciones() {
             </header>
 
             <div className="notificaciones-actions">
-                <button 
+                <button
                     onClick={marcarTodasComoLeidas}
                     disabled={!hayNoLeidas}
                     className="btn-marcar-leidas"
@@ -27,19 +27,26 @@ export default function Notificaciones() {
             </div>
             <div className="notificaciones-list">
                 {notificaciones.map(notificacion => (
-                    <div 
-                        key={notificacion.id} 
+                    <div
+                        key={notificacion.id}
                         className={`notificacion-item ${!notificacion.leida ? 'no-leida' : ''}`}
-                        onClick={() => marcarNotificacionComoLeida(notificacion.id)} // Marcamos de a una al hacer clic
                     >
                         <div className="notificacion-icon">
                             <FaBell />
                         </div>
                         <div className="notificacion-body">
-                            <p className="notificacion-texto">{notificacion.texto}</p>
+                            <p className="notificacion-texto">{notificacion.mensaje}</p>
                             <span className="notificacion-fecha">{new Date(notificacion.fecha).toLocaleDateString('es-AR')}</span>
                         </div>
-                        {!notificacion.leida && <div className="punto-no-leido" title="No leído"></div>}
+                        {!notificacion.leida && (
+                            <button
+                                className="btn-marcar-una-leida"
+                                title="Marcar como leída"
+                                onClick={() => marcarNotificacionComoLeida(notificacion.id)}
+                            >
+                                <FaCheck /> Marcar como leída
+                            </button>
+                        )}
                     </div>
                 ))}
             </div>
