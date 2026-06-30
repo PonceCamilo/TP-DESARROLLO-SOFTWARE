@@ -9,27 +9,27 @@ const turnosService = {
    * Obtener turnos disponibles con filtros opcionales
    */
   obtenerTurnosDisponibles: (filtros = {}, page = 1) => {
-      return obtenerUsuario().then(usuario => {
-          if (usuario?.tipoUsuario !== "PACIENTE") throw new Error("Para buscar turnos disponibles debe logearse como paciente");
+      const usuario = obtenerUsuario();
+      if (usuario?.tipoUsuario !== "PACIENTE") throw new Error("Para buscar turnos disponibles debe logearse como paciente");
 
-          const params = new URLSearchParams();
-          params.append('page', page);
-          params.append('limit', 5);
-          params.append('estado', 'DISPONIBLE');
+      const params = new URLSearchParams();
+      params.append('page', page);
+      params.append('limit', 5);
+      params.append('estado', 'DISPONIBLE');
 
-          Object.keys(filtros).forEach(key => {
-              if (filtros[key]) params.append(key, filtros[key]);
-          });
-
-          return api.get('/turnos', { params }).then(r => r.data);
+      Object.keys(filtros).forEach(key => {
+          if (filtros[key]) params.append(key, filtros[key]);
       });
+
+      return api.get('/turnos', { params }).then(r => r.data);
   },
 
   /**
    * Obtener los turnos RESERVADOS del paciente logueado ("Mis Turnos")
    */
   obtenerMisTurnos: (page = 1, limit = 5) => {
-      return obtenerUsuario().then(usuario => {
+      try {
+          const usuario = obtenerUsuario();
           if (usuario?.tipoUsuario !== "PACIENTE") throw new Error("Debe logearse como paciente para ver sus turnos");
 
           const params = new URLSearchParams();
@@ -38,11 +38,16 @@ const turnosService = {
           params.append('estado', 'RESERVADO');
           params.append('paciente', usuario.idPerfil);
 
-          return api.get('/turnos', { params }).then(r => r.data);
-      }).catch(error => {
+          return api.get('/turnos', { params })
+              .then(r => r.data)
+              .catch(error => {
+                  console.error('Error obteniendo mis turnos:', error);
+                  throw error;
+              });
+      } catch (error) {
           console.error('Error obteniendo mis turnos:', error);
           throw error;
-      });
+      }
   },
 
   /**
