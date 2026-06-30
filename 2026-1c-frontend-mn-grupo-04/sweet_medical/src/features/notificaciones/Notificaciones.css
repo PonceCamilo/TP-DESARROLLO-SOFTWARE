@@ -74,6 +74,18 @@
     border-left: 4px solid var(--primary-red);
 }
 
+.notificacion-body {
+    flex: 1;
+}
+
+.notificacion-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.4rem;
+}
+
 .notificacion-icon {
     font-size: 1.2rem;
     color: var(--primary-red);
@@ -91,12 +103,24 @@
     color: var(--text-gray);
 }
 
-.punto-no-leido {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    width: 10px;
-    height: 10px;
+.btn-marcar-una-leida {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+    padding: 0.5rem 0.9rem;
+    background-color: white;
+    color: var(--primary-red);
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid var(--primary-red);
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+}
+
+.btn-marcar-una-leida:hover {
     background-color: var(--primary-red);
-    border-radius: 50%;
+    color: white;
 }
