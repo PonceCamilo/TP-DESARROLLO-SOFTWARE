@@ -14,6 +14,7 @@ export class NotificacionesService {
             remitente: notificacion.remitente,
             mensaje: notificacion.mensaje,
             leida: notificacion.leida,
+            fecha: notificacion.createdAt,
         }
     }
 
