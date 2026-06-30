@@ -41,7 +41,7 @@ export class TurnosRepository {
         }
 
         if (practicaId) {
-            query['practica._id'] = new mongoose.Types.ObjectId(practicaId);
+            query['medico.practicas._id'] = new mongoose.Types.ObjectId(practicaId);
         }
 
         if (sede) {
