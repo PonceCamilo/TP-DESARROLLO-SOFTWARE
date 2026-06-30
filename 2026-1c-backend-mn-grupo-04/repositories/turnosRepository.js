@@ -24,6 +24,7 @@ export class TurnosRepository {
         } = filtros;
 
         const query = { ...filtroRestantes };
+
         if (rangoFechaDesde || rangoFechaHasta) {
             query.fechaHoraInicio = {};
 
@@ -44,16 +45,13 @@ export class TurnosRepository {
             query['medico.practicas._id'] = new mongoose.Types.ObjectId(practicaId);
         }
 
-        if (sede) {
-            query['sede.nombre'] = sede;
-        }
-
-        if (paciente) {
-            query['paciente._id'] = paciente;
-        }
+        //if (medico) query['medico._id'] = new mongoose.Types.ObjectId(medico);
+        //if (practicaId) query['practica._id'] = new mongoose.Types.ObjectId(practicaId);
+        if (sede) query['sede.nombre'] = sede;
+        if (paciente) query['paciente._id'] = new mongoose.Types.ObjectId(paciente);
 
         return Promise.all([
-            this.model.find(query).skip(skip).limit(limit).lean(),
+            this.model.find(query).sort({ fechaHoraInicio: 1 }).skip(skip).limit(limit).lean(),
             this.model.countDocuments(query)
         ]).then(([data, total]) => ({
             data,

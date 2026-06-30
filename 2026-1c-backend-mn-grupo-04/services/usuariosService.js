@@ -20,6 +20,9 @@ export class UsuariosService {
         }
     }
 
+    obtenerPorId(id) {
+        return this.usuariosRepository.obtenerPorId(id);
+    }
 
     crearUsuario(data) {
 
