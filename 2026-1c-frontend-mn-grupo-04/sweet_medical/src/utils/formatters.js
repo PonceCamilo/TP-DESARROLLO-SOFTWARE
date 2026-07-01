@@ -1,6 +1,3 @@
-// Helpers de formateo de fecha/hora en es-AR.
-// Antes estaban copiados (con leves variantes) en Home, HomeMedico, Historial,
-// HistorialMedico, HistorialPacientes, MisTurnosMedico y Notificaciones.
 
 export const formatearFecha = (fechaHoraStr, fallback = 'Fecha pendiente') => {
     if (!fechaHoraStr) return fallback;
@@ -16,7 +13,6 @@ export const formatearHora = (fechaHoraStr, fallback = 'Hora pendiente') => {
     });
 };
 
-// Variante usada en Home/HomeMedico: "LUN 10 JUN"
 export const formatearFechaCorta = (fechaHoraStr, fallback = '') => {
     if (!fechaHoraStr) return fallback;
     return new Date(fechaHoraStr).toLocaleDateString('es-AR', {

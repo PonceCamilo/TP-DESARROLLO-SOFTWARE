@@ -1,13 +1,7 @@
 import React, { useState } from 'react';
 import Modal from '../modal/Modal.jsx';
 
-/**
- * Modal de "cancelar turno" con motivo obligatorio.
- * Este bloque estaba copiado y pegado (casi) idéntico en
- * MisTurnos.jsx (vista paciente) y MisTurnosMedico.jsx (vista médico).
- * Ahora vive en un solo lugar y cada feature solo decide el texto
- * y qué hacer con el motivo al confirmar.
- */
+
 export default function ModalCancelarTurno({
     titulo = 'Cancelar Turno',
     mensaje,

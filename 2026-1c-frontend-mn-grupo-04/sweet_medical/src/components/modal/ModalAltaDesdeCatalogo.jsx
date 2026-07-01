@@ -2,19 +2,7 @@ import React, { useState } from 'react';
 import { FaPlus } from 'react-icons/fa';
 import Modal from './Modal.jsx';
 
-/**
- * Modal genérico para "elegir un ítem de un catálogo y confirmar el alta".
- * Antes este mismo patrón (select + botón "Confirmar alta") estaba
- * triplicado: ModalAltaEspecialidad y ModalAltaPractica en
- * ServiciosMedico.jsx eran literalmente el mismo componente copiado y
- * pegado, y SedesMedico.jsx reimplementaba una tercera versión para
- * agregar sedes.
- *
- * `opciones` es un array de objetos con `id` (usado como value/key).
- * `renderOpcion` decide cómo se muestra cada opción en el <select>
- * (por default el nombre; SedesMedico lo usa para mostrar
- * "nombre — dirección").
- */
+
 export default function ModalAltaDesdeCatalogo({
     titulo,
     descripcion,
