@@ -1,8 +1,8 @@
-import { PlanesService } from "../services/planesService.js"
-import { PlanNotFoundError, PlanCoberturaNotFoundError, PlanDuplicadaError, CoberturaDuplicadaError } from "../errors/planesErrors.js"
-import { PracticaNotFoundError } from "../errors/serviciosErrors.js"
+import { PlanesService } from "../../services/planesService.js"
+import { PlanNotFoundError, PlanCoberturaNotFoundError, PlanDuplicadaError, CoberturaDuplicadaError } from "../../errors/planesErrors.js"
+import { PracticaNotFoundError } from "../../errors/serviciosErrors.js"
 
-jest.mock("../repositories/planesRepository.js")
+jest.mock("../../repositories/planesRepository.js")
 
 describe("PlanesService", () => {
 

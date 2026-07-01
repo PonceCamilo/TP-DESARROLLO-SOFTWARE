@@ -1,7 +1,7 @@
-import { NotificacionesService } from "../services/notificacionesService.js"
-import { NotificacionNotFoundError } from "../errors/notificacionesErrors.js"
+import { NotificacionesService } from "../../services/notificacionesService.js"
+import { NotificacionNotFoundError } from "../../errors/notificacionesErrors.js"
 
-jest.mock("../repositories/usuariosRepository.js")
+jest.mock("../../repositories/usuariosRepository.js")
 
 describe("NotificacionesService", () => {
 
@@ -167,7 +167,7 @@ describe("NotificacionesService", () => {
 
     it("Genera mensaje de cambio de turno solo con fechaHora", () => {
         const result = notificacionesService.generarMensajeCambioTurno({
-            fechaHora: "2026-06-01T10:00:00"
+            fechaHoraInicio: "2026-06-01T10:00:00"
         })
         expect(result).toBe("Estimado paciente, el médico desea cambiar la fecha y horario a 2026-06-01T10:00:00")
     })
@@ -175,7 +175,7 @@ describe("NotificacionesService", () => {
 
     it("Genera mensaje de cancelación de turno", () => {
         const turno = {
-            fechaHora: "2026-06-01T10:00:00",
+            fechaHoraInicio: "2026-06-01T10:00:00",
             medico: {nombre: "House"},
             sede: {nombre: "Sede Centro"}
         }
