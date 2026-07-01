@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getTurnosDisponibles } from '../../mockdata/turnosData';
+import turnosService from '../../services/turnosService.js';
 import { FaTimes, FaExchangeAlt } from 'react-icons/fa';
 import Modal from '../../components/modal/Modal.jsx';
 import ModalCancelarTurno from '../../components/turno/ModalCancelarTurno.jsx';
@@ -18,6 +18,8 @@ export default function MisTurnos() {
     const [nuevaFecha, setNuevaFecha] = useState('');
     const [horariosDisponibles, setHorariosDisponibles] = useState([]);
     const [horarioSeleccionado, setHorarioSeleccionado] = useState('');
+    const [turnosDisponibles, setTurnosDisponibles] = useState([]);
+    const [cargandoDisponibles, setCargandoDisponibles] = useState(false);
 
     const [turnoACancelar, setTurnoACancelar] = useState(null);
 
@@ -27,44 +29,66 @@ export default function MisTurnos() {
         setNuevaFecha(fecha);
         setHorarioSeleccionado('');
 
-
         if (fecha) {
-            setHorariosDisponibles(['09:00', '09:30', '11:00', '11:30', '14:00']);
+            const slotsDelDia = turnosDisponibles.filter(t => {
+                const dateObj = new Date(t.fechaHoraInicio);
+                const yyyy = dateObj.getFullYear();
+                const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const dd = String(dateObj.getDate()).padStart(2, '0');
+                const slotDateStr = `${yyyy}-${mm}-${dd}`;
+                return slotDateStr === fecha;
+            });
+
+            const horariosMapped = slotsDelDia.map(t => {
+                const dateObj = new Date(t.fechaHoraInicio);
+                const horaStr = dateObj.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h24' });
+                return {
+                    id: t.idTurno || t._id,
+                    label: horaStr
+                };
+            }).sort((a, b) => a.label.localeCompare(b.label));
+
+            setHorariosDisponibles(horariosMapped);
         } else {
             setHorariosDisponibles([]);
         }
     };
 
-    useEffect(() => {
+    const cargarTurnos = () => {
         setCargando(true);
-        let isMounted = true;
-
-        getTurnosDisponibles()
+        turnosService.obtenerTurnosPaciente()
             .then(todosLosTurnos => {
-                if (isMounted) {
-                    const turnosMokeados = todosLosTurnos.map((t, idx) => ({
+                const turnosMapeados = todosLosTurnos.map(t => {
+                    const dateObj = t.fechaHoraInicio ? new Date(t.fechaHoraInicio) : null;
+                    const fechaStr = dateObj ? dateObj.toISOString().split('T')[0] : '';
+                    const horaStr = dateObj ? dateObj.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h24' }) : '';
+                    const esp = typeof t.especialidad === 'object' ? t.especialidad?.nombre : t.especialidad;
+                    const sedeStr = typeof t.sede === 'object' ? t.sede?.nombre : t.sede;
+                    return {
                         ...t,
-                        id: t.id || `t-${idx}`,
-                        estadoReal: idx % 3 === 0 ? 'RESERVADO' : idx % 3 === 1 ? 'REALIZADO' : 'CANCELADO',
-                        motivoCancelacion: idx % 3 === 2 ? 'Superposición con otra actividad laboral.' : ''
-                    }));
-                    setTurnos(turnosMokeados);
-                    setCargando(false);
-                }
+                        id: t.idTurno || t._id,
+                        estadoReal: t.estado,
+                        fecha: fechaStr,
+                        hora: horaStr,
+                        especialidad: esp,
+                        sede: sedeStr,
+                        motivoCancelacion: t.motivoCancelacion || t.motivo || ''
+                    };
+                });
+                setTurnos(turnosMapeados);
+                setCargando(false);
             })
             .catch(error => {
                 console.error("Error al cargar los turnos:", error);
-                if (isMounted) {
-                    setCargando(false);
-                }
+                setCargando(false);
             });
+    };
 
-        return () => {
-            isMounted = false;
-        };
+    useEffect(() => {
+        cargarTurnos();
     }, []);
 
-    const turnosFiltrados = turnos.filter(turno => turno.estadoReal === 'RESERVADO');
+    const turnosFiltrados = turnos.filter(turno => turno.estadoReal === 'RESERVADO' || turno.estadoReal === 'CONFIRMADO');
 
 
     const abrirModalReprogramar = (turno) => {
@@ -72,6 +96,23 @@ export default function MisTurnos() {
         setNuevaFecha('');
         setHorarioSeleccionado('');
         setHorariosDisponibles([]);
+        setTurnosDisponibles([]);
+
+        const doctorId = turno.medico?._id || turno.medico;
+        if (doctorId) {
+            setCargandoDisponibles(true);
+            turnosService.obtenerTodosLosDisponiblesDeMedico(doctorId)
+                .then(slots => {
+                    setTurnosDisponibles(slots);
+                })
+                .catch(err => {
+                    console.error("Error al cargar turnos disponibles:", err);
+                    alert("No se pudieron cargar los horarios disponibles del médico.");
+                })
+                .finally(() => {
+                    setCargandoDisponibles(false);
+                });
+        }
     };
 
     const confirmarReprogramacion = () => {
@@ -79,9 +120,19 @@ export default function MisTurnos() {
             alert("Por favor selecciona una fecha y un horario.");
             return;
         }
-        console.log("Reprogramando turno ", turnoAReprogramar.id, " para el ", nuevaFecha, " a las ", horarioSeleccionado);
-        setTurnos(turnos.map(t => t.id === turnoAReprogramar.id ? { ...t, fecha: nuevaFecha, hora: horarioSeleccionado } : t));
-        setTurnoAReprogramar(null);
+
+        const idActual = turnoAReprogramar.id;
+        const idNuevo = horarioSeleccionado;
+
+        turnosService.reprogramarTurno(idActual, idNuevo)
+            .then(() => {
+                cargarTurnos();
+                setTurnoAReprogramar(null);
+            })
+            .catch(error => {
+                console.error("Error al reprogramar el turno:", error);
+                alert("No se pudo reprogramar el turno. Inténtelo de nuevo.");
+            });
     };
 
 
@@ -90,9 +141,17 @@ export default function MisTurnos() {
     };
 
     const confirmarCancelacion = (motivo) => {
-        console.log("Cancelando turno ", turnoACancelar.id, " \nMotivo: ", motivo);
-        setTurnos(turnos.map(t => t.id === turnoACancelar.id ? { ...t, estadoReal: 'CANCELADO', motivoCancelacion: motivo } : t));
-        setTurnoACancelar(null);
+        if (!turnoACancelar) return;
+        const id = turnoACancelar.id;
+        turnosService.cancelarTurnoConMotivo(id, motivo)
+            .then(() => {
+                cargarTurnos();
+                setTurnoACancelar(null);
+            })
+            .catch(error => {
+                console.error("Error al cancelar turno:", error);
+                alert("No se pudo cancelar el turno. Inténtelo de nuevo.");
+            });
     };
 
     const esCancelable = (turno) => {
@@ -171,11 +230,19 @@ export default function MisTurnos() {
                     </div>
 
 
+                    {cargandoDisponibles && (
+                        <p className="texto-secundario" style={{ marginTop: '1rem' }}>Cargando horarios disponibles...</p>
+                    )}
+
+                    {nuevaFecha && !cargandoDisponibles && horariosDisponibles.length === 0 && (
+                        <p className="texto-secundario text-danger" style={{ marginTop: '1rem' }}>No hay horarios disponibles para esta fecha.</p>
+                    )}
+
                     {horariosDisponibles.length > 0 && (
                         <div className="form-group">
                             <label>2. Elige un horario disponible</label>
                             <SelectorHorarios
-                                opciones={horariosDisponibles.map(hora => ({ id: hora, label: hora }))}
+                                opciones={horariosDisponibles}
                                 seleccionado={horarioSeleccionado}
                                 onSeleccionar={setHorarioSeleccionado}
                             />

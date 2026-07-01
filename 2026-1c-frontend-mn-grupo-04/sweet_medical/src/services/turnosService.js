@@ -28,6 +28,25 @@ const turnosService = {
             });
     },
 
+    obtenerTurnosPaciente: (page = 1) => {
+        const usuario = obtenerUsuario();
+        if (!usuario || usuario.tipoUsuario !== 'PACIENTE')
+            throw new Error('Para ver sus turnos debe logearse como paciente');
+
+        const params = new URLSearchParams();
+        params.append('page', page);
+        params.append('limit', 100);
+
+        return api.get('/turnos', { params })
+            .then(response => {
+                return response.data?.data ?? response.data ?? [];
+            })
+            .catch(error => {
+                console.error('Error obteniendo turnos del paciente:', error);
+                throw error;
+            });
+    },
+
 
     obtenerTurnoPorId: (id) => {
         return api.get(`/turnos/${id}`)
@@ -157,6 +176,15 @@ const turnosService = {
             .then(response => response.data)
             .catch(error => {
                 console.error('Error al sugerir reprogramación:', error);
+                throw error;
+            });
+    },
+
+    reprogramarTurno: (idActual, idNuevo) => {
+        return api.patch(`/turnos/${idActual}`, { nuevoTurnoId: idNuevo })
+            .then(response => response.data)
+            .catch(error => {
+                console.error(`Error reprogramando turno ${idActual} con el nuevo turno ${idNuevo}:`, error);
                 throw error;
             });
     },
