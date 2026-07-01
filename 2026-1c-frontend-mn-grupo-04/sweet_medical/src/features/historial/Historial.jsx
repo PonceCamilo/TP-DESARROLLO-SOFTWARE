@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../utils/api';
-import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUserMd } from 'react-icons/fa';
+import { formatearFecha, formatearHora } from '../../utils/formatters';
+import Turno from '../../components/turno/Turno.jsx';
+import TurnoSkeleton from '../../components/turno/TurnoSkeleton.jsx';
+import ListaTurnos from '../../components/ListaTurnos/ListaTurnos.jsx';
+import PageHeader from '../../components/pageHeader/PageHeader.jsx';
 import './Historial.css';
 import '../misTurnos/MisTurnos.css';
 
@@ -25,12 +29,8 @@ export default function Historial() {
                         medico: t.medico,
                         especialidad: t.especialidad?.nombre || t.especialidad || 'General',
                         practica: t.practica?.nombre || t.practica || 'Consulta',
-                        fecha: t.fechaHoraInicio ? new Date(t.fechaHoraInicio).toLocaleDateString('es-AR', {
-                            day: '2-digit', month: '2-digit', year: 'numeric'
-                        }) : 'Fecha pendiente',
-                        hora: t.fechaHoraInicio ? new Date(t.fechaHoraInicio).toLocaleTimeString('es-AR', {
-                            hour: '2-digit', minute: '2-digit'
-                        }) : 'Hora pendiente',
+                        fecha: formatearFecha(t.fechaHoraInicio),
+                        hora: formatearHora(t.fechaHoraInicio),
                         sede: t.sede?.nombre || 'Sede Central',
                         estadoReal: t.estado,
                         motivoCancelacion: t.historialEstados?.find(h => h.estado === 'CANCELADO')?.motivo || ''
@@ -57,10 +57,11 @@ export default function Historial() {
 
     return (
         <div className="historial-container">
-            <header className="historial-header">
-                <h2>Historial de Actividad</h2>
-                <p>Consulte sus citas médicas pasadas y los turnos que fueron cancelados.</p>
-            </header>
+            <PageHeader
+                className="historial-header"
+                titulo="Historial de Actividad"
+                subtitulo="Consulte sus citas médicas pasadas y los turnos que fueron cancelados."
+            />
 
             <div className="tabs-container">
                 <button
@@ -78,42 +79,28 @@ export default function Historial() {
                 <div className={`tab-indicator-historial ${pantallaActiva}`} />
             </div>
 
-            <div className="turnos-list">
-                {cargando ? (
-                    Array(3).fill(0).map((_, idx) => (
-                        <div key={idx} className="turno-card skeleton">
-                            <div className="skeleton-line title"></div>
-                            <div className="skeleton-line body"></div>
-                        </div>
-                    ))
-                ) : turnosFiltrados.length === 0 ? (
-                    <div className="no-turnos">No se encontraron turnos en esta categoría.</div>
-                ) : (
-                    turnosFiltrados.map(turno => (
-                        <div key={turno.id} className={`turno-card status-${turno.estadoReal.toLowerCase()}`}>
-                            <div className="turno-card-body">
-                                <div className="doctor-info">
-                                    <FaUserMd className="icon-md" />
-                                    <div>
-                                        <h3>{turno.medico?.nombre || 'Médico de Cartilla'}</h3>
-                                        <span className="insignia-especialidad">{turno.especialidad || 'General'}</span>
-                                    </div>
-                                </div>
-                                <div className="detalles-turno">
-                                    <p><FaCalendarAlt /> {turno.fecha || 'Fecha pendiente'}</p>
-                                    <p><FaClock /> {turno.hora || 'Hora pendiente'} hs</p>
-                                    <p><FaMapMarkerAlt /> {turno.sede || 'Sede Central'}</p>
-                                </div>
-                                {turno.estadoReal === 'CANCELADO' && turno.motivoCancelacion && (
-                                    <div className="motivo-cancelacion-box">
-                                        <strong>Motivo:</strong> {turno.motivoCancelacion}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    ))
-                )}
-            </div>
+            {cargando ? (
+                <div className="turnos-list">
+                    <TurnoSkeleton count={3} />
+                </div>
+            ) : turnosFiltrados.length === 0 ? (
+                <div className="no-turnos">No se encontraron turnos en esta categoría.</div>
+            ) : (
+                <ListaTurnos>
+                    {turnosFiltrados.map(turno => (
+                        <Turno
+                            key={turno.id}
+                            turno={turno}
+                            estado={turno.estadoReal}
+                            showEspecialidad
+                            fecha={turno.fecha}
+                            hora={turno.hora}
+                            sede={turno.sede}
+                            motivoCancelacion={turno.estadoReal === 'CANCELADO' ? turno.motivoCancelacion : ''}
+                        />
+                    ))}
+                </ListaTurnos>
+            )}
         </div>
     );
 }

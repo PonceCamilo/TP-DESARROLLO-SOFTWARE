@@ -1,7 +1,6 @@
 export const ForgotPasswordForm = ({ onBackToLogin }) => {
   const manejarSubmit = (e) => {
     e.preventDefault();
-    // TODO: Hacer funcionalidad en el back y después conectar
   };
 
   return (

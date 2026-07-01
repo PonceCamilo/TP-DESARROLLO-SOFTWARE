@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import sedesService from '../../services/sedesService';
+import PageHeader from '../../components/pageHeader/PageHeader.jsx';
+import MapaSedeSelector from '../../components/mapaSedeSelector/MapaSedeSelector.jsx';
 import './Sedes.css';
 
 export default function Sedes() {
     const [sedes, setSedes] = useState([]);
-    const [sedeSeleccionada, setSedeSeleccionada] = useState(null);
+    const [sedeSeleccionadaId, setSedeSeleccionadaId] = useState(null);
     const [cargando, setCargando] = useState(true);
 
     useEffect(() => {
@@ -14,7 +16,7 @@ export default function Sedes() {
                 if (isMounted) {
                     setSedes(data || []);
                     if (data && data.length > 0) {
-                        setSedeSeleccionada(data[0]);
+                        setSedeSeleccionadaId(data[0].id ?? data[0]._id);
                     }
                     setCargando(false);
                 }
@@ -32,10 +34,7 @@ export default function Sedes() {
         return (
             <div className="sedes-container">
                 <section className="sedes-section">
-                    <header className="sedes-header">
-                        <h3>Nuestras Sedes</h3>
-                        <p>Cargando sedes...</p>
-                    </header>
+                    <PageHeader className="sedes-header" nivel="h3" titulo="Nuestras Sedes" subtitulo="Cargando sedes..." />
                     <div style={{ display: 'flex', justifyContent: 'center', padding: '2rem' }}>
                         <div className="spinner-sedes" style={{ width: '30px', height: '30px', border: '3px solid #ccc', borderTopColor: 'var(--primary-red)', borderRadius: '50%', animation: 'spin-sedes 1s linear infinite' }}></div>
                     </div>
@@ -48,10 +47,12 @@ export default function Sedes() {
         return (
             <div className="sedes-container">
                 <section className="sedes-section">
-                    <header className="sedes-header">
-                        <h3>Nuestras Sedes</h3>
-                        <p>No hay sedes disponibles en este momento.</p>
-                    </header>
+                    <PageHeader
+                        className="sedes-header"
+                        nivel="h3"
+                        titulo="Nuestras Sedes"
+                        subtitulo="No hay sedes disponibles en este momento."
+                    />
                 </section>
             </div>
         );
@@ -60,48 +61,17 @@ export default function Sedes() {
     return (
         <div className="sedes-container">
             <section className="sedes-section">
-                <header className="sedes-header">
-                    <h3>Nuestras Sedes</h3>
-                    <p>Selecciona una sede para ver su ubicación en el mapa.</p>
-                </header>
-                <div className="map-container">
-                    <div className="map-selector">
-                        {sedes.map(sede => {
-                            const isSelected = (sedeSeleccionada?.id || sedeSeleccionada?._id) === (sede.id || sede._id);
-                            return (
-                                <button
-                                    key={sede.id || sede._id}
-                                    className={`btn-sede ${isSelected ? 'active' : ''}`}
-                                    onClick={() => setSedeSeleccionada(sede)}
-                                >
-                                    {sede.nombre}
-                                </button>
-                            );
-                        })}
-                    </div>
-                    {sedeSeleccionada && (
-                        <>
-                            <div className="map-info">
-                                <p><strong>Dirección:</strong> {sedeSeleccionada.direccion}</p>
-                            </div>
-                            {sedeSeleccionada.iframeSrc && (
-                                <div className="map-responsive-wrapper">
-                                    <iframe
-                                        key={sedeSeleccionada.id || sedeSeleccionada._id}
-                                        src={sedeSeleccionada.iframeSrc}
-                                        width="600"
-                                        height="450"
-                                        style={{ border: 0 }}
-                                        allowFullScreen=""
-                                        loading="lazy"
-                                        referrerPolicy="no-referrer-when-downgrade"
-                                        title={`Mapa de ${sedeSeleccionada.nombre}`}
-                                    ></iframe>
-                                </div>
-                            )}
-                        </>
-                    )}
-                </div>
+                <PageHeader
+                    className="sedes-header"
+                    nivel="h3"
+                    titulo="Nuestras Sedes"
+                    subtitulo="Selecciona una sede para ver su ubicación en el mapa."
+                />
+                <MapaSedeSelector
+                    sedes={sedes}
+                    sedeSeleccionadaId={sedeSeleccionadaId}
+                    onSeleccionar={setSedeSeleccionadaId}
+                />
             </section>
         </div>
     );
