@@ -44,7 +44,7 @@
   border: 1px solid var(--border-gray);
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
 .agenda-card-body {
@@ -76,11 +76,25 @@
   letter-spacing: 0.5px;
 }
 
-.estado-aprobado { color: var(--accent-red); }
-.estado-pendiente { color: var(--warning-orange); }
-.estado-cancelado { color: var(--danger-red); }
-.estado-reservado { color: var(--warning-orange); }
-.estado-confirmado { color: var(--success-green); }
+.estado-aprobado {
+  color: var(--accent-red);
+}
+
+.estado-pendiente {
+  color: var(--warning-orange);
+}
+
+.estado-cancelado {
+  color: var(--danger-red);
+}
+
+.estado-reservado {
+  color: var(--warning-orange);
+}
+
+.estado-confirmado {
+  color: var(--success-green);
+}
 
 .no-turnos-msg {
   color: var(--text-gray);
@@ -118,7 +132,7 @@
 }
 
 .accion-card:hover {
-  box-shadow: 0 4px 12px rgba(176,28,46,0.1);
+  box-shadow: 0 4px 12px rgba(176, 28, 46, 0.1);
   border-color: var(--accent-red);
 }
 
@@ -158,13 +172,14 @@
 }
 
 .info-card:hover {
-  box-shadow: 0 4px 12px rgba(176,28,46,0.1);
+  box-shadow: 0 4px 12px rgba(176, 28, 46, 0.1);
 }
 
 @media (max-width: 768px) {
   .acciones-grid {
     grid-template-columns: 1fr;
   }
+
   .info-grid {
     grid-template-columns: repeat(2, 1fr);
   }

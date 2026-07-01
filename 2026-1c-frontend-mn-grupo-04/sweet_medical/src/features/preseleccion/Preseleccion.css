@@ -113,9 +113,9 @@
   border-radius: 20px;
 }
 
-.cobertura-total { background: #e8f8ef; color: #27ae60; }
-.cobertura-parcial { background: #fef9e7; color: #f39c12; }
-.cobertura-no { background: #fdecea; color: #e74c3c; }
+.cobertura-total { background: #E8F5E9; color: #2E7D32; }
+.cobertura-parcial { background: #FFF8E1; color: #F57F17; }
+.cobertura-no { background: #FFEBEE; color: #C62828; }
 
 .presel-costo {
   font-size: 1rem;

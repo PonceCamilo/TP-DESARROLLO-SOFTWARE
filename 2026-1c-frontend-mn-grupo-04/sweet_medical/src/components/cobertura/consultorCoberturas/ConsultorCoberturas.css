@@ -3,7 +3,7 @@
     border: 1px solid var(--border-gray);
     border-radius: 12px;
     padding: 1.5rem;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
 }
 
 .search-instruction {
@@ -80,6 +80,7 @@
 .practicas-list-container::-webkit-scrollbar {
     width: 6px;
 }
+
 .practicas-list-container::-webkit-scrollbar-thumb {
     background-color: #e0e0e0;
     border-radius: 4px;
@@ -90,6 +91,7 @@
         flex-direction: column;
         gap: 0.75rem;
     }
+
     .filter-select-wrapper {
         flex: 1;
     }

@@ -13,23 +13,23 @@ const obtenerSede = (turno) => {
 
 
 const Turno = ({
-                   turno,
-                   estado,
-                   icon = <FaUserMd className="icon-md" aria-hidden="true" />,
-                   titulo,
-                   subtitulo,
-                   showCosto = false,
-                   showEspecialidad = false,
-                   showCobertura = false,
-                   fecha: fechaOverride,
-                   hora: horaOverride,
-                   sede: sedeOverride,
-                   detalleInicial,
-                   extraDetalle,
-                   motivoCancelacion,
-                   badge,
-                   actions
-               }) => {
+    turno,
+    estado,
+    icon = <FaUserMd className="icon-md" aria-hidden="true" />,
+    titulo,
+    subtitulo,
+    showCosto = false,
+    showEspecialidad = false,
+    showCobertura = false,
+    fecha: fechaOverride,
+    hora: horaOverride,
+    sede: sedeOverride,
+    detalleInicial,
+    extraDetalle,
+    motivoCancelacion,
+    badge,
+    actions
+}) => {
 
     const fechaHora = turno?.fechaHoraInicio ? new Date(turno.fechaHoraInicio) : null;
 

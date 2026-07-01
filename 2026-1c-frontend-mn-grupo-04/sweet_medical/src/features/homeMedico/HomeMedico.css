@@ -143,18 +143,18 @@
 }
 
 .cobertura-total {
-    background: #d4edda;
-    color: #155724;
+    background: #E8F5E9;
+    color: #2E7D32;
 }
 
 .cobertura-parcial {
-    background: #fff3cd;
-    color: #856404;
+    background: #FFF8E1;
+    color: #F57F17;
 }
 
 .cobertura-no-cubierta {
-    background: #f8d7da;
-    color: #721c24;
+    background: #FFEBEE;
+    color: #C62828;
 }
 
 .acciones-medico-grid {
