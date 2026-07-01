@@ -31,7 +31,6 @@
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
-  align-self: flex-end;
 }
 
 /* Inputs de Fecha */
@@ -39,17 +38,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-}
-
-.fecha-field-rango {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  grid-column: span 2;
-}
-
-.fecha-field-rango .react-datepicker-wrapper {
-  width: 100%;
 }
 
 .fecha-label {
@@ -136,13 +124,13 @@
   background-color: var(--secondary-red);
 }
 
-.btn-preseleccionar.btn-quitar,
-.btn-preseleccionar.btn-quitar:disabled {
-  background-color: #FAFAFA !important;
-  color: var(--primary-red) !important;
-  border: 1px solid var(--primary-red) !important;
+.btn-preseleccionar.btn-quitar {
+  background-color: var(--success-green);
   cursor: default;
-  opacity: 1 !important;
+}
+
+.btn-preseleccionar:disabled {
+  opacity: 0.8;
 }
 
 /* Responsive Busqueda */

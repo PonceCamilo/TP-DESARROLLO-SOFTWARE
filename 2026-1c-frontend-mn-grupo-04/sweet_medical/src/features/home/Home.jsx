@@ -1,12 +1,31 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { FaCalendarPlus, FaIdCard, FaClipboardList } from 'react-icons/fa';
 import api from '../../utils/api';
-import { formatearFechaCorta, formatearHora } from '../../utils/formatters';
-import AccionesRapidas from '../../components/accionesRapidas/AccionesRapidas.jsx';
 import './Home.css';
 import { useAuth } from "../../context/AuthContext";
 
+const formatFecha = (fechaStr) => {
+  if (!fechaStr) return '';
+  const fecha = new Date(fechaStr);
+  return fecha.toLocaleDateString('es-AR', {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+  }).toUpperCase();
+};
+
+const formatHora = (fechaStr) => {
+  if (!fechaStr) return '';
+  const fecha = new Date(fechaStr);
+  return fecha.toLocaleTimeString('es-AR', {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+};
+
 const Home = () => {
+  const navigate = useNavigate();
   const { usuario } = useAuth();
   const [turnos, setTurnos] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -56,20 +75,7 @@ const Home = () => {
         <h3 className="home-section-title">Agenda</h3>
         <div className="turnos-carousel">
           {cargando ? (
-            <>
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="agenda-card skeleton">
-                  <div className="agenda-card-body" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                    <div className="skeleton-line" style={{ width: '80%', height: '1rem' }}></div>
-                    <div className="skeleton-line" style={{ width: '60%', height: '0.8rem' }}></div>
-                    <div className="skeleton-line" style={{ width: '40%', height: '1.2rem', marginTop: '0.5rem' }}></div>
-                  </div>
-                  <div className="agenda-card-footer">
-                    <div className="skeleton-line" style={{ width: '90%', height: '0.8rem' }}></div>
-                  </div>
-                </div>
-              ))}
-            </>
+            <p className="no-turnos-msg">Cargando tus turnos...</p>
           ) : turnos.length === 0 ? (
             <p className="no-turnos-msg">No tenés turnos programados.</p>
           ) : (
@@ -78,12 +84,13 @@ const Home = () => {
                 <div className="agenda-card-body">
                   <p className="turno-medico">{turno.medico}</p>
                   <p className="turno-especialidad">{turno.especialidad}</p>
+                  <p className="turno-nro">Nº {turno.nroAutorizacion}</p>
                   <span className={`turno-estado estado-${turno.estado.toLowerCase()}`}>
                     {turno.estado}
                   </span>
                 </div>
                 <div className="agenda-card-footer">
-                  {formatearFechaCorta(turno.fechaHoraInicio)} — {formatearHora(turno.fechaHoraInicio, '')}
+                  {formatFecha(turno.fechaHoraInicio)} — {formatHora(turno.fechaHoraInicio)}
                 </div>
               </div>
             ))
@@ -93,18 +100,23 @@ const Home = () => {
 
       <section className="home-section">
         <h3 className="home-section-title">¿Qué necesitás hoy?</h3>
-        <AccionesRapidas
-          className="acciones-grid"
-          itemClassName="accion-card"
-          iconClassName="accion-icon"
-          labelClassName="accion-label"
-          arrowClassName="accion-arrow"
-          acciones={[
-            { icon: FaCalendarPlus, label: 'Sacar un Turno', path: '/app/busqueda' },
-            { icon: FaClipboardList, label: 'Mis Turnos', path: '/app/mis-turnos' },
-            { icon: FaIdCard, label: 'Mi Plan', path: '/app/mi-plan' },
-          ]}
-        />
+        <div className="acciones-grid">
+          <div className="accion-card" onClick={() => navigate('/app/busqueda')}>
+            <FaCalendarPlus className="accion-icon" />
+            <span className="accion-label">Sacar un Turno</span>
+            <span className="accion-arrow">›</span>
+          </div>
+          <div className="accion-card" onClick={() => navigate('/app/mis-turnos')}>
+            <FaClipboardList className="accion-icon" />
+            <span className="accion-label">Mis Turnos</span>
+            <span className="accion-arrow">›</span>
+          </div>
+          <div className="accion-card" onClick={() => navigate('/app/mi-plan')}>
+            <FaIdCard className="accion-icon" />
+            <span className="accion-label">Mi Plan</span>
+            <span className="accion-arrow">›</span>
+          </div>
+        </div>
       </section>
     </div>
   );

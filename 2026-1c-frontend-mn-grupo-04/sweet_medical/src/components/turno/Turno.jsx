@@ -6,43 +6,24 @@ import {
 import './Turno.css';
 import TurnoDetalle from './TurnoDetalle.jsx'
 
-const obtenerSede = (turno) => {
-    if (!turno?.sede) return null;
-    return typeof turno.sede === 'string' ? turno.sede : turno.sede?.nombre;
-};
-
-
 const Turno = ({
                    turno,
-                   estado,
-                   icon = <FaUserMd className="icon-md" aria-hidden="true" />,
-                   titulo,
-                   subtitulo,
                    showCosto = false,
                    showEspecialidad = false,
                    showCobertura = false,
-                   fecha: fechaOverride,
-                   hora: horaOverride,
-                   sede: sedeOverride,
-                   detalleInicial,
-                   extraDetalle,
-                   motivoCancelacion,
-                   badge,
-                   actions
+                   actions // Los botones ya armados se pasan por aquí
                }) => {
 
     const fechaHora = turno?.fechaHoraInicio ? new Date(turno.fechaHoraInicio) : null;
 
-    const horaCalculada = fechaHora ? fechaHora.toLocaleTimeString('es-AR', {
+    const hora = fechaHora ? fechaHora.toLocaleTimeString('es-AR', {
         hour: '2-digit', minute: '2-digit', hourCycle: 'h24'
     }) : 'Hora pendiente';
 
-    const fechaCalculada = fechaHora ? fechaHora.toISOString().split('T')[0] : 'Fecha pendiente';
+    const fecha = fechaHora ? fechaHora.toISOString().split('T')[0] : 'Fecha pendiente';
+
 
     const dateTimeISO = fechaHora ? fechaHora.toISOString() : undefined;
-
-    const sede = sedeOverride ?? obtenerSede(turno) ?? 'Sede Central';
-    const estadoFinal = estado ?? turno?.estado;
 
     const formatearTextoCobertura = (tipo) => {
         const tipos = {
@@ -55,37 +36,31 @@ const Turno = ({
 
 
     return (
-        <article className={`turno-card status-${estadoFinal?.toLowerCase() || 'desconocido'}`}>
+        <article className={`turno-card status-${turno?.estado?.toLowerCase() || 'desconocido'}`}>
             <div className="turno-card-body">
                 <header className="doctor-info">
-                    {icon}
+                    <FaUserMd className="icon-md" aria-hidden="true" />
                     <div>
-                        <h3>{titulo ?? (turno?.medico?.nombre || 'Médico de Cartilla')}</h3>
-                        {(subtitulo || showEspecialidad) && (
+                        <h3>{turno?.medico?.nombre || 'Médico de Cartilla'}</h3>
+                        {showEspecialidad && (
                             <span className="insignia-especialidad">
-                                {subtitulo ?? (turno?.especialidad || 'General')}
+                                {turno?.especialidad || 'General'}
                             </span>
                         )}
                     </div>
                 </header>
 
                 <div className="detalles-turno">
-                    {detalleInicial}
-
                     <TurnoDetalle icon={<FaCalendarAlt />}>
-                        {fechaOverride
-                            ? fechaOverride
-                            : (fechaHora ? <time dateTime={dateTimeISO}>{fechaCalculada}</time> : fechaCalculada)}
+                        {fechaHora ? <time dateTime={dateTimeISO}>{fecha}</time> : fecha}
                     </TurnoDetalle>
 
                     <TurnoDetalle icon={<FaClock />}>
-                        {horaOverride
-                            ? `${horaOverride} hs`
-                            : (fechaHora ? <time dateTime={dateTimeISO}>{horaCalculada} hs</time> : horaCalculada)}
+                        {fechaHora ? <time dateTime={dateTimeISO}>{hora} hs</time> : hora}
                     </TurnoDetalle>
 
                     <TurnoDetalle icon={<FaMapMarkerAlt />}>
-                        {sede}
+                        {turno?.sede?.nombre || 'Sede Central'}
                     </TurnoDetalle>
 
                     {showCosto && (
@@ -100,17 +75,7 @@ const Turno = ({
                         </TurnoDetalle>
                     )}
                 </div>
-
-                {extraDetalle}
-
-                {motivoCancelacion && (
-                    <div className="motivo-cancelacion-box">
-                        <strong>Motivo:</strong> {motivoCancelacion}
-                    </div>
-                )}
             </div>
-
-            {badge}
 
             {actions && (
                 <footer className="turno-card-actions">

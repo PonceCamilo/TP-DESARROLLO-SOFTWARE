@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import medicosService from '../../services/medicosService';
 import {getDiaLabel} from "../../utils/utils";
-import PageHeader from '../../components/pageHeader/PageHeader.jsx';
 import './NuestrosMedicos.css';
 
 function getImagen(medico) {
@@ -23,11 +22,10 @@ export default function NuestrosMedicos() {
 
     return (
         <div className="medicos-container">
-            <PageHeader
-                className="medicos-header"
-                titulo="Nuestro Equipo Médico"
-                subtitulo="Conoce a los profesionales que forman parte de Sweet Medical."
-            />
+            <header className="medicos-header">
+                <h2>Nuestro Equipo Médico</h2>
+                <p>Conoce a los profesionales que forman parte de Sweet Medical.</p>
+            </header>
 
             {cargando ? (
                 <div className="medicos-grid">

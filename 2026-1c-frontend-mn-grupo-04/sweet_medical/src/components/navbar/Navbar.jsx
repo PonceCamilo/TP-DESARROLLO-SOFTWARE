@@ -2,17 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FaBars, FaBell, FaCalendarCheck, FaSignOutAlt} from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
-import { useNotificaciones } from '../../context/NotificacionesContext';
-import {usePreseleccion} from "../../context/PreseleccionContext";
 import './Navbar.css';
 import '../../index.css';
 
-const Navbar = ({ onMenuClick }) => {
+const Navbar = ({ preseleccion, onMenuClick }) => {
   const navigate = useNavigate();
-  const { usuario, logout } = useAuth();
-  const { notificaciones } = useNotificaciones();
+  const { usuario, logout, notificaciones } = useAuth();
   const [animarCampana, setAnimarCampana] = useState(false);
-  const { cantidadPreseleccionada } = usePreseleccion();
+
 
   const cantidadNoLeidas = notificaciones.filter(n => !n.leida).length;
 
@@ -63,15 +60,15 @@ const Navbar = ({ onMenuClick }) => {
           </div>
 
           <div className="navbar-section right">
-            <button
-                className="nav-icon-btn cart-btn"
-                title="Notificaciones"
-                onClick={() => navigate(`${homeRuta}/notificaciones`)}
+            <button 
+              className="nav-icon-btn cart-btn"
+              title="Notificaciones"
+              onClick={() => navigate(`${homeRuta}/notificaciones`)}
             >
               <div className={animarCampana ? 'bell-ringing' : ''} style={{ display: 'flex' }}>
                 <FaBell color="white" size={20} />
               </div>
-
+              
               {cantidadNoLeidas > 0 && (
                   <span className="cart-count animated-pop">
                     {cantidadNoLeidas}
@@ -82,8 +79,8 @@ const Navbar = ({ onMenuClick }) => {
             {usuario?.rol !== 'MEDICO' && (
                 <button className="nav-icon-btn cart-btn" onClick={irAPreseleccion} title="Turnos preseleccionados">
                   <FaCalendarCheck color="white" size={20} />
-                  {cantidadPreseleccionada > 0 && (
-                      <span className="cart-count animated-pop">{cantidadPreseleccionada}</span>
+                  {preseleccion.length > 0 && (
+                      <span className="cart-count animated-pop">{preseleccion.length}</span>
                   )}
                 </button>
             )}

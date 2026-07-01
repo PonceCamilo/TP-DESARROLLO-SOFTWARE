@@ -4,10 +4,6 @@ import disponibilidadesService from '../../services/disponibilidadesService';
 import medicosService from '../../services/medicosService';
 import sedesService from "../../services/sedesService";
 import {getDiaLabel, DIAS_SEMANA} from "../../utils/utils";
-import TurnoSkeleton from '../../components/turno/TurnoSkeleton.jsx';
-import Modal from '../../components/modal/Modal.jsx';
-import ConfirmModal from '../../components/modal/ConfirmModal.jsx';
-import PageHeader from '../../components/pageHeader/PageHeader.jsx';
 import {
     FaClock, FaMapMarkerAlt, FaCalendarAlt,
     FaPlus, FaEdit, FaTrash, FaCheckCircle,
@@ -172,21 +168,24 @@ export default function Disponibilidades() {
     return (
         <div className="disponibilidades-container">
 
-            <PageHeader
-                className="disponibilidades-header"
-                textoClassName="disponibilidades-header-text"
-                titulo="Disponibilidades"
-                subtitulo="Gestioná tus franjas horarias de atención por día y sede."
-                actions={
-                    <button className="btn-nueva-disponibilidad" onClick={abrirModalCrear}>
-                        <FaPlus /> Nueva disponibilidad
-                    </button>
-                }
-            />
+            <header className="disponibilidades-header">
+                <div className="disponibilidades-header-text">
+                    <h2>Disponibilidades</h2>
+                    <p>Gestioná tus franjas horarias de atención por día y sede.</p>
+                </div>
+                <button className="btn-nueva-disponibilidad" onClick={abrirModalCrear}>
+                    <FaPlus /> Nueva disponibilidad
+                </button>
+            </header>
 
             <div className="disponibilidades-list">
                 {cargando ? (
-                    <TurnoSkeleton count={3} />
+                    Array(3).fill(0).map((_, idx) => (
+                        <div key={idx} className="turno-card skeleton">
+                            <div className="skeleton-line title"></div>
+                            <div className="skeleton-line body"></div>
+                        </div>
+                    ))
                 ) : error ? (
                     <div className="no-disponibilidades"><p>{error}</p></div>
                 ) : disponibilidades.length === 0 ? (
@@ -229,150 +228,160 @@ export default function Disponibilidades() {
             </div>
 
             {modalFormAbierto && (
-                <Modal onClose={cerrarModalForm} className="modal-disponibilidad">
-                    {!exitoGuardado ? (
-                        <>
-                            <h3>{modoEdicion ? 'Editar disponibilidad' : 'Nueva disponibilidad'}</h3>
-                            <p className="warning-text">
-                                {modoEdicion
-                                    ? 'Modificá los datos de la franja horaria. Los turnos existentes serán regenerados.'
-                                    : 'Completá los datos para definir tu nueva franja de atención.'
-                                }
-                            </p>
-
-                            <div className="form-group">
-                                <label>Día de la semana <span className="required">*</span></label>
-                                <select
-                                    name="diaSemana"
-                                    className={`form-control-select ${erroresForm.diaSemana ? 'input-error' : ''}`}
-                                    value={form.diaSemana}
-                                    onChange={handleFormChange}
-                                >
-                                    <option value="">Seleccioná un día...</option>
-                                    {DIAS_SEMANA.map(d => (
-                                        <option key={d.value} value={d.value}>{d.label}</option>
-                                    ))}
-                                </select>
-                                {erroresForm.diaSemana && (
-                                    <span className="error-message">{erroresForm.diaSemana}</span>
-                                )}
-                            </div>
-
-                            <div className="horario-row">
-                                <div className="form-group">
-                                    <label>Desde <span className="required">*</span></label>
-                                    <input
-                                        type="time"
-                                        name="horaDesde"
-                                        className={`form-control ${erroresForm.horaDesde ? 'input-error' : ''}`}
-                                        value={form.horaDesde}
-                                        onChange={handleFormChange}
-                                    />
-                                    {erroresForm.horaDesde && (
-                                        <span className="error-message">{erroresForm.horaDesde}</span>
-                                    )}
-                                </div>
-                                <span className="horario-separador">→</span>
-                                <div className="form-group">
-                                    <label>Hasta <span className="required">*</span></label>
-                                    <input
-                                        type="time"
-                                        name="horaHasta"
-                                        className={`form-control ${erroresForm.horaHasta ? 'input-error' : ''}`}
-                                        value={form.horaHasta}
-                                        onChange={handleFormChange}
-                                    />
-                                    {erroresForm.horaHasta && (
-                                        <span className="error-message">{erroresForm.horaHasta}</span>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="form-group">
-                                <label>Sede <span className="required">*</span></label>
-                                <select
-                                    name="sedeId"
-                                    className={`form-control-select ${erroresForm.sedeId ? 'input-error' : ''}`}
-                                    value={form.sedeId}
-                                    onChange={handleFormChange}
-                                >
-                                    <option value="">Seleccioná una sede...</option>
-                                    {sedes.map(s => {
-                                        const id = s._id ?? s;
-                                        const nombre = s.nombre ?? s;
-                                        return <option key={id} value={id}>{nombre}</option>;
-                                    })}
-                                </select>
-                                {erroresForm.sedeId && (
-                                    <span className="error-message">{erroresForm.sedeId}</span>
-                                )}
-                            </div>
-
-                            {errorGuardado && (
-                                <p className="error-message" style={{ marginBottom: '0.75rem' }}>
-                                    {errorGuardado}
-                                </p>
-                            )}
-
-                            <div className="modal-actions">
-                                <button className="btn-secondary" onClick={cerrarModalForm} disabled={guardando}>
-                                    Cancelar
-                                </button>
-                                <button className="btn-primary" onClick={handleGuardar} disabled={guardando}>
-                                    {guardando ? 'Guardando...' : modoEdicion ? 'Guardar cambios' : 'Crear disponibilidad'}
-                                </button>
-                            </div>
-                        </>
-                    ) : (
-                        <>
-                            <div className="notificacion-enviada">
-                                <FaCheckCircle className="notificacion-icon" />
-                                <h3>{modoEdicion ? '¡Disponibilidad actualizada!' : '¡Disponibilidad creada!'}</h3>
-                                <p>
+                <div className="modal-overlay">
+                    <div className="modal-content modal-disponibilidad">
+                        {!exitoGuardado ? (
+                            <>
+                                <h3>{modoEdicion ? 'Editar disponibilidad' : 'Nueva disponibilidad'}</h3>
+                                <p className="warning-text">
                                     {modoEdicion
-                                        ? `Tu franja del ${getDiaLabel(form.diaSemana)} de ${form.horaDesde} a ${form.horaHasta} hs fue actualizada correctamente.`
-                                        : `Se agregó el ${getDiaLabel(form.diaSemana)} de ${form.horaDesde} a ${form.horaHasta} hs en ${nombreSedeSeleccionada}.`
+                                        ? 'Modificá los datos de la franja horaria. Los turnos existentes serán regenerados.'
+                                        : 'Completá los datos para definir tu nueva franja de atención.'
                                     }
                                 </p>
-                            </div>
-                            <div className="modal-actions">
-                                <button className="btn-primary" onClick={cerrarModalForm}>
-                                    Entendido
-                                </button>
-                            </div>
-                        </>
-                    )}
-                </Modal>
+
+                                <div className="form-group">
+                                    <label>Día de la semana <span className="required">*</span></label>
+                                    <select
+                                        name="diaSemana"
+                                        className={`form-control-select ${erroresForm.diaSemana ? 'input-error' : ''}`}
+                                        value={form.diaSemana}
+                                        onChange={handleFormChange}
+                                    >
+                                        <option value="">Seleccioná un día...</option>
+                                        {DIAS_SEMANA.map(d => (
+                                            <option key={d.value} value={d.value}>{d.label}</option>
+                                        ))}
+                                    </select>
+                                    {erroresForm.diaSemana && (
+                                        <span className="error-message">{erroresForm.diaSemana}</span>
+                                    )}
+                                </div>
+
+                                <div className="horario-row">
+                                    <div className="form-group">
+                                        <label>Desde <span className="required">*</span></label>
+                                        <input
+                                            type="time"
+                                            name="horaDesde"
+                                            className={`form-control ${erroresForm.horaDesde ? 'input-error' : ''}`}
+                                            value={form.horaDesde}
+                                            onChange={handleFormChange}
+                                        />
+                                        {erroresForm.horaDesde && (
+                                            <span className="error-message">{erroresForm.horaDesde}</span>
+                                        )}
+                                    </div>
+                                    <span className="horario-separador">→</span>
+                                    <div className="form-group">
+                                        <label>Hasta <span className="required">*</span></label>
+                                        <input
+                                            type="time"
+                                            name="horaHasta"
+                                            className={`form-control ${erroresForm.horaHasta ? 'input-error' : ''}`}
+                                            value={form.horaHasta}
+                                            onChange={handleFormChange}
+                                        />
+                                        {erroresForm.horaHasta && (
+                                            <span className="error-message">{erroresForm.horaHasta}</span>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Sede <span className="required">*</span></label>
+                                    <select
+                                        name="sedeId"
+                                        className={`form-control-select ${erroresForm.sedeId ? 'input-error' : ''}`}
+                                        value={form.sedeId}
+                                        onChange={handleFormChange}
+                                    >
+                                        <option value="">Seleccioná una sede...</option>
+                                        {sedes.map(s => {
+                                            const id = s._id ?? s;
+                                            const nombre = s.nombre ?? s;
+                                            return <option key={id} value={id}>{nombre}</option>;
+                                        })}
+                                    </select>
+                                    {erroresForm.sedeId && (
+                                        <span className="error-message">{erroresForm.sedeId}</span>
+                                    )}
+                                </div>
+
+                                {errorGuardado && (
+                                    <p className="error-message" style={{ marginBottom: '0.75rem' }}>
+                                        {errorGuardado}
+                                    </p>
+                                )}
+
+                                <div className="modal-actions">
+                                    <button className="btn-secondary" onClick={cerrarModalForm} disabled={guardando}>
+                                        Cancelar
+                                    </button>
+                                    <button className="btn-primary" onClick={handleGuardar} disabled={guardando}>
+                                        {guardando ? 'Guardando...' : modoEdicion ? 'Guardar cambios' : 'Crear disponibilidad'}
+                                    </button>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <div className="notificacion-enviada">
+                                    <FaCheckCircle className="notificacion-icon" />
+                                    <h3>{modoEdicion ? '¡Disponibilidad actualizada!' : '¡Disponibilidad creada!'}</h3>
+                                    <p>
+                                        {modoEdicion
+                                            ? `Tu franja del ${getDiaLabel(form.diaSemana)} de ${form.horaDesde} a ${form.horaHasta} hs fue actualizada correctamente.`
+                                            : `Se agregó el ${getDiaLabel(form.diaSemana)} de ${form.horaDesde} a ${form.horaHasta} hs en ${nombreSedeSeleccionada}.`
+                                        }
+                                    </p>
+                                </div>
+                                <div className="modal-actions">
+                                    <button className="btn-primary" onClick={cerrarModalForm}>
+                                        Entendido
+                                    </button>
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </div>
             )}
 
             {disponibilidadAEliminar && (
-                <ConfirmModal
-                    titulo="Eliminar disponibilidad"
-                    danger
-                    className="modal-disponibilidad"
-                    confirmLabel={eliminando ? 'Eliminando...' : 'Sí, eliminar'}
-                    onConfirmar={confirmarEliminar}
-                    onCancelar={() => setDisponibilidadAEliminar(null)}
-                    deshabilitado={eliminando}
-                >
-                    <p>¿Estás seguro que querés eliminar la siguiente franja?</p>
+                <div className="modal-overlay">
+                    <div className="modal-content modal-disponibilidad">
+                        <h3 className="danger-text">Eliminar disponibilidad</h3>
+                        <p>¿Estás seguro que querés eliminar la siguiente franja?</p>
 
-                    <div className="eliminar-disp-info">
-                        <strong>{getDiaLabel(disponibilidadAEliminar.diaSemana)}</strong>
-                        <span>
-                            <FaClock style={{ marginRight: '0.35rem' }} />
-                            {disponibilidadAEliminar.horaDesde} — {disponibilidadAEliminar.horaHasta} hs
-                        </span>
-                        <span>
-                            <FaMapMarkerAlt style={{ marginRight: '0.35rem' }} />
-                            {sedes.find(s => (s._id ?? s.id) === disponibilidadAEliminar.sede)?.nombre ?? disponibilidadAEliminar.sede}
-                        </span>
+                        <div className="eliminar-disp-info">
+                            <strong>{getDiaLabel(disponibilidadAEliminar.diaSemana)}</strong>
+                            <span>
+                                <FaClock style={{ marginRight: '0.35rem' }} />
+                                {disponibilidadAEliminar.horaDesde} — {disponibilidadAEliminar.horaHasta} hs
+                            </span>
+                            <span>
+                                <FaMapMarkerAlt style={{ marginRight: '0.35rem' }} />
+                                {sedes.find(s => (s._id ?? s.id) === disponibilidadAEliminar.sede)?.nombre ?? disponibilidadAEliminar.sede}
+                            </span>
+                        </div>
+
+                        <p className="warning-text">
+                            Esta acción no se puede deshacer. Los turnos futuros generados en esta franja serán cancelados.
+                        </p>
+
+                        <div className="modal-actions">
+                            <button
+                                className="btn-secondary"
+                                onClick={() => setDisponibilidadAEliminar(null)}
+                                disabled={eliminando}
+                            >
+                                Cancelar
+                            </button>
+                            <button className="btn-danger" onClick={confirmarEliminar} disabled={eliminando}>
+                                {eliminando ? 'Eliminando...' : 'Sí, eliminar'}
+                            </button>
+                        </div>
                     </div>
-
-                    <p className="warning-text">
-                        Esta acción no se puede deshacer. Los turnos futuros generados en esta franja serán cancelados.
-                    </p>
-                </ConfirmModal>
+                </div>
             )}
         </div>
     );

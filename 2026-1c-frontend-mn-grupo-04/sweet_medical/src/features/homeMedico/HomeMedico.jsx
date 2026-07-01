@@ -1,12 +1,21 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { FaCalendarCheck, FaUserInjured, FaClock } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import turnosService from '../../services/turnosService';
-import { formatearFechaCorta, formatearHora } from '../../utils/formatters';
-import AccionesRapidas from '../../components/accionesRapidas/AccionesRapidas.jsx';
 import './HomeMedico.css';
 
+const formatFecha = (fechaStr) => {
+    const fecha = new Date(fechaStr);
+    return fecha.toLocaleDateString('es-AR', {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+    }).toUpperCase();
+};
+
 const HomeMedico = () => {
+    const navigate = useNavigate();
     const { usuario } = useAuth();
 
     const [turnos, setTurnos] = useState([]);
@@ -39,7 +48,7 @@ const HomeMedico = () => {
     ).size;
 
     const proximoTurno = turnos[0]
-        ? formatearHora(turnos[0].fechaHoraInicio)
+        ? new Date(turnos[0].fechaHoraInicio).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
         : '—';
 
     const turnosProximos = turnos.slice(0, 5);
@@ -56,39 +65,21 @@ const HomeMedico = () => {
                 <div className="stat-card">
                     <FaCalendarCheck className="stat-icon" />
                     <div>
-                        <p className="stat-value">
-                            {cargando ? (
-                                <span className="skeleton-line" style={{ display: 'inline-block', width: '35px', height: '2rem', verticalAlign: 'middle' }}></span>
-                            ) : (
-                                turnos.length
-                            )}
-                        </p>
+                        <p className="stat-value">{cargando ? '…' : turnos.length}</p>
                         <p className="stat-label">Turnos próximos</p>
                     </div>
                 </div>
                 <div className="stat-card">
                     <FaUserInjured className="stat-icon" />
                     <div>
-                        <p className="stat-value">
-                            {cargando ? (
-                                <span className="skeleton-line" style={{ display: 'inline-block', width: '35px', height: '2rem', verticalAlign: 'middle' }}></span>
-                            ) : (
-                                pacientesHoy
-                            )}
-                        </p>
+                        <p className="stat-value">{cargando ? '…' : pacientesHoy}</p>
                         <p className="stat-label">Pacientes hoy</p>
                     </div>
                 </div>
                 <div className="stat-card">
                     <FaClock className="stat-icon" />
                     <div>
-                        <p className="stat-value">
-                            {cargando ? (
-                                <span className="skeleton-line" style={{ display: 'inline-block', width: '60px', height: '2rem', verticalAlign: 'middle' }}></span>
-                            ) : (
-                                proximoTurno
-                            )}
-                        </p>
+                        <p className="stat-value">{cargando ? '…' : proximoTurno}</p>
                         <p className="stat-label">Próximo turno</p>
                     </div>
                 </div>
@@ -98,29 +89,16 @@ const HomeMedico = () => {
                 <h3 className="home-medico-section-title">Próximos Turnos</h3>
                 <div className="turnos-medico-list">
                     {cargando ? (
-                        <>
-                            {[1, 2, 3].map((i) => (
-                                <div key={i} className="turno-medico-card skeleton" style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
-                                    <div className="turno-medico-fecha" style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', minWidth: '80px' }}>
-                                        <div className="skeleton-line" style={{ width: '70px', height: '0.9rem' }}></div>
-                                        <div className="skeleton-line" style={{ width: '50px', height: '0.75rem' }}></div>
-                                    </div>
-                                    <div className="turno-medico-info" style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', flex: 1 }}>
-                                        <div className="skeleton-line" style={{ width: '130px', height: '1.1rem' }}></div>
-                                        <div className="skeleton-line" style={{ width: '90px', height: '0.8rem' }}></div>
-                                    </div>
-                                </div>
-                            ))}
-                        </>
+                        <p className="sin-turnos">Cargando...</p>
                     ) : turnosProximos.length === 0 ? (
                         <p className="sin-turnos">No tenés turnos próximos.</p>
                     ) : (
                         turnosProximos.map((turno) => (
                             <div key={turno.idTurno} className="turno-medico-card">
                                 <div className="turno-medico-fecha">
-                                    <span className="turno-fecha-text">{formatearFechaCorta(turno.fechaHoraInicio)}</span>
+                                    <span className="turno-fecha-text">{formatFecha(turno.fechaHoraInicio)}</span>
                                     <span className="turno-hora-text">
-                                        {formatearHora(turno.fechaHoraInicio)}
+                                        {new Date(turno.fechaHoraInicio).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
                                     </span>
                                 </div>
                                 <div className="turno-medico-info">
@@ -135,18 +113,23 @@ const HomeMedico = () => {
 
             <section className="home-medico-section">
                 <h3 className="home-medico-section-title">Acciones Rápidas</h3>
-                <AccionesRapidas
-                    className="acciones-medico-grid"
-                    itemClassName="accion-medico-card"
-                    iconClassName="accion-medico-icon"
-                    labelClassName="accion-medico-label"
-                    arrowClassName="accion-medico-arrow"
-                    acciones={[
-                        { icon: FaCalendarCheck, label: 'Mis Turnos', path: '/app/medico/mis-turnos' },
-                        { icon: FaUserInjured, label: 'Historial de Pacientes', path: '/app/medico/historial-pacientes' },
-                        { icon: FaClock, label: 'Mis Disponibilidades', path: '/app/medico/disponibilidades' },
-                    ]}
-                />
+                <div className="acciones-medico-grid">
+                    <div className="accion-medico-card" onClick={() => navigate('/app/medico/mis-turnos')}>
+                        <FaCalendarCheck className="accion-medico-icon" />
+                        <span className="accion-medico-label">Mis Turnos</span>
+                        <span className="accion-medico-arrow">›</span>
+                    </div>
+                    <div className="accion-medico-card" onClick={() => navigate('/app/medico/historial-pacientes')}>
+                        <FaUserInjured className="accion-medico-icon" />
+                        <span className="accion-medico-label">Historial de Pacientes</span>
+                        <span className="accion-medico-arrow">›</span>
+                    </div>
+                    <div className="accion-medico-card" onClick={() => navigate('/app/medico/disponibilidades')}>
+                        <FaClock className="accion-medico-icon" />
+                        <span className="accion-medico-label">Mis Disponibilidades</span>
+                        <span className="accion-medico-arrow">›</span>
+                    </div>
+                </div>
             </section>
         </div>
     );

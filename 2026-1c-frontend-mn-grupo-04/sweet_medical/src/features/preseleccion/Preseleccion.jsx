@@ -3,15 +3,20 @@ import { useNavigate } from 'react-router-dom';
 import { FaTrash, FaCalendarCheck, FaArrowLeft } from 'react-icons/fa';
 import './Preseleccion.css';
 import turnosService from '../../services/turnosService.js';
-import { usePreseleccion } from "../../context/PreseleccionContext";
+import {useAuth} from "../../context/AuthContext";
 
-
-const Preseleccion = () => {
+/*
+const coberturaLabel = {
+  total: { texto: 'Cubierto', clase: 'cobertura-total' },
+  parcial: { texto: 'Parcial', clase: 'cobertura-parcial' },
+  'no cubierta': { texto: 'No cubierto', clase: 'cobertura-no' },
+};
+*/
+const Preseleccion = ({ preseleccion, quitarDePreseleccion, limpiarPreseleccion }) => {
   const navigate = useNavigate();
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState(null);
-  const [successMessage, setSuccessMessage] = useState(null);
-  const { preseleccion, limpiarPreseleccion, quitarDePreseleccion } = usePreseleccion();
+  const { usuario } = useAuth();
 
   const total = preseleccion.reduce((acc, t) => acc + t.costo, 0);
 
@@ -21,17 +26,23 @@ const Preseleccion = () => {
     setCargando(true);
     setError(null);
 
-    const cantidadReservada = preseleccion.length;
+    // Adjuntar paciente a cada turno antes de enviar
+    const turnosConPaciente = preseleccion.map(turno => ({
+      ...turno,
+      paciente: usuario  // el objeto paciente que espera el backend
+    }));
 
-    turnosService.reservarMultiples(preseleccion)
+    turnosService.reservarMultiples(turnosConPaciente)
       .then(() => {
-        setSuccessMessage(`Reservaste ${cantidadReservada} turno(s) correctamente. Podés ver el detalle en "Mis Turnos".`);
+        alert(`✅ ${preseleccion.length} turno(s) reservado(s) correctamente.`);
         limpiarPreseleccion();
+        navigate('/app');
       })
       .catch(err => {
         const mensaje = err.response?.data?.message || err.message || 'Hubo un error al reservar los turnos';
         console.error('Error al reservar:', err);
         setError(mensaje);
+        alert(`❌ ${mensaje}`);
       })
       .finally(() => setCargando(false));
   };
@@ -129,19 +140,6 @@ const Preseleccion = () => {
               disabled={cargando}
             >
               Vaciar selección
-            </button>
-          </div>
-        </div>
-      )}
-
-      {successMessage && (
-        <div className="modal-overlay">
-          <div className="modal-content success-modal">
-            <div className="success-icon-circle">✓</div>
-            <h3>¡Reserva Exitosa!</h3>
-            <p>{successMessage}</p>
-            <button className="btn-modal-close" onClick={() => { setSuccessMessage(null); navigate('/app'); }}>
-              Volver al Inicio
             </button>
           </div>
         </div>
