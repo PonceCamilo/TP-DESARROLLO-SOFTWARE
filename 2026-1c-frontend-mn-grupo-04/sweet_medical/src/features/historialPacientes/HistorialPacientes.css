@@ -208,8 +208,7 @@
     margin-top: 0.2rem;
 }
 
-/* .turno-card-badge / .badge-realizado / .badge-cancelado ahora viven en
-   components/turno/Turno.css, compartidos por todas las features. */
+
 
 .costo-cubierto {
     color: var(--success-green);
@@ -410,4 +409,4 @@
     margin: 0.25rem 0;
     font-size: 0.85rem;
     color: #4b5563;
-}
+}

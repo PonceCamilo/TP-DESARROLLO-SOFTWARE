@@ -101,7 +101,7 @@
     gap: 0.75rem;
 }
 
-/* Badge de estado (Realizado / Cancelado), usado por <Turno badge={...} /> */
+
 .turno-card-badge {
     font-size: 0.75rem;
     font-weight: 600;
