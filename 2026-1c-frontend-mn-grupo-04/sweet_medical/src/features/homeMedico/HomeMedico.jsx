@@ -65,21 +65,33 @@ const HomeMedico = () => {
                 <div className="stat-card">
                     <FaCalendarCheck className="stat-icon" />
                     <div>
-                        <p className="stat-value">{cargando ? '…' : turnos.length}</p>
+                        {cargando ? (
+                            <div className="skeleton-line" style={{ width: '40px', height: '1.8rem', margin: '0.2rem 0' }} />
+                        ) : (
+                            <p className="stat-value">{turnos.length}</p>
+                        )}
                         <p className="stat-label">Turnos próximos</p>
                     </div>
                 </div>
                 <div className="stat-card">
                     <FaUserInjured className="stat-icon" />
                     <div>
-                        <p className="stat-value">{cargando ? '…' : pacientesHoy}</p>
+                        {cargando ? (
+                            <div className="skeleton-line" style={{ width: '40px', height: '1.8rem', margin: '0.2rem 0' }} />
+                        ) : (
+                            <p className="stat-value">{pacientesHoy}</p>
+                        )}
                         <p className="stat-label">Pacientes hoy</p>
                     </div>
                 </div>
                 <div className="stat-card">
                     <FaClock className="stat-icon" />
                     <div>
-                        <p className="stat-value">{cargando ? '…' : proximoTurno}</p>
+                        {cargando ? (
+                            <div className="skeleton-line" style={{ width: '40px', height: '1.8rem', margin: '0.2rem 0' }} />
+                        ) : (
+                            <p className="stat-value">{proximoTurno}</p>
+                        )}
                         <p className="stat-label">Próximo turno</p>
                     </div>
                 </div>
@@ -89,7 +101,15 @@ const HomeMedico = () => {
                 <h3 className="home-medico-section-title">Próximos Turnos</h3>
                 <div className="turnos-medico-list">
                     {cargando ? (
-                        <p className="sin-turnos">Cargando...</p>
+                        Array(3).fill(0).map((_, idx) => (
+                            <div key={idx} className="turno-medico-card" style={{ pointerEvents: 'none' }}>
+                                <div className="skeleton-box" style={{ width: '60px', height: '40px', borderRadius: '6px' }} />
+                                <div style={{ flex: 1 }}>
+                                    <div className="skeleton-line" style={{ width: '40%', height: '1rem', marginBottom: '0.4rem' }} />
+                                    <div className="skeleton-line" style={{ width: '25%', height: '0.8rem' }} />
+                                </div>
+                            </div>
+                        ))
                     ) : turnosProximos.length === 0 ? (
                         <p className="sin-turnos">No tenés turnos próximos.</p>
                     ) : (

@@ -26,7 +26,10 @@ import ProtectedRoute from "./components/auth/ProtectedRoute/ProtectedRoute";
 import {PreseleccionProvider} from "./context/PreseleccionContext";
 
 const theme = createTheme({
-  palette: { primary: { main: '#B01C2E' } },
+  palette: { 
+    primary: { main: '#D32F2F' },
+    secondary: { main: '#1A237E' }
+  },
   typography: { fontFamily: "'Poppins', sans-serif" }
 });
 

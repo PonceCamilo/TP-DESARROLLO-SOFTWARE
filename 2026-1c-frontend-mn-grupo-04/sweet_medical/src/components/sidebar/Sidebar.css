@@ -2,7 +2,7 @@
   width: 230px;
   height: 100%;
   overflow-y: auto;
-  background-color: white;
+  background-color: var(--primary-white);
   border-right: 1px solid var(--border-gray);
   padding: 1.5rem 0;
   flex-shrink: 0;
@@ -46,7 +46,7 @@
 
 .user-plan {
   font-size: 0.75rem;
-  color: var(--accent-red);
+  color: var(--primary-red);
   font-weight: 500;
 }
 
@@ -77,14 +77,14 @@
 }
 
 .sidebar-link:hover {
-  background-color: #fdf0f2;
-  color: var(--secondary-red);
+  background-color: #FFEBEE;
+  color: var(--primary-red);
 }
 
 .sidebar-link.active {
-  background-color: #fdf0f2;
-  color: var(--secondary-red);
-  border-left: 3px solid var(--secondary-red);
+  background-color: #FFEBEE;
+  color: var(--primary-red);
+  border-left: 3px solid var(--primary-red);
   font-weight: 600;
 }
 

@@ -5,7 +5,7 @@ body {
   font-family: 'Poppins', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #f4f6f9;
+  background-color: var(--light-gray);
 }
 
 code {
@@ -13,17 +13,18 @@ code {
 }
 
 :root {
-  --primary-red: #B01C2E;
-  --secondary-red: #C41E3A;
-  --accent-red: #D94055;
-  --primary-white: rgb(250, 250, 250);
-  --light-gray: #f5f5f5;
-  --border-gray: #e2e2e2;
-  --text-gray: #8a8a8a;
-  --text-dark: #4a4a4a;
+  --primary-red: #D32F2F;
+  --secondary-red: #B71C1C;
+  --accent-red: #FFCDD2;
+  --primary-white: #FFFFFF;
+  --light-gray: #F5F5F5;
+  --border-gray: #E0E0E0;
+  --text-gray: #757575;
+  --text-dark: #1828a3;
   --success-green: #27ae60;
   --warning-orange: #f39c12;
-  --danger-red: #C41E3A;
+  --danger-red: #D32F2F;
+  --institutional-blue: #1A237E;
 }
 
 * {
@@ -39,7 +40,9 @@ button {
   box-shadow: none;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
   width: 100%;
 }
@@ -56,4 +59,48 @@ html, body, #root {
 .link-no-style:visited {
   all: unset;
   cursor: pointer;
+}
+
+/* Centrado de contenedores principales de pantallas */
+.home-container,
+.home-medico-container,
+.busqueda-container,
+.preseleccion-container,
+.mis-turnos-container,
+.sedes-container,
+.historial-container,
+.historial-med-container,
+.historial-pac-container,
+.notificaciones-container,
+.miplan-container,
+.medicos-container,
+.servicios-container,
+.disponibilidades-container {
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+}
+
+/* --- Global Skeleton Styles --- */
+.skeleton-box,
+.skeleton-line {
+  background: linear-gradient(90deg, #f2f2f2 25%, #e6e6e6 50%, #f2f2f2 75%);
+  background-size: 200% 100%;
+  animation: loading-skeleton 2.2s infinite ease-in-out;
+  border-radius: 6px;
+}
+
+.skeleton-line {
+  height: 1rem;
+  width: 100%;
+}
+
+@keyframes loading-skeleton {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
 }

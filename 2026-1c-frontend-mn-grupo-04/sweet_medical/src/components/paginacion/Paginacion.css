@@ -8,7 +8,7 @@
 }
 
 .paginacion-btn {
-    background-color: #B01C2E;
+    background-color: var(--primary-red);
     color: white;
     border: none;
     border-radius: 50%;
@@ -23,11 +23,12 @@
 }
 
 .paginacion-btn:hover:not(:disabled) {
-    background-color: #8e1624;
+    background-color: var(--secondary-red);
 }
 
 .paginacion-btn:disabled {
-    background-color: #d9a0a7;
+    background-color: var(--border-gray);
+    color: var(--text-gray);
     cursor: not-allowed;
 }
 

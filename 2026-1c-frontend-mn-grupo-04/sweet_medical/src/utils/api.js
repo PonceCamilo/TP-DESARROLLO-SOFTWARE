@@ -8,7 +8,7 @@ const api = axios.create({
 
 // Interceptor de request - agregar token si existe
 api.interceptors.request.use(
-    config => {
+    async config => {
         const usuario = localStorage.getItem('username')
 
         const token = localStorage.getItem('authToken');
@@ -21,6 +21,11 @@ api.interceptors.request.use(
             if (!localStorage.getItem('username')) {
                 localStorage.setItem('username', usuario);
             }
+        }
+
+        // Simular delay de red (1000ms) para apreciar los skeletons en GET requests
+        if (config.method === 'get') {
+            await new Promise(resolve => setTimeout(resolve, 1000));
         }
 
         return config;
