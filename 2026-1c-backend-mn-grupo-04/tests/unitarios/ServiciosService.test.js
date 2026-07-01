@@ -9,7 +9,8 @@ describe("ServiciosService", () => {
     let serviciosService
     let mockMedicosRepository
     let mockServiciosValidator
-    let mockServiciosRepository
+    let mockEspecialidadesRepository
+    let mockPracticasRepository
 
     beforeEach(() => {
         jest.clearAllMocks()
@@ -17,8 +18,7 @@ describe("ServiciosService", () => {
         mockMedicosRepository = {
             obtenerMedicoPorId: jest.fn(),
             agregarEspecialidad: jest.fn(),
-            modificarEspecialidad: jest.fn(),
-            eliminarEspecialidad: jest.fn(),
+            eliminarEspecialidadDeMedico: jest.fn(),
             agregarPractica: jest.fn(),
             eliminarPracticaDeMedico: jest.fn(),
             instance: jest.fn()
@@ -27,10 +27,19 @@ describe("ServiciosService", () => {
         mockServiciosValidator = {
             camposEspecialidad: jest.fn(),
             camposPractica: jest.fn(),
-            practicaExistente: jest.fn().mockResolvedValue()
+            practicaExistente: jest.fn().mockResolvedValue(),
+            especialidadExistente: jest.fn().mockResolvedValue()
         }
 
-        mockServiciosRepository = {
+        mockEspecialidadesRepository = {
+            crearEspecialidad: jest.fn(),
+            obtenerEspecialidades: jest.fn(),
+            modificarEspecialidad: jest.fn(),
+            eliminarEspecialidadSoft: jest.fn(),
+            obtenerEspecialidadPorId: jest.fn(),
+        }
+
+        mockPracticasRepository = {
             crearPractica: jest.fn(),
             modificarPractica: jest.fn(),
             eliminarPracticaSoft: jest.fn(),
@@ -41,7 +50,8 @@ describe("ServiciosService", () => {
         serviciosService = new ServiciosService({
             medicosRepository: mockMedicosRepository,
             serviciosValidator: mockServiciosValidator,
-            serviciosRepository: mockServiciosRepository
+            especialidadesRepository: mockEspecialidadesRepository,
+            practicasRepository: mockPracticasRepository
         })
     })
 
@@ -63,12 +73,25 @@ describe("ServiciosService", () => {
     describe("crearEspecialidad", () => {
 
         it("Crea una especialidad correctamente", async () => {
+            mockEspecialidadesRepository.crearEspecialidad.mockResolvedValue(especialidad1)
+
+            return serviciosService.crearEspecialidad({ nombre: "Cardiología" }).then(result => {
+                expect(mockEspecialidadesRepository.crearEspecialidad).toHaveBeenCalledTimes(1)
+                expect(result).toEqual(expect.objectContaining({ nombre: especialidad1.nombre }))
+            })
+        })
+    })
+
+
+    describe("agregarEspecialidad", () => {
+
+        it("Agrega una especialidad existente a un medico correctamente", async () => {
             mockMedicosRepository.obtenerMedicoPorId.mockResolvedValue(crearMedicoMock())
             mockMedicosRepository.agregarEspecialidad.mockResolvedValue({
                 especialidades: { at: () => especialidad1 }
             })
 
-            return serviciosService.crearEspecialidad("med1", { nombre: "Cardiología" }).then(result => {
+            return serviciosService.agregarEspecialidad("med1", { id: "esp1" }).then(result => {
                 expect(mockMedicosRepository.agregarEspecialidad).toHaveBeenCalledTimes(1)
                 expect(result).toEqual(especialidad1)
             })
@@ -77,8 +100,16 @@ describe("ServiciosService", () => {
         it("Falla si el medico no existe", async () => {
             mockMedicosRepository.obtenerMedicoPorId.mockResolvedValue(null)
 
-            return serviciosService.crearEspecialidad("999", { nombre: "Cardiología" }).catch(error => {
+            return serviciosService.agregarEspecialidad("999", { id: "esp1" }).catch(error => {
                 expect(error).toBeInstanceOf(MedicoNotFoundError)
+            })
+        })
+
+        it("Falla si la especialidad no existe", async () => {
+            mockServiciosValidator.especialidadExistente.mockRejectedValue(new EspecialidadNotFoundError("999"))
+
+            return serviciosService.agregarEspecialidad("med1", { id: "999" }).catch(error => {
+                expect(error).toBeInstanceOf(EspecialidadNotFoundError)
             })
         })
     })
@@ -87,29 +118,18 @@ describe("ServiciosService", () => {
     describe("modificarEspecialidad", () => {
 
         it("Modifica una especialidad correctamente", async () => {
-            mockMedicosRepository.obtenerMedicoPorId.mockResolvedValue(crearMedicoMock({ especialidad: especialidad1 }))
-            mockMedicosRepository.modificarEspecialidad.mockResolvedValue({
-                especialidades: { id: () => especialidad2 }
-            })
+            mockEspecialidadesRepository.modificarEspecialidad.mockResolvedValue(especialidad2)
 
-            return serviciosService.modificarEspecialidad("med1", "esp1", { nombre: "Neurología" }).then(result => {
-                expect(mockMedicosRepository.modificarEspecialidad).toHaveBeenCalledTimes(1)
-                expect(result).toEqual(especialidad2)
-            })
-        })
-
-        it("Falla si el medico no existe", async () => {
-            mockMedicosRepository.obtenerMedicoPorId.mockResolvedValue(null)
-
-            return serviciosService.modificarEspecialidad("999", "esp1", { nombre: "Neurología" }).catch(error => {
-                expect(error).toBeInstanceOf(MedicoNotFoundError)
+            return serviciosService.modificarEspecialidad("esp1", { nombre: "Neurología" }).then(result => {
+                expect(mockEspecialidadesRepository.modificarEspecialidad).toHaveBeenCalledTimes(1)
+                expect(result).toEqual(expect.objectContaining({ nombre: especialidad2.nombre }))
             })
         })
 
         it("Falla si la especialidad no existe", async () => {
-            mockMedicosRepository.obtenerMedicoPorId.mockResolvedValue(crearMedicoMock({ especialidad: null }))
+            mockServiciosValidator.especialidadExistente.mockRejectedValue(new EspecialidadNotFoundError("999"))
 
-            return serviciosService.modificarEspecialidad("med1", "999", { nombre: "Neurología" }).catch(error => {
+            return serviciosService.modificarEspecialidad("999", { nombre: "Neurología" }).catch(error => {
                 expect(error).toBeInstanceOf(EspecialidadNotFoundError)
             })
         })
@@ -119,27 +139,41 @@ describe("ServiciosService", () => {
     describe("eliminarEspecialidad", () => {
 
         it("Elimina una especialidad correctamente", async () => {
-            mockMedicosRepository.obtenerMedicoPorId.mockResolvedValue(crearMedicoMock({ especialidad: especialidad1 }))
-            mockMedicosRepository.eliminarEspecialidad.mockResolvedValue({})
+            mockEspecialidadesRepository.eliminarEspecialidadSoft.mockResolvedValue(especialidad1)
 
-            return serviciosService.eliminarEspecialidad("med1", "esp1").then(result => {
-                expect(mockMedicosRepository.eliminarEspecialidad).toHaveBeenCalledTimes(1)
-                expect(result).toEqual(especialidad1)
+            return serviciosService.eliminarEspecialidad("esp1").then(result => {
+                expect(mockEspecialidadesRepository.eliminarEspecialidadSoft).toHaveBeenCalledTimes(1)
+                expect(result).toEqual(expect.objectContaining({ nombre: especialidad1.nombre }))
+            })
+        })
+    })
+
+
+    describe("eliminarEspecialidadDeMedico", () => {
+
+        it("Elimina una especialidad de un medico correctamente", async () => {
+            mockMedicosRepository.obtenerMedicoPorId.mockResolvedValue(crearMedicoMock())
+            mockMedicosRepository.eliminarEspecialidadDeMedico.mockResolvedValue(especialidad1)
+
+            return serviciosService.eliminarEspecialidadDeMedico("med1", "esp1").then(result => {
+                expect(mockMedicosRepository.eliminarEspecialidadDeMedico).toHaveBeenCalledTimes(1)
+                expect(result).toEqual(expect.objectContaining({ nombre: especialidad1.nombre }))
             })
         })
 
         it("Falla si el medico no existe", async () => {
             mockMedicosRepository.obtenerMedicoPorId.mockResolvedValue(null)
 
-            return serviciosService.eliminarEspecialidad("999", "esp1").catch(error => {
+            return serviciosService.eliminarEspecialidadDeMedico("999", "esp1").catch(error => {
                 expect(error).toBeInstanceOf(MedicoNotFoundError)
             })
         })
 
         it("Falla si la especialidad no existe", async () => {
-            mockMedicosRepository.obtenerMedicoPorId.mockResolvedValue(crearMedicoMock({ especialidad: null }))
+            mockMedicosRepository.obtenerMedicoPorId.mockResolvedValue(crearMedicoMock())
+            mockServiciosValidator.especialidadExistente.mockRejectedValue(new EspecialidadNotFoundError("999"))
 
-            return serviciosService.eliminarEspecialidad("med1", "999").catch(error => {
+            return serviciosService.eliminarEspecialidadDeMedico("med1", "999").catch(error => {
                 expect(error).toBeInstanceOf(EspecialidadNotFoundError)
             })
         })
@@ -149,10 +183,10 @@ describe("ServiciosService", () => {
     describe("crearPractica", () => {
 
         it("Crea una practica correctamente", async () => {
-            mockServiciosRepository.crearPractica.mockResolvedValue(practica1)
+            mockPracticasRepository.crearPractica.mockResolvedValue(practica1)
 
             return serviciosService.crearPractica(practica1).then(result => {
-                expect(mockServiciosRepository.crearPractica).toHaveBeenCalledTimes(1)
+                expect(mockPracticasRepository.crearPractica).toHaveBeenCalledTimes(1)
                 expect(result).toEqual(expect.objectContaining({ nombre: practica1.nombre }))
             })
         })
@@ -194,10 +228,10 @@ describe("ServiciosService", () => {
     describe("modificarPractica", () => {
 
         it("Modifica una practica correctamente", async () => {
-            mockServiciosRepository.modificarPractica.mockResolvedValue(practica2)
+            mockPracticasRepository.modificarPractica.mockResolvedValue(practica2)
 
             return serviciosService.modificarPractica("pra1", { costo: 10000 }).then(result => {
-                expect(mockServiciosRepository.modificarPractica).toHaveBeenCalledTimes(1)
+                expect(mockPracticasRepository.modificarPractica).toHaveBeenCalledTimes(1)
                 expect(result).toEqual(expect.objectContaining({ nombre: practica2.nombre }))
             })
         })
@@ -215,10 +249,10 @@ describe("ServiciosService", () => {
     describe("eliminarPractica", () => {
 
         it("Elimina una practica correctamente", async () => {
-            mockServiciosRepository.eliminarPracticaSoft.mockResolvedValue(practica1)
+            mockPracticasRepository.eliminarPracticaSoft.mockResolvedValue(practica1)
 
             return serviciosService.eliminarPractica("pra1").then(result => {
-                expect(mockServiciosRepository.eliminarPracticaSoft).toHaveBeenCalledTimes(1)
+                expect(mockPracticasRepository.eliminarPracticaSoft).toHaveBeenCalledTimes(1)
                 expect(result).toEqual(expect.objectContaining({ nombre: practica1.nombre }))
             })
         })

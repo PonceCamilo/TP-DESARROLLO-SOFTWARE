@@ -33,13 +33,15 @@ describe("DisponibilidadesService", () => {
         }
 
         mockTurnosService = {
-            generarTurnos: jest.fn().mockResolvedValue()
+            generarTurnos: jest.fn().mockResolvedValue(),
+            eliminarTurnosDisponibilidadModificada: jest.fn().mockResolvedValue([])
         }
 
         mockDisponibilidadesRepository.instance.mockReturnValue(mockDisponibilidadesRepository)
 
         mockMedicosRepository = {
-            agregarDisponibilidad: jest.fn().mockResolvedValue()
+            agregarDisponibilidad: jest.fn().mockResolvedValue(),
+            eliminarDisponibilidad: jest.fn().mockResolvedValue()
         }
 
         disponibilidadesService = new DisponibilidadesService({
