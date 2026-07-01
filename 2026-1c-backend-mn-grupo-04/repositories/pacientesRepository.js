@@ -9,11 +9,8 @@ export class PacientesRepository {
     }
 
     crearPaciente(data) {
-
-        const nuevoPaciente =
-            new this.model(data)
-
-        return nuevoPaciente.save()
+        const nuevoPaciente = new this.model(data)
+        return nuevoPaciente.save().then(paciente => this.model.findById(paciente._id))
     }
 
     obtenerPorDni(dni) {
