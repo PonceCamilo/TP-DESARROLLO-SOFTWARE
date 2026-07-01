@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import sedesService from '../../services/sedesService';
 import PageHeader from '../../components/pageHeader/PageHeader.jsx';
+import MapaSedeSelector from '../../components/mapaSedeSelector/MapaSedeSelector.jsx';
 import './Sedes.css';
 
 export default function Sedes() {
     const [sedes, setSedes] = useState([]);
-    const [sedeSeleccionada, setSedeSeleccionada] = useState(null);
+    const [sedeSeleccionadaId, setSedeSeleccionadaId] = useState(null);
     const [cargando, setCargando] = useState(true);
 
     useEffect(() => {
@@ -15,7 +16,7 @@ export default function Sedes() {
                 if (isMounted) {
                     setSedes(data || []);
                     if (data && data.length > 0) {
-                        setSedeSeleccionada(data[0]);
+                        setSedeSeleccionadaId(data[0].id ?? data[0]._id);
                     }
                     setCargando(false);
                 }
@@ -66,44 +67,11 @@ export default function Sedes() {
                     titulo="Nuestras Sedes"
                     subtitulo="Selecciona una sede para ver su ubicación en el mapa."
                 />
-                <div className="map-container">
-                    <div className="map-selector">
-                        {sedes.map(sede => {
-                            const isSelected = (sedeSeleccionada?.id || sedeSeleccionada?._id) === (sede.id || sede._id);
-                            return (
-                                <button
-                                    key={sede.id || sede._id}
-                                    className={`btn-sede ${isSelected ? 'active' : ''}`}
-                                    onClick={() => setSedeSeleccionada(sede)}
-                                >
-                                    {sede.nombre}
-                                </button>
-                            );
-                        })}
-                    </div>
-                    {sedeSeleccionada && (
-                        <>
-                            <div className="map-info">
-                                <p><strong>Dirección:</strong> {sedeSeleccionada.direccion}</p>
-                            </div>
-                            {sedeSeleccionada.iframeSrc && (
-                                <div className="map-responsive-wrapper">
-                                    <iframe
-                                        key={sedeSeleccionada.id || sedeSeleccionada._id}
-                                        src={sedeSeleccionada.iframeSrc}
-                                        width="600"
-                                        height="450"
-                                        style={{ border: 0 }}
-                                        allowFullScreen=""
-                                        loading="lazy"
-                                        referrerPolicy="no-referrer-when-downgrade"
-                                        title={`Mapa de ${sedeSeleccionada.nombre}`}
-                                    ></iframe>
-                                </div>
-                            )}
-                        </>
-                    )}
-                </div>
+                <MapaSedeSelector
+                    sedes={sedes}
+                    sedeSeleccionadaId={sedeSeleccionadaId}
+                    onSeleccionar={setSedeSeleccionadaId}
+                />
             </section>
         </div>
     );
