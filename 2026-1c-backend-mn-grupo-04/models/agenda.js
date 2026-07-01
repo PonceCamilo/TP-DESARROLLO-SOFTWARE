@@ -55,7 +55,7 @@ export class Agenda {
 
                     fechaConHora.setHours(horas, minutos, 0, 0);
 
-                    const fechaConHoraArg = new Date(fechaConHora.getTime() + (-3 * 60) * 60000)
+                    const fechaConHoraArg = fechaConHora;
 
                     const fechaConHoraFin = new Date(fechaConHoraArg)
 
