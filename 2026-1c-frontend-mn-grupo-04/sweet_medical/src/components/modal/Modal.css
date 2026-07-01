@@ -1,7 +1,4 @@
-/* Estilos compartidos para todos los modales de la app.
-   Antes vivían duplicados dentro de MisTurnos.css y se "heredaban"
-   en otras features vía @import. Ahora cualquier feature que use
-   <Modal>, <ConfirmModal> o <ModalCancelarTurno> los obtiene gratis. */
+
 
 .modal-overlay {
     position: fixed;

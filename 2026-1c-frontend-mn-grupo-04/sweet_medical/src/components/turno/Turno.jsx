@@ -11,12 +11,7 @@ const obtenerSede = (turno) => {
     return typeof turno.sede === 'string' ? turno.sede : turno.sede?.nombre;
 };
 
-// Card genérica para mostrar un turno. Además del caso "turno disponible
-// para reservar" (Busqueda), soporta overrides de ícono/título/subtítulo,
-// fecha/hora/sede ya formateadas, una fila extra de detalle, badge de
-// estado (Realizado/Cancelado) y motivo de cancelación, para poder
-// reutilizarse también en MisTurnos, MisTurnosMedico, Historial,
-// HistorialMedico e HistorialPacientes.
+
 const Turno = ({
                    turno,
                    estado,

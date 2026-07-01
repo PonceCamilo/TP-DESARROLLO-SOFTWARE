@@ -13,13 +13,13 @@
     animation: cardEnter 0.5s ease-out forwards;
 }
 
-/* Efecto Elevación (Hover) */
+
 .turno-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
 }
 
-/* Bordes Semánticos según el estado */
+
 .turno-card::before {
     content: '';
     position: absolute;
@@ -73,7 +73,7 @@
     font-size: 0.9rem;
 }
 
-/* Clases agregadas para los micro-componentes de la refactorización */
+
 .turno-detalle-item {
     display: flex;
     align-items: center;
@@ -133,7 +133,7 @@
     }
 }
 
-/* --- Efecto Esqueleto (Skeleton Screen), usado por <TurnoSkeleton /> --- */
+
 .turno-card.skeleton {
     pointer-events: none;
     border-color: #edf2f7;
@@ -172,7 +172,7 @@
     100% { background-position: -200% 0; }
 }
 
-/* Responsive Turno */
+
 @media (max-width: 768px) {
     .turno-card {
         flex-direction: column;
