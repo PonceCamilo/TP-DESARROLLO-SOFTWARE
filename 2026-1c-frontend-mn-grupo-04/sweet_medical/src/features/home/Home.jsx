@@ -1,12 +1,31 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { FaCalendarPlus, FaIdCard, FaClipboardList } from 'react-icons/fa';
 import api from '../../utils/api';
-import { formatearFechaCorta, formatearHora } from '../../utils/formatters';
-import AccionesRapidas from '../../components/accionesRapidas/AccionesRapidas.jsx';
 import './Home.css';
 import { useAuth } from "../../context/AuthContext";
 
+const formatFecha = (fechaStr) => {
+  if (!fechaStr) return '';
+  const fecha = new Date(fechaStr);
+  return fecha.toLocaleDateString('es-AR', {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+  }).toUpperCase();
+};
+
+const formatHora = (fechaStr) => {
+  if (!fechaStr) return '';
+  const fecha = new Date(fechaStr);
+  return fecha.toLocaleTimeString('es-AR', {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+};
+
 const Home = () => {
+  const navigate = useNavigate();
   const { usuario } = useAuth();
   const [turnos, setTurnos] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -71,7 +90,7 @@ const Home = () => {
                   </span>
                 </div>
                 <div className="agenda-card-footer">
-                  {formatearFechaCorta(turno.fechaHoraInicio)} — {formatearHora(turno.fechaHoraInicio, '')}
+                  {formatFecha(turno.fechaHoraInicio)} — {formatHora(turno.fechaHoraInicio)}
                 </div>
               </div>
             ))
@@ -81,18 +100,23 @@ const Home = () => {
 
       <section className="home-section">
         <h3 className="home-section-title">¿Qué necesitás hoy?</h3>
-        <AccionesRapidas
-          className="acciones-grid"
-          itemClassName="accion-card"
-          iconClassName="accion-icon"
-          labelClassName="accion-label"
-          arrowClassName="accion-arrow"
-          acciones={[
-            { icon: FaCalendarPlus, label: 'Sacar un Turno', path: '/app/busqueda' },
-            { icon: FaClipboardList, label: 'Mis Turnos', path: '/app/mis-turnos' },
-            { icon: FaIdCard, label: 'Mi Plan', path: '/app/mi-plan' },
-          ]}
-        />
+        <div className="acciones-grid">
+          <div className="accion-card" onClick={() => navigate('/app/busqueda')}>
+            <FaCalendarPlus className="accion-icon" />
+            <span className="accion-label">Sacar un Turno</span>
+            <span className="accion-arrow">›</span>
+          </div>
+          <div className="accion-card" onClick={() => navigate('/app/mis-turnos')}>
+            <FaClipboardList className="accion-icon" />
+            <span className="accion-label">Mis Turnos</span>
+            <span className="accion-arrow">›</span>
+          </div>
+          <div className="accion-card" onClick={() => navigate('/app/mi-plan')}>
+            <FaIdCard className="accion-icon" />
+            <span className="accion-label">Mi Plan</span>
+            <span className="accion-arrow">›</span>
+          </div>
+        </div>
       </section>
     </div>
   );

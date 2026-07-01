@@ -26,23 +26,23 @@ const Busqueda = () => {
   const { agregarAPreseleccion, estaPreseleccionado } = usePreseleccion();
 
   const [filtros, setFiltros] = useState({
-      sede: '',
-      medico: '',
-      rangoFechaDesde: '',
-      rangoFechaHasta: '',
-      practicaId: '',
+    sede: '',
+    medico: '',
+    rangoFechaDesde: '',
+    rangoFechaHasta: '',
+    practicaId: '',
   });
 
   useEffect(() => {
-      practicasService.obtenerPracticas().then(res => setPracticas(res));
-      medicosService.obtenerMedicos().then(res => setMedicos(res));
-      sedesService.obtenerSedes().then(res => setSedes(res));
+    practicasService.obtenerPracticas().then(res => setPracticas(res));
+    medicosService.obtenerMedicos().then(res => setMedicos(res));
+    sedesService.obtenerSedes().then(res => setSedes(res));
   }, []);
 
   useEffect(() => {
-      if (filtros.practicaId) {
-          buscar(paginaActual);
-      }
+    if (filtros.practicaId) {
+      buscar(paginaActual);
+    }
   }, [paginaActual]);
 
   const handleFiltro = (campo) => (e) => {
@@ -50,52 +50,52 @@ const Busqueda = () => {
   };
 
   const buscar = (paginaBusqueda = paginaActual) => {
-      if (!filtros.practicaId) {
-          setErrorPractica(true);
-          setCargando(false);
-          return;
-      }
-      setErrorPractica(false);
-      setCargando(true);
-      setError(null);
+    if (!filtros.practicaId) {
+      setErrorPractica(true);
+      setCargando(false);
+      return;
+    }
+    setErrorPractica(false);
+    setCargando(true);
+    setError(null);
 
-      const filtrosConFecha = {
-          ...filtros,
-          rangoFechaDesde: filtros.rangoFechaDesde ? `${filtros.rangoFechaDesde}T00:00:00` : '',
-          rangoFechaHasta: filtros.rangoFechaHasta ? `${filtros.rangoFechaHasta}T23:59:59` : '',
-      };
+    const filtrosConFecha = {
+      ...filtros,
+      rangoFechaDesde: filtros.rangoFechaDesde ? `${filtros.rangoFechaDesde}T00:00:00` : '',
+      rangoFechaHasta: filtros.rangoFechaHasta ? `${filtros.rangoFechaHasta}T23:59:59` : '',
+    };
 
-      console.log("Filtros enviados al backend:", filtrosConFecha);
+    console.log("Filtros enviados al backend:", filtrosConFecha);
 
-      turnosService.obtenerTurnosDisponibles(filtrosConFecha, paginaBusqueda)
-          .then(res => {
-              const data = (res.data || []);
-              setTurnosFiltrados(data);
-              setTotalPaginas(res.totalPages || 1);
+    turnosService.obtenerTurnosDisponibles(filtrosConFecha, paginaBusqueda)
+      .then(res => {
+        const data = (res.data || []);
+        setTurnosFiltrados(data);
+        setTotalPaginas(res.totalPages || 1);
 
-              if (paginaActual !== paginaBusqueda) {
-                  setPaginaActual(paginaBusqueda);
-              }
-          })
-          .catch(err => {
-              setTurnosFiltrados([]);
-              console.error('Error cargando turnos:', err);
-              setError(err.response?.data?.error || 'Error cargando turnos');
-          })
-          .finally(() => setCargando(false));
+        if (paginaActual !== paginaBusqueda) {
+          setPaginaActual(paginaBusqueda);
+        }
+      })
+      .catch(err => {
+        setTurnosFiltrados([]);
+        console.error('Error cargando turnos:', err);
+        setError(err.response?.data?.error || 'Error cargando turnos');
+      })
+      .finally(() => setCargando(false));
   };
 
   const limpiar = () => {
-      setFiltros({sede: '', medico: '', rangoFechaDesde: '', rangoFechaHasta: '', practicaId: '' });
-      setTurnosFiltrados([]);
-      setPaginaActual(1);
-      setError(null);
-      setErrorPractica(false);
+    setFiltros({ sede: '', medico: '', rangoFechaDesde: '', rangoFechaHasta: '', practicaId: '' });
+    setTurnosFiltrados([]);
+    setPaginaActual(1);
+    setError(null);
+    setErrorPractica(false);
   };
 
   const handleSubmit = (e) => {
-      e.preventDefault();
-      buscar(1);
+    e.preventDefault();
+    buscar(1);
   };
 
   return (
@@ -147,59 +147,59 @@ const Busqueda = () => {
         </form>
 
         <div aria-live="polite" className="resultados-container">
-        {cargando ? (
+          {cargando ? (
             <div className="spinner-wrapper">
-                <Spinner />
+              <Spinner />
             </div>
-        ) : error ? (
+          ) : error ? (
             <div className="error-busqueda">
-                <span className="error-icono">⚠️</span>
-                <p className="error-detalle">{error}</p>
+              <span className="error-icono">⚠️</span>
+              <p className="error-detalle">{error}</p>
             </div>
-        ) : turnosFiltrados.length === 0 ? (
+          ) : turnosFiltrados.length === 0 ? (
             <p className="sin-resultados">No se encontraron turnos con los filtros seleccionados.</p>
-        ) : (
-          <>
-            <ListaTurnos>
-              {turnosFiltrados.map((turno) => {
-                const preseleccionado = estaPreseleccionado(turno.idTurno);
-                return (
-                  <Turno
-                    key={turno.idTurno}
-                    turno={turno}
-                    showCosto={true}
-                    showCobertura={true}
-                    actions={
-                      <button
-                        type="button"
-                        className={`btn-preseleccionar ${preseleccionado ? 'btn-quitar' : ''}`}
-                        onClick={() => {
-                          agregarAPreseleccion(turno);
-                        }}
-                        disabled={preseleccionado}
-                        aria-label={preseleccionado ? `Turno del ${turno.fechaHoraInicio} preseleccionado` : `Preseleccionar turno del ${turno.fechaHoraInicio}`}
-                      >
-                        <FaCalendarPlus aria-hidden="true" style={{ marginRight: '0.4rem' }} />
-                        {preseleccionado ? 'Preseleccionado' : 'Preseleccionar'}
-                      </button>
-                    }
-                  />
-                );
-              })}
-            </ListaTurnos>
+          ) : (
+            <>
+              <ListaTurnos>
+                {turnosFiltrados.map((turno) => {
+                  const preseleccionado = estaPreseleccionado(turno.idTurno);
+                  return (
+                    <Turno
+                      key={turno.idTurno}
+                      turno={turno}
+                      showCosto={true}
+                      showCobertura={true}
+                      actions={
+                        <button
+                          type="button"
+                          className={`btn-preseleccionar ${preseleccionado ? 'btn-quitar' : ''}`}
+                          onClick={() => {
+                            agregarAPreseleccion(turno);
+                          }}
+                          disabled={preseleccionado}
+                          aria-label={preseleccionado ? `Turno del ${turno.fechaHoraInicio} preseleccionado` : `Preseleccionar turno del ${turno.fechaHoraInicio}`}
+                        >
+                          <FaCalendarPlus aria-hidden="true" style={{ marginRight: '0.4rem' }} />
+                          {preseleccionado ? 'Preseleccionado' : 'Preseleccionar'}
+                        </button>
+                      }
+                    />
+                  );
+                })}
+              </ListaTurnos>
 
-            <Paginacion
-              paginaActual={paginaActual}
-              totalPaginas={totalPaginas}
-              setPaginaActual={setPaginaActual}
-            />
+              <Paginacion
+                paginaActual={paginaActual}
+                totalPaginas={totalPaginas}
+                setPaginaActual={setPaginaActual}
+              />
 
-          </>
-        )}
+            </>
+          )}
         </div>
       </section>
-        </>
-    );
+    </>
+  );
 };
 
 export default Busqueda;

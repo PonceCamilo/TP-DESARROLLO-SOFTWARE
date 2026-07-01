@@ -32,7 +32,7 @@
     display: flex;
     align-items: center;
     gap: 1rem;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
 }
 
 .stat-icon {
@@ -78,19 +78,26 @@
 }
 
 .turno-medico-card {
-    background: white;
-    border: 1px solid var(--border-gray);
-    border-radius: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--text-muted);
+    border-radius: 8px;
     padding: 1rem 1.25rem;
     display: flex;
     align-items: center;
     gap: 1.5rem;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
-    transition: box-shadow 0.2s;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    cursor: default;
 }
 
 .turno-medico-card:hover {
-    box-shadow: 0 4px 12px rgba(176,28,46,0.08);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
+    border-color: var(--border-subtle);
+}
+
+.turno-medico-card.disponible {
+    border-left-color: var(--success);
 }
 
 .turno-medico-fecha {
@@ -176,7 +183,7 @@
 }
 
 .accion-medico-card:hover {
-    box-shadow: 0 4px 12px rgba(176,28,46,0.1);
+    box-shadow: 0 4px 12px rgba(176, 28, 46, 0.1);
     border-color: var(--accent-red);
 }
 
@@ -201,6 +208,7 @@
     .home-medico-stats {
         grid-template-columns: 1fr;
     }
+
     .acciones-medico-grid {
         grid-template-columns: 1fr;
     }

@@ -14,7 +14,7 @@
 .layout-main {
   flex: 1;
   padding: 2rem;
-  background-color: var(--light-gray);
+  background-color: var(--bg-app);
   overflow-y: auto;
 }
 

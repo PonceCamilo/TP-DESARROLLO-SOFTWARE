@@ -1,15 +1,16 @@
 .navbar-bg {
-  background-color: var(--primary-red);
+  background-color: var(--bg-card);
   height: 5rem;
   padding: 0 2rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  border-bottom: 1px solid var(--border-subtle);
   position: sticky;
   top: 0;
   z-index: 100;
 }
 
 .navbar-sweet {
-  color: var(--primary-white);
+  color: var(--text-main);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -23,7 +24,7 @@
 }
 
 .brand-text {
-  color: var(--primary-white);
+  color: var(--text-main);
   font-size: 1.5rem;
   font-weight: 700;
   margin: 0;
@@ -31,18 +32,19 @@
 }
 
 .nav-link-item {
-  color: rgba(255,255,255,0.85);
+  color: var(--text-muted);
   font-size: 0.9rem;
+  font-weight: 500;
   cursor: pointer;
   transition: color 0.2s;
 }
 
 .nav-link-item:hover {
-  color: white;
+  color: var(--primary-red);
 }
 
 .nav-icon-btn {
-  color: var(--primary-white);
+  color: var(--text-muted) !important;
   font-size: 1.25rem;
   background-color: transparent;
   border: none;
@@ -51,6 +53,20 @@
   position: relative;
   display: flex;
   align-items: center;
+  transition: color 0.2s;
+}
+
+.nav-icon-btn svg {
+  color: var(--text-muted) !important;
+  transition: color 0.2s;
+}
+
+.nav-icon-btn:hover svg {
+  color: var(--primary-red) !important;
+}
+
+.nav-icon-btn:hover {
+  color: var(--primary-red) !important;
 }
 
 .cart-btn {
@@ -61,7 +77,7 @@
   position: absolute;
   top: -4px;
   right: -4px;
-  background-color: #e74c3c;
+  background-color: var(--primary-red);
   color: white;
   border-radius: 50%;
   width: 18px;
@@ -71,7 +87,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--primary-red);
+  border: 1px solid var(--primary-white);
 }
 
 .brand-container {
@@ -86,29 +102,64 @@
 
 /* --- Animaciones de Notificación --- */
 .bell-ringing {
-  animation: ring 2s 0.5s ease-out; /* Inicia después de 0.5s */
+  animation: ring 2s 0.5s ease-out;
+  /* Inicia después de 0.5s */
   transform-origin: top center;
 }
 
 @keyframes ring {
-  0% { transform: rotate(0); }
-  5% { transform: rotate(15deg); }
-  10% { transform: rotate(-15deg); }
-  15% { transform: rotate(10deg); }
-  20% { transform: rotate(-10deg); }
-  25% { transform: rotate(5deg); }
-  30% { transform: rotate(-5deg); }
-  35% { transform: rotate(0); }
-  100% { transform: rotate(0); }
+  0% {
+    transform: rotate(0);
+  }
+
+  5% {
+    transform: rotate(15deg);
+  }
+
+  10% {
+    transform: rotate(-15deg);
+  }
+
+  15% {
+    transform: rotate(10deg);
+  }
+
+  20% {
+    transform: rotate(-10deg);
+  }
+
+  25% {
+    transform: rotate(5deg);
+  }
+
+  30% {
+    transform: rotate(-5deg);
+  }
+
+  35% {
+    transform: rotate(0);
+  }
+
+  100% {
+    transform: rotate(0);
+  }
 }
 
 .cart-count.animated-pop {
-  animation: pop 0.5s 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; /* Inicia después de 0.2s */
+  animation: pop 0.5s 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  /* Inicia después de 0.2s */
 }
 
 @keyframes pop {
-  0% { transform: scale(0); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 
@@ -116,7 +167,7 @@
 .hamburger-btn {
   display: none;
   font-size: 1.2rem;
-  color: white;
+  color: var(--text-main);
 }
 
 @media (max-width: 768px) {

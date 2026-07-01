@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { getTurnosDisponibles } from '../../mockdata/turnosData';
 import { FaTimes, FaExchangeAlt } from 'react-icons/fa';
+import { useAuth } from '../../context/AuthContext';
+import api from '../../utils/api';
+import turnosService from '../../services/turnosService';
 import Modal from '../../components/modal/Modal.jsx';
 import ModalCancelarTurno from '../../components/turno/ModalCancelarTurno.jsx';
 import Turno from '../../components/turno/Turno.jsx';
@@ -11,6 +13,7 @@ import SelectorHorarios from '../../components/selectorHorarios/SelectorHorarios
 import './MisTurnos.css';
 
 export default function MisTurnos() {
+    const { usuario } = useAuth();
     const [turnos, setTurnos] = useState([]);
     const [cargando, setCargando] = useState(true);
 
@@ -36,19 +39,23 @@ export default function MisTurnos() {
     };
 
     useEffect(() => {
+        if (!usuario?._id) return;
         setCargando(true);
         let isMounted = true;
 
-        getTurnosDisponibles()
-            .then(todosLosTurnos => {
+        api.get(`/turnos?paciente=${usuario._id}&limit=100`)
+            .then(res => {
                 if (isMounted) {
-                    const turnosMokeados = todosLosTurnos.map((t, idx) => ({
+                    const turnosRaw = res.data?.data || res.data || [];
+                    const mapped = turnosRaw.map((t) => ({
                         ...t,
-                        id: t.id || `t-${idx}`,
-                        estadoReal: idx % 3 === 0 ? 'RESERVADO' : idx % 3 === 1 ? 'REALIZADO' : 'CANCELADO',
-                        motivoCancelacion: idx % 3 === 2 ? 'Superposición con otra actividad laboral.' : ''
+                        id: t.idTurno || t._id,
+                        medico: t.medico || { nombre: 'Médico de Cartilla' },
+                        especialidad: t.especialidad?.nombre || t.especialidad || 'General',
+                        estadoReal: t.estado,
+                        motivoCancelacion: t.motivo || ''
                     }));
-                    setTurnos(turnosMokeados);
+                    setTurnos(mapped);
                     setCargando(false);
                 }
             })
@@ -62,9 +69,9 @@ export default function MisTurnos() {
         return () => {
             isMounted = false;
         };
-    }, []);
+    }, [usuario?._id]);
 
-    const turnosFiltrados = turnos.filter(turno => turno.estadoReal === 'RESERVADO');
+    const turnosFiltrados = turnos.filter(turno => turno.estadoReal === 'RESERVADO' || turno.estadoReal === 'CONFIRMADO');
 
 
     const abrirModalReprogramar = (turno) => {
@@ -79,9 +86,17 @@ export default function MisTurnos() {
             alert("Por favor selecciona una fecha y un horario.");
             return;
         }
-        console.log("Reprogramando turno ", turnoAReprogramar.id, " para el ", nuevaFecha, " a las ", horarioSeleccionado);
-        setTurnos(turnos.map(t => t.id === turnoAReprogramar.id ? { ...t, fecha: nuevaFecha, hora: horarioSeleccionado } : t));
-        setTurnoAReprogramar(null);
+        const nuevaFechaHora = `${nuevaFecha}T${horarioSeleccionado}:00`;
+        
+        api.patch(`/turnos/${turnoAReprogramar.id}`, { fechaHoraInicio: nuevaFechaHora })
+            .then(() => {
+                setTurnos(prev => prev.map(t => t.id === turnoAReprogramar.id ? { ...t, fechaHoraInicio: nuevaFechaHora, fecha: nuevaFecha, hora: horarioSeleccionado } : t));
+                setTurnoAReprogramar(null);
+            })
+            .catch(err => {
+                console.error("Error al reprogramar turno:", err);
+                alert("No se pudo reprogramar el turno. Intente nuevamente.");
+            });
     };
 
 
@@ -90,15 +105,27 @@ export default function MisTurnos() {
     };
 
     const confirmarCancelacion = (motivo) => {
-        console.log("Cancelando turno ", turnoACancelar.id, " \nMotivo: ", motivo);
-        setTurnos(turnos.map(t => t.id === turnoACancelar.id ? { ...t, estadoReal: 'CANCELADO', motivoCancelacion: motivo } : t));
-        setTurnoACancelar(null);
+        if (!turnoACancelar) return;
+
+        turnosService.cancelarTurnoConMotivo(turnoACancelar.id, motivo)
+            .then(() => {
+                setTurnos(prev => prev.map(t => t.id === turnoACancelar.id ? { ...t, estadoReal: 'CANCELADO', motivoCancelacion: motivo } : t));
+                setTurnoACancelar(null);
+            })
+            .catch(err => {
+                console.error("Error al cancelar turno:", err);
+                alert("No se pudo cancelar el turno. Intente nuevamente.");
+            });
     };
 
     const esCancelable = (turno) => {
-        if (!turno.fecha || !turno.hora) return false;
+        const fechaTurno = turno.fechaHoraInicio 
+            ? new Date(turno.fechaHoraInicio) 
+            : new Date(`${turno.fecha}T${turno.hora}`);
+        
+        if (isNaN(fechaTurno.getTime())) return false;
+        
         const ahora = new Date();
-        const fechaTurno = new Date(`${turno.fecha}T${turno.hora}`);
         const unaHoraEnMilisegundos = 60 * 60 * 1000;
 
         return (fechaTurno.getTime() - ahora.getTime()) > unaHoraEnMilisegundos;
