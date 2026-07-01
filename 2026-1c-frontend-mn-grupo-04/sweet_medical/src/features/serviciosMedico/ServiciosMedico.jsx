@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Spinner } from 'react-bootstrap';
 import { FaStethoscope, FaFlask, FaPlus, FaTrash } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext.jsx';
 import medicosService from '../../services/medicosService.js';
@@ -161,9 +160,37 @@ const ServiciosMedico = () => {
     if (cargando) {
         return (
             <div className="servicios-container">
-                <div className="servicios-loading">
-                    <Spinner />
-                </div>
+                <PageHeader
+                    className="servicios-page-header"
+                    titulo="Mis Servicios"
+                    subtitulo="Gestioná las especialidades y prácticas que ofrecés."
+                />
+                <section className="servicios-section">
+                    <div className="servicios-section-header">
+                        <div className="servicios-section-titulo" style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                            <div className="skeleton-box" style={{ width: '20px', height: '20px', borderRadius: '50%' }}></div>
+                            <div className="skeleton-line" style={{ width: '120px', height: '1.2rem' }}></div>
+                        </div>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem', padding: '1rem 0' }}>
+                        {[1, 2].map((i) => (
+                            <div key={i} className="skeleton-line" style={{ width: '100%', height: '3rem', borderRadius: '8px' }}></div>
+                        ))}
+                    </div>
+                </section>
+                <section className="servicios-section">
+                    <div className="servicios-section-header">
+                        <div className="servicios-section-titulo" style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                            <div className="skeleton-box" style={{ width: '20px', height: '20px', borderRadius: '50%' }}></div>
+                            <div className="skeleton-line" style={{ width: '100px', height: '1.2rem' }}></div>
+                        </div>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem', padding: '1rem 0' }}>
+                        {[1, 2].map((i) => (
+                            <div key={i} className="skeleton-line" style={{ width: '100%', height: '3rem', borderRadius: '8px' }}></div>
+                        ))}
+                    </div>
+                </section>
             </div>
         );
     }

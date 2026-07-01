@@ -10,6 +10,7 @@ const Preseleccion = () => {
   const navigate = useNavigate();
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState(null);
+  const [successMessage, setSuccessMessage] = useState(null);
   const { preseleccion, limpiarPreseleccion, quitarDePreseleccion } = usePreseleccion();
 
   const total = preseleccion.reduce((acc, t) => acc + t.costo, 0);
@@ -20,17 +21,17 @@ const Preseleccion = () => {
     setCargando(true);
     setError(null);
 
+    const cantidadReservada = preseleccion.length;
+
     turnosService.reservarMultiples(preseleccion)
       .then(() => {
-        alert(`✅ ${preseleccion.length} turno(s) reservado(s) correctamente.`);
+        setSuccessMessage(`Reservaste ${cantidadReservada} turno(s) correctamente. Podés ver el detalle en "Mis Turnos".`);
         limpiarPreseleccion();
-        navigate('/app');
       })
       .catch(err => {
         const mensaje = err.response?.data?.message || err.message || 'Hubo un error al reservar los turnos';
         console.error('Error al reservar:', err);
         setError(mensaje);
-        alert(`❌ ${mensaje}`);
       })
       .finally(() => setCargando(false));
   };
@@ -128,6 +129,19 @@ const Preseleccion = () => {
               disabled={cargando}
             >
               Vaciar selección
+            </button>
+          </div>
+        </div>
+      )}
+
+      {successMessage && (
+        <div className="modal-overlay">
+          <div className="modal-content success-modal">
+            <div className="success-icon-circle">✓</div>
+            <h3>¡Reserva Exitosa!</h3>
+            <p>{successMessage}</p>
+            <button className="btn-modal-close" onClick={() => { setSuccessMessage(null); navigate('/app'); }}>
+              Volver al Inicio
             </button>
           </div>
         </div>

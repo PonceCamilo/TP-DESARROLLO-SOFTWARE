@@ -1,17 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { Spinner } from 'react-bootstrap';
 import { TextField, Button, MenuItem } from '@mui/material';
 import { FaSearch, FaCalendarPlus } from 'react-icons/fa';
+import DatePicker, { registerLocale } from 'react-datepicker';
+import { es } from 'date-fns/locale';
+import 'react-datepicker/dist/react-datepicker.css';
 import './Busqueda.css';
 import turnosService from '../../services/turnosService.js';
 import practicasService from "../../services/practicasService";
 import medicosService from '../../services/medicosService.js';
 import sedesService from '../../services/sedesService.js';
 import Turno from '../../components/turno/Turno.jsx'
+import TurnoSkeleton from '../../components/turno/TurnoSkeleton.jsx';
 import ListaTurnos from "../../components/ListaTurnos/ListaTurnos.jsx";
 import Paginacion from '../../components/paginacion/Paginacion.jsx';
 import { PageMeta } from '../../components/metadata/PageMeta.jsx'
 import { usePreseleccion } from "../../context/PreseleccionContext";
+
+registerLocale('es', es);
 
 const Busqueda = () => {
   const [practicas, setPracticas] = useState([]);
@@ -25,6 +30,9 @@ const Busqueda = () => {
   const [errorPractica, setErrorPractica] = useState(false);
   const { agregarAPreseleccion, estaPreseleccionado } = usePreseleccion();
 
+  const [rangoFecha, setRangoFecha] = useState([null, null]);
+  const [startDate, endDate] = rangoFecha;
+
   const [filtros, setFiltros] = useState({
       sede: '',
       medico: '',
@@ -32,6 +40,14 @@ const Busqueda = () => {
       rangoFechaHasta: '',
       practicaId: '',
   });
+
+  const formatearLocalDate = (date) => {
+      if (!date) return '';
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+  };
 
   useEffect(() => {
       practicasService.obtenerPracticas().then(res => setPracticas(res));
@@ -59,10 +75,13 @@ const Busqueda = () => {
       setCargando(true);
       setError(null);
 
+      const fechaDesdeStr = startDate ? formatearLocalDate(startDate) : '';
+      const fechaHastaStr = endDate ? formatearLocalDate(endDate) : '';
+
       const filtrosConFecha = {
           ...filtros,
-          rangoFechaDesde: filtros.rangoFechaDesde ? `${filtros.rangoFechaDesde}T00:00:00` : '',
-          rangoFechaHasta: filtros.rangoFechaHasta ? `${filtros.rangoFechaHasta}T23:59:59` : '',
+          rangoFechaDesde: fechaDesdeStr ? `${fechaDesdeStr}T00:00:00` : '',
+          rangoFechaHasta: fechaHastaStr ? `${fechaHastaStr}T23:59:59` : '',
       };
 
       console.log("Filtros enviados al backend:", filtrosConFecha);
@@ -87,6 +106,7 @@ const Busqueda = () => {
 
   const limpiar = () => {
       setFiltros({sede: '', medico: '', rangoFechaDesde: '', rangoFechaHasta: '', practicaId: '' });
+      setRangoFecha([null, null]);
       setTurnosFiltrados([]);
       setPaginaActual(1);
       setError(null);
@@ -125,32 +145,40 @@ const Busqueda = () => {
               {sedes.map((s, i) => <MenuItem key={i} value={s.nombre}>{s.nombre}</MenuItem>)}
             </TextField>
 
-            <div className="fecha-field">
-              <label htmlFor="fechaDesde" className="fecha-label">Fecha desde</label>
-              <input id="fechaDesde" type="date" className="fecha-input" value={filtros.rangoFechaDesde} onChange={handleFiltro('rangoFechaDesde')} />
+            <div className="fecha-field-rango">
+              <label htmlFor="rangoFechas" className="fecha-label">Rango de fechas</label>
+              <DatePicker
+                selectsRange={true}
+                startDate={startDate}
+                endDate={endDate}
+                onChange={(update) => {
+                  setRangoFecha(update);
+                }}
+                isClearable={true}
+                locale="es"
+                dateFormat="dd/MM/yyyy"
+                placeholderText="Seleccioná un rango de fechas"
+                id="rangoFechas"
+                className="fecha-input"
+              />
             </div>
 
-            <div className="fecha-field">
-              <label htmlFor="fechaHasta" className="fecha-label">Fecha hasta</label>
-              <input id="fechaHasta" type="date" className="fecha-input" value={filtros.rangoFechaHasta} onChange={handleFiltro('rangoFechaHasta')} />
+            <div className="filtros-actions">
+              <Button type="button" variant="outlined" onClick={limpiar} size="small" style={{ height: '40px' }}>
+                Limpiar
+              </Button>
+              <Button type="submit" variant="contained" startIcon={<FaSearch />} size="small" style={{ height: '40px' }}>
+                Buscar
+              </Button>
             </div>
           </fieldset>
-
-          <div className="filtros-actions">
-            <Button type="button" variant="outlined" onClick={limpiar} size="small">
-              Limpiar
-            </Button>
-            <Button type="submit" variant="contained" startIcon={<FaSearch />} size="small">
-              Buscar
-            </Button>
-          </div>
         </form>
 
         <div aria-live="polite" className="resultados-container">
         {cargando ? (
-            <div className="spinner-wrapper">
-                <Spinner />
-            </div>
+            <ListaTurnos>
+                <TurnoSkeleton count={3} />
+            </ListaTurnos>
         ) : error ? (
             <div className="error-busqueda">
                 <span className="error-icono">⚠️</span>
