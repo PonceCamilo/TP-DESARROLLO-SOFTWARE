@@ -109,3 +109,33 @@
     color: var(--primary-red);
 }
 
+.turno-card-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.3rem 0.8rem;
+    border-radius: 9999px;
+    margin-left: 1rem;
+    flex-shrink: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.badge-realizado {
+    background-color: #f0fff4;
+    color: var(--success-green);
+    border: 1px solid #c6f6d5;
+}
+
+.badge-cancelado {
+    background-color: #fff5f5;
+    color: var(--primary-red);
+    border: 1px solid #fed7d7;
+}
+
+@media (max-width: 600px) {
+    .turno-card-badge {
+        margin-left: 0;
+        margin-top: 0.75rem;
+        align-self: flex-start;
+    }
+}

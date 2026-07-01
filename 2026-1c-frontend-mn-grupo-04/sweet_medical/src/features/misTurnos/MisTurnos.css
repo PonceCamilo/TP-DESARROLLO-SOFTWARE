@@ -17,7 +17,7 @@
     margin-bottom: 2rem;
 }
 
-
+/* --- Diseño y Efectos en las Tarjetas (Cards) --- */
 .turnos-list {
     display: flex;
     flex-direction: column;
@@ -116,7 +116,7 @@
     color: #c53030;
 }
 
-
+/* --- Botones de Acción con Efectos Activos --- */
 .turno-card-actions {
     display: flex;
     gap: 0.75rem;
@@ -160,7 +160,7 @@
     transform: scale(0.97);
 }
 
-
+/* --- Efecto Esqueleto (Skeleton Screen) --- */
 .turno-card.skeleton {
     pointer-events: none;
     border-color: #edf2f7;
@@ -203,7 +203,7 @@
     border: 1px dashed #cbd5e0;
 }
 
-
+/* --- Keyframes Animaciones --- */
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
@@ -225,9 +225,297 @@
     }
 }
 
+/* --- Modales --- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    animation: fadeIn 0.2s ease-out;
+}
 
-.action-btn:disabled {
+.modal-content {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 450px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.modal-content h3 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.danger-text { color: var(--primary-red); }
+.warning-text { font-size: 0.85rem; color: #718096; margin-bottom: 1.5rem; }
+
+.form-group {
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #4a5568;
+}
+
+.required { color: var(--primary-red); }
+
+.form-control {
+    padding: 0.75rem;
+    border: 1px solid #cbd5e0;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #3182ce;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.modal-actions button {
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+}
+
+.btn-secondary { background-color: #edf2f7; color: #4a5568; }
+.btn-secondary:hover { background-color: #e2e8f0; }
+
+.btn-primary { background-color: #3182ce; color: white; }
+.btn-primary:hover { background-color: #2b6cb0; }
+
+.btn-danger { background-color: var(--primary-red); color: white; }
+.btn-danger:hover { background-color: #c53030; opacity: 0.9; }
+
+/* --- Errores y Animación Shake --- */
+.input-error {
+    border-color: var(--primary-red) !important;
+    background-color: #fff5f5;
+}
+
+.error-message {
+    color: var(--primary-red);
+    font-size: 0.8rem;
+    margin-top: 0.4rem;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+}
+
+.shake-animation {
+    animation: shake 0.4s ease-in-out;
+}
+
+/* --- Estilos para Slots de Horarios --- */
+.horarios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 0.75rem;
+}
+
+.btn-horario {
+    padding: 0.6rem;
+    border: 1px solid #cbd5e0;
+    border-radius: 6px;
+    background-color: #f7fafc;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+}
+
+.btn-horario:hover {
+    background-color: #ebf8ff;
+    border-color: #3182ce;
+}
+
+.btn-horario.active {
+    background-color: #3182ce;
+    color: white;
+    border-color: #3182ce;
+}
+
+/* --- Estilos para Botones Deshabilitados --- */
+.action-btn:disabled,
+.modal-actions button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
     transform: none !important;
+}
+
+/* --- Modal Reprogramar --- */
+.modal-reprogramar {
+    background: #fff;
+    border-radius: 12px;
+    width: 560px;
+    max-width: 95vw;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+}
+
+.modal-reprogramar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 24px 24px 16px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.modal-reprogramar-header h3 {
+    margin: 0 0 4px;
+    font-size: 1.15rem;
+    color: #1a1a2e;
+}
+
+.modal-reprogramar-header p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #666;
+}
+
+.modal-close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #999;
+    font-size: 1rem;
+    padding: 4px;
+    line-height: 1;
+}
+
+.modal-close-btn:hover { color: #333; }
+
+.modal-reprogramar-body {
+    padding: 16px 24px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.slots-msg {
+    text-align: center;
+    color: #888;
+    padding: 24px 0;
+}
+
+.slots-grupo {
+    margin-bottom: 20px;
+}
+
+.slots-fecha {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: capitalize;
+    color: #8a1538;
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 6px;
+    margin: 0 0 10px;
+}
+
+.slots-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.slot-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: 1.5px solid #dde1e7;
+    border-radius: 20px;
+    background: #f8f9fa;
+    font-size: 0.85rem;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.slot-chip:hover {
+    border-color: #8a1538;
+    background: #fff5f7;
+    color: #8a1538;
+}
+
+.slot-chip.selected {
+    border-color: #8a1538;
+    background: #8a1538;
+    color: #fff;
+}
+
+.modal-reprogramar-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 24px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.modal-reprogramar-footer .btn-secondary {
+    background: #edf2f7;
+    color: #4a5568;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.modal-reprogramar-footer .btn-secondary:hover {
+    background: #e2e8f0;
+}
+
+.modal-reprogramar-footer .btn-primary {
+    background: #8a1538;
+    color: #fff;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 2px 8px rgba(138,21,56,0.3);
+}
+
+.modal-reprogramar-footer .btn-primary:hover {
+    background: #6e1030;
+}
+
+.modal-reprogramar-footer .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
 }

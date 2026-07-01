@@ -1,8 +1,6 @@
 import React from 'react';
 import { FaBell, FaCheckDouble, FaCheck } from 'react-icons/fa';
 import { useNotificaciones } from '../../context/NotificacionesContext';
-import { formatearFecha } from '../../utils/formatters';
-import PageHeader from '../../components/pageHeader/PageHeader.jsx';
 import './Notificaciones.css';
 
 export default function Notificaciones() {
@@ -13,11 +11,10 @@ export default function Notificaciones() {
 
     return (
         <div className="notificaciones-container">
-            <PageHeader
-                className="notificaciones-header"
-                titulo="Centro de Notificaciones"
-                subtitulo="Aquí encontrarás todas las actualizaciones sobre tus turnos y cuenta."
-            />
+            <header className="notificaciones-header">
+                <h2>Centro de Notificaciones</h2>
+                <p>Aquí encontrarás todas las actualizaciones sobre tus turnos y cuenta.</p>
+            </header>
 
             <div className="notificaciones-actions">
                 <button
@@ -39,7 +36,7 @@ export default function Notificaciones() {
                         </div>
                         <div className="notificacion-body">
                             <p className="notificacion-texto">{notificacion.mensaje}</p>
-                            <span className="notificacion-fecha">{formatearFecha(notificacion.fecha)}</span>
+                            <span className="notificacion-fecha">{new Date(notificacion.fecha).toLocaleDateString('es-AR')}</span>
                         </div>
                         {!notificacion.leida && (
                             <button
