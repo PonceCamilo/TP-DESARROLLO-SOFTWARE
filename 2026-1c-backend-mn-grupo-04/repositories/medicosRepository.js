@@ -53,18 +53,29 @@ export class MedicosRepository {
         return this.model.findByIdAndUpdate(idMedico, {eliminado: true}, { returnDocument: 'after' })
     }
 
-    agregarEspecialidad(idMedico, especialidadId) {
+    agregarEspecialidad(idMedico, especialidad) {
         return this.model.findByIdAndUpdate(
             idMedico,
-            { $push: { especialidades: especialidadId } },
+            { $push: { especialidades: especialidad } },
             { returnDocument: 'after' }
         )
     }
 
-    eliminarEspecialidadDeMedico(idMedico, idEspecialidad) {
+    modificarEspecialidad(idMedico, idEspecialidad, data) {
+        const campos = {}
+        if (data.nombre) campos['especialidades.$.nombre'] = data.nombre
+
+        return this.model.findOneAndUpdate(
+            { _id: idMedico, 'especialidades._id': idEspecialidad },
+            { $set: campos },
+            { returnDocument: 'after' }
+        )
+    }
+
+    eliminarEspecialidad(idMedico, idEspecialidad) {
         return this.model.findByIdAndUpdate(
             idMedico,
-            { $pull: { especialidades: idEspecialidad } },
+            { $pull: { especialidades: { _id: idEspecialidad } } },
             { returnDocument: 'after' }
         )
     }
@@ -76,6 +87,7 @@ export class MedicosRepository {
             { returnDocument: 'after' }
         )
     }
+
 
     eliminarPracticaDeMedico(idMedico, idPractica) {
         return this.model.findByIdAndUpdate(

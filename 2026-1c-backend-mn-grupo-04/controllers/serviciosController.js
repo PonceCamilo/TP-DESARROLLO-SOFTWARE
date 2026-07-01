@@ -11,7 +11,7 @@ export class ServiciosController {
 
     crearEspecialidad(req, res) {
         this.serviciosValidator.camposEspecialidad(req.body)
-        return this.serviciosService.crearEspecialidad(req.body)
+        return this.serviciosService.crearEspecialidad(req.params.id, req.body)
             .then(medico => res.status(201).json(medico))
     }
 
@@ -21,19 +21,9 @@ export class ServiciosController {
             .then(practica => res.status(201).json(practica))
     }
 
-    obtenerEspecialidades(req,res) {
-        return this.serviciosService.obtenerEspecialidades()
-            .then(especialidades => res.status(200).json(especialidades))
-    }
-
     obtenerPracticas(req,res) {
         return this.serviciosService.obtenerPracticas()
             .then(practicas => res.status(200).json(practicas))
-    }
-
-    agregarEspecialidad(req, res){
-        return this.serviciosService.agregarEspecialidad(req.params.idMedico, req.body)
-            .then(medico => res.status(201).json(medico))
     }
 
     agregarPractica(req, res){
@@ -43,7 +33,7 @@ export class ServiciosController {
 
     modificarEspecialidad(req, res) {
         this.serviciosValidator.numerosValidos(req.body)
-        return this.serviciosService.modificarEspecialidad(req.params.idEspecialidad, req.body)
+        return this.serviciosService.modificarEspecialidad(req.params.id, req.params.idEspecialidad, req.body)
             .then(especialidad => res.status(200).json(especialidad))
     }
 
@@ -54,18 +44,13 @@ export class ServiciosController {
     }
 
     eliminarEspecialidad(req, res) {
-        return this.serviciosService.eliminarEspecialidad(req.params.idEspecialidad)
+        return this.serviciosService.eliminarEspecialidad(req.params.id, req.params.idEspecialidad)
             .then(especialidad => res.status(200).json(especialidad))
     }
 
     eliminarPractica(req, res) {
         return this.serviciosService.eliminarPractica(req.params.idPractica)
             .then(practica => res.status(200).json(practica))
-    }
-
-    eliminarEspecialidadDeMedico(req, res) {
-        return this.serviciosService.eliminarEspecialidadDeMedico(req.params.idMedico, req.body.idEspecialidad)
-            .then(especialidad => res.status(200).json(especialidad))
     }
 
     eliminarPracticaDeMedico(req, res) {

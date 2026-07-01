@@ -1,20 +1,15 @@
 import { Router } from "express"
 import { ServiciosController } from "../controllers/serviciosController.js"
-import { authenticateUser } from "../middlewares/authenticationHandler.js"
+import {authenticateUser} from "../middlewares/authenticationHandler.js";
 
-const router = Router()
+const router = Router({ mergeParams: true })  // para acceder a :id del padre
 const serviciosController = ServiciosController.instance()
 
-router.route('/')
-    .get(authenticateUser,(req, res) => serviciosController.obtenerEspecialidades(req, res))
+router.route('/especialidad')
     .post(authenticateUser,(req, res) => serviciosController.crearEspecialidad(req, res))
 
-router.route('/:idEspecialidad')
+router.route('/especialidad/:idEspecialidad')
     .patch(authenticateUser,(req, res) => serviciosController.modificarEspecialidad(req, res))
     .delete(authenticateUser,(req, res) => serviciosController.eliminarEspecialidad(req, res))
-
-router.route('/medico/:idMedico')
-    .patch(authenticateUser, (req,res) => serviciosController.agregarEspecialidad(req,res))
-    .delete(authenticateUser,(req, res) => serviciosController.eliminarEspecialidadDeMedico(req, res))
 
 export default router

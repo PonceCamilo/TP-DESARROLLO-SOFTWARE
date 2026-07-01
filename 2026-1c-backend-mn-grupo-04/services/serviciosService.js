@@ -1,21 +1,19 @@
 import { MedicosRepository } from "../repositories/medicosRepository.js"
 import { MedicoNotFoundError } from "../errors/medicosErrors.js"
+import { EspecialidadNotFoundError, PracticaNotFoundError } from "../errors/serviciosErrors.js"
 import {ServiciosValidator} from "../validators/serviciosValidator.js";
-import {PracticasRepository} from "../repositories/practicasRepository.js";
-import {EspecialidadesRepository} from "../repositories/especialidadesRepository.js";
+import {ServiciosRepository} from "../repositories/serviciosRepository.js";
 
 export class ServiciosService {
     constructor({ medicosRepository = MedicosRepository.instance(),
                 serviciosValidator = ServiciosValidator.instance(),
-                practicasRepository = PracticasRepository.instance(),
-                especialidadesRepository = EspecialidadesRepository.instance()} = {}) {
+                serviciosRepository = ServiciosRepository.instance()} = {}) {
         this.medicosRepository = medicosRepository
-        this.practicasRepository = practicasRepository
-        this.especialidadesRepository = especialidadesRepository
+        this.serviciosRepository = serviciosRepository
         this.serviciosValidator = serviciosValidator
     }
 
-    toDTOPractica(practica) {
+    toDTO(practica) {
         return {id: practica.id || practica._id,
             nombre: practica.nombre,
             tipo: practica.tipo,
@@ -24,69 +22,48 @@ export class ServiciosService {
         }
     }
 
-    toDTOEspecialidad(especialidad) {
-        return {id: especialidad.id || especialidad._id,
-            nombre: especialidad.nombre
-        }
-    }
-
-    crearEspecialidad(data) {
-        return this.especialidadesRepository.crearEspecialidad(data)
-            .then(especialidad => {return this.toDTOEspecialidad(especialidad)})
-    }
-
-    obtenerEspecialidades(){
-        return this.especialidadesRepository.obtenerEspecialidades().then(especialidades => {
-
-            return especialidades.map(especialidad => this.toDTOEspecialidad(especialidad))
-        })
-    }
-
-    agregarEspecialidad(medicoId, data) {
-        return this.serviciosValidator.especialidadExistente(data.id)
-            .then(() => this.medicosRepository.obtenerMedicoPorId(medicoId))
+    crearEspecialidad(medicoId, data) {
+        return this.medicosRepository.obtenerMedicoPorId(medicoId)
             .then(medico => {
                 if (!medico) throw new MedicoNotFoundError(medicoId)
-                return this.medicosRepository.agregarEspecialidad(medicoId, data.id)
+                return this.medicosRepository.agregarEspecialidad(medicoId, {
+                    nombre: data.nombre
+                })
             })
             .then(medico => medico.especialidades.at(-1))
     }
 
-    modificarEspecialidad(idEspecialidad, data) {
-        return this.serviciosValidator.especialidadExistente(idEspecialidad)
-            .then(() => this.especialidadesRepository.modificarEspecialidad(idEspecialidad, data))
-            .then(modificada => {return this.toDTOEspecialidad(modificada)})
-    }
-
-    eliminarEspecialidadDeMedico(medicoId, idEspecialidad) {
+    modificarEspecialidad(medicoId, idEspecialidad, data) {
         return this.medicosRepository.obtenerMedicoPorId(medicoId)
             .then(medico => {
                 if (!medico) throw new MedicoNotFoundError(medicoId)
-                return this.serviciosValidator.especialidadExistente(idEspecialidad)
-            }).then(() => {
-                return this.medicosRepository.eliminarEspecialidadDeMedico(medicoId, idEspecialidad)
-                    .then(eliminada => {return this.toDTOEspecialidad(eliminada)})
+                const especialidad = medico.especialidades.id(idEspecialidad)
+                if (!especialidad) throw new EspecialidadNotFoundError(idEspecialidad)
+                return this.medicosRepository.modificarEspecialidad(medicoId, idEspecialidad, data)
+                    .then(medicoActualizado => medicoActualizado.especialidades.id(idEspecialidad))
             })
     }
 
-    eliminarEspecialidad(idEspecialidad) {
-        return this.especialidadesRepository.eliminarEspecialidadSoft(idEspecialidad)
-            .then(eliminada => {return this.toDTOEspecialidad(eliminada)})
-    }
-
-    obtenerEspecialidadPorId(idEspecialidad) {
-        return this.especialidadesRepository.obtenerEspecialidadPorId(idEspecialidad)
+    eliminarEspecialidad(medicoId, idEspecialidad) {
+        return this.medicosRepository.obtenerMedicoPorId(medicoId)
+            .then(medico => {
+                if (!medico) throw new MedicoNotFoundError(medicoId)
+                const especialidad = medico.especialidades.id(idEspecialidad)
+                if (!especialidad) throw new EspecialidadNotFoundError(idEspecialidad)
+                return this.medicosRepository.eliminarEspecialidad(medicoId, idEspecialidad)
+                    .then(() => especialidad)
+            })
     }
 
     crearPractica(data) {
-        return this.practicasRepository.crearPractica(data)
-            .then(practica => {return this.toDTOPractica(practica)})
+        return this.serviciosRepository.crearPractica(data)
+            .then(practica => {return this.toDTO(practica)})
     }
 
     obtenerPracticas(){
-        return this.practicasRepository.obtenerPracticas().then(practicas => {
+        return this.serviciosRepository.obtenerPracticas().then(practicas => {
 
-            return practicas.map(practica => this.toDTOPractica(practica))
+            return practicas.map(practica => this.toDTO(practica))
         })
     }
 
@@ -102,8 +79,8 @@ export class ServiciosService {
 
     modificarPractica(idPractica, data) {
         return this.serviciosValidator.practicaExistente(idPractica)
-            .then(() => this.practicasRepository.modificarPractica(idPractica, data))
-            .then(modificada => {return this.toDTOPractica(modificada)})
+            .then(() => this.serviciosRepository.modificarPractica(idPractica, data))
+            .then(modificada => {return this.toDTO(modificada)})
     }
 
     eliminarPracticaDeMedico(medicoId, idPractica) {
@@ -113,17 +90,18 @@ export class ServiciosService {
                 return this.serviciosValidator.practicaExistente(idPractica)
             }).then(() => {
                 return this.medicosRepository.eliminarPracticaDeMedico(medicoId, idPractica)
-                    .then(eliminado => {return this.toDTOPractica(eliminado)})
+                    .then(eliminado => {return this.toDTO(eliminado)})
             })
     }
 
     eliminarPractica(idPractica) {
-        return this.practicasRepository.eliminarPracticaSoft(idPractica)
-                    .then(eliminado => {return this.toDTOPractica(eliminado)})
+
+        return this.serviciosRepository.eliminarPracticaSoft(idPractica)
+                    .then(eliminado => {return this.toDTO(eliminado)})
     }
 
     obtenerPracticaPorId(idPractica) {
-        return this.practicasRepository.obtenerPracticaPorId(idPractica)
+        return this.serviciosRepository.obtenerPracticaPorId(idPractica)
     }
 
     static instance() {

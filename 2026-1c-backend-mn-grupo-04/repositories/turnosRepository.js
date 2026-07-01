@@ -27,26 +27,12 @@ export class TurnosRepository {
 
         if (rangoFechaDesde || rangoFechaHasta) {
             query.fechaHoraInicio = {};
-
-            if (rangoFechaDesde) {
-                query.fechaHoraInicio.$gte = new Date(rangoFechaDesde);
-            }
-
-            if (rangoFechaHasta) {
-                query.fechaHoraInicio.$lte = new Date(rangoFechaHasta);
-            }
+            if (rangoFechaDesde) query.fechaHoraInicio.$gte = new Date(rangoFechaDesde);
+            if (rangoFechaHasta) query.fechaHoraInicio.$lte = new Date(rangoFechaHasta);
         }
 
-        if (medico) {
-            query['medico._id'] = medico;
-        }
-
-        if (practicaId) {
-            query['medico.practicas._id'] = new mongoose.Types.ObjectId(practicaId);
-        }
-
-        //if (medico) query['medico._id'] = new mongoose.Types.ObjectId(medico);
-        //if (practicaId) query['practica._id'] = new mongoose.Types.ObjectId(practicaId);
+        if (medico) query['medico._id'] = new mongoose.Types.ObjectId(medico);
+        if (practicaId) query['practica._id'] = new mongoose.Types.ObjectId(practicaId);
         if (sede) query['sede.nombre'] = sede;
         if (paciente) query['paciente._id'] = new mongoose.Types.ObjectId(paciente);
 

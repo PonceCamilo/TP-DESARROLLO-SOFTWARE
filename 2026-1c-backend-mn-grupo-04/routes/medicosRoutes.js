@@ -1,9 +1,12 @@
 import { Router } from "express"
 import { MedicosController } from "../controllers/medicosController.js"
+import especialidadesRoutes from "./especialidadesRoutes.js"
 import { authenticateUser } from "../middlewares/authenticationHandler.js"
 
 const router = Router()
 const medicosController = MedicosController.instance()
+
+router.use('/:id/especialidades', especialidadesRoutes)
 
 router.route('/:id')
     .get(authenticateUser,(req, res) => medicosController.obtenerMedicoPorId(req, res))

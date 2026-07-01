@@ -1,13 +1,10 @@
-import { EspecialidadMissingFieldsError, PracticaMissingFieldsError, DuracionInvalidaError, CostoInvalidoError, PracticaNotFoundError, EspecialidadNotFoundError } from "../errors/serviciosErrors.js"
-import { PracticasRepository } from "../repositories/practicasRepository.js";
-import { EspecialidadesRepository } from "../repositories/especialidadesRepository.js";
+import { EspecialidadMissingFieldsError, PracticaMissingFieldsError, DuracionInvalidaError, CostoInvalidoError, PracticaNotFoundError } from "../errors/serviciosErrors.js"
+import { ServiciosRepository } from "../repositories/serviciosRepository.js";
 
 export class ServiciosValidator {
 
-    constructor({ practicasRepository = PracticasRepository.instance(),
-                    especialidadesRepository = EspecialidadesRepository.instance()} = {} ){
-        this.practicasRepository = practicasRepository
-        this.especialidadesRepository = especialidadesRepository
+    constructor({ serviciosRepository = ServiciosRepository.instance() } = {} ){
+        this.serviciosRepository = serviciosRepository
     }
 
     camposEspecialidad(data) {
@@ -29,15 +26,8 @@ export class ServiciosValidator {
         if (data.costo && data.costo <= 0) throw new CostoInvalidoError()
     }
 
-    especialidadExistente(id){
-        return this.especialidadesRepository.obtenerPorId(id)
-            .then(especialidad => {
-                if(!especialidad) throw new EspecialidadNotFoundError(id)
-            })
-    }
-
     practicaExistente(id){
-        return this.practicasRepository.obtenerPorId(id)
+        return this.serviciosRepository.obtenerPorId(id)
             .then(practica => {
                 if(!practica) throw new PracticaNotFoundError(id)
             })

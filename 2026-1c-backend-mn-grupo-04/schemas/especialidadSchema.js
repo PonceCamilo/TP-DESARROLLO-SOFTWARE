@@ -5,15 +5,13 @@ const especialidadSchema = new mongoose.Schema({
         type: String,
         required: true
     },
-    eliminado: {
-        type: Boolean,
-        default: false
+    descripcion: {
+        type: String,
+        required: false
     }
-
 }, {
     timestamps: false,
-    versionKey: false,
-    collection: "especialidades"
+    versionKey: false
 });
 
 export const EspecialidadModel = mongoose.model('Especialidad', especialidadSchema);
