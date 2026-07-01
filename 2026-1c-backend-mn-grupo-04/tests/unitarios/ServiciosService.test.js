@@ -1,8 +1,8 @@
-import { ServiciosService } from "../services/serviciosService.js"
-import { MedicoNotFoundError } from "../errors/medicosErrors.js"
-import { EspecialidadNotFoundError, PracticaNotFoundError } from "../errors/serviciosErrors.js"
+import { ServiciosService } from "../../services/serviciosService.js"
+import { MedicoNotFoundError } from "../../errors/medicosErrors.js"
+import { EspecialidadNotFoundError, PracticaNotFoundError } from "../../errors/serviciosErrors.js"
 
-jest.mock("../repositories/medicosRepository.js")
+jest.mock("../../repositories/medicosRepository.js")
 
 describe("ServiciosService", () => {
 

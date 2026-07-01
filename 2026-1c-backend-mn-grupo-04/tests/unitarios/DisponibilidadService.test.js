@@ -1,8 +1,8 @@
-import { DisponibilidadesService } from "../services/disponibilidadesService.js"
-import { DisponibilidadHoraria } from "../models/DisponibilidadHoraria.js"
-import { DisponibilidadNotFoundError, DisponibilidadDeMedicoNotFoundError, SuperposicionDeDisponibilidadesError } from "../errors/disponibilidadesErrors.js"
+import { DisponibilidadesService } from "../../services/disponibilidadesService.js"
+import { DisponibilidadHoraria } from "../../models/DisponibilidadHoraria.js"
+import { DisponibilidadNotFoundError, DisponibilidadDeMedicoNotFoundError, SuperposicionDeDisponibilidadesError } from "../../errors/disponibilidadesErrors.js"
 
-jest.mock("../repositories/disponibilidadesRepository.js")
+jest.mock("../../repositories/disponibilidadesRepository.js")
 
 describe("DisponibilidadesService", () => {
 

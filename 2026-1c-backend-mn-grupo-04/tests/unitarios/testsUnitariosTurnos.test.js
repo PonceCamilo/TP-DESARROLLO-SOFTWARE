@@ -1,14 +1,14 @@
-import {Turno} from "../models/turno.js";
-import {EstadoTurno} from "../enums/estadoTurno.js";
-import {Medico} from "../models/medico.js";
-import {Practica} from "../models/practica.js";
-import {Especialidad} from "../models/especialidad.js";
-import {Paciente} from "../models/paciente.js";
-import {TurnosService} from "../services/turnosService.js";
-import {Usuario} from "../models/usuario.js";
-import {DisponibilidadHoraria} from "../models/DisponibilidadHoraria.js";
-import {TurnoSinDisponibilidadError} from "../errors/turnoErrors.js";
-import {TurnoNotFoundError} from "../errors/turnoErrors.js";
+import {Turno} from "../../models/turno.js";
+import {EstadoTurno} from "../../enums/estadoTurno.js";
+import {Medico} from "../../models/medico.js";
+import {Practica} from "../../models/practica.js";
+import {Especialidad} from "../../models/especialidad.js";
+import {Paciente} from "../../models/paciente.js";
+import {TurnosService} from "../../services/turnosService.js";
+import {Usuario} from "../../models/usuario.js";
+import {DisponibilidadHoraria} from "../../models/DisponibilidadHoraria.js";
+import {TurnoSinDisponibilidadError} from "../../errors/turnoErrors.js";
+import {TurnoNotFoundError} from "../../errors/turnoErrors.js";
 
 describe("TurnosService", () => {
     let turnosService;

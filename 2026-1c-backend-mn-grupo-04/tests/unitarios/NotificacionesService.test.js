@@ -1,7 +1,7 @@
-import { NotificacionesService } from "../services/notificacionesService.js"
-import { NotificacionNotFoundError } from "../errors/notificacionesErrors.js"
+import { NotificacionesService } from "../../services/notificacionesService.js"
+import { NotificacionNotFoundError } from "../../errors/notificacionesErrors.js"
 
-jest.mock("../repositories/usuariosRepository.js")
+jest.mock("../../repositories/usuariosRepository.js")
 
 describe("NotificacionesService", () => {
 

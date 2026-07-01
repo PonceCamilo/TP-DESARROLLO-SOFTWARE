@@ -1,7 +1,7 @@
-import app from '../app.js'
-import {EstadoTurno} from "../enums/estadoTurno.js";
+import app from '../../app.js'
+import {EstadoTurno} from "../../enums/estadoTurno.js";
 import mongoose from "mongoose";
-import connectDB from "../database.js";
+import connectDB from "../../database.js";
 import 'dotenv/config.js'
 
 const cerrarServidor = (server) => {
