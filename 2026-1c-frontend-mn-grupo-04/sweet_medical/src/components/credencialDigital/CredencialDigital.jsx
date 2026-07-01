@@ -1,5 +1,5 @@
 import React from 'react';
-import { FaIdCard, FaInfoCircle } from 'react-icons/fa';
+import { FaInfoCircle } from 'react-icons/fa';
 import './CredencialDigital.css';
 
 const VIGENCIA_PLACEHOLDER = '01/2028'; // TODO: reemplazar cuando el back exponga la vigencia real del plan
@@ -8,6 +8,7 @@ export const CredencialDigital = ({ planInfo }) => {
   return (
     <div className="credential-container">
       <div className="digital-credential-card">
+        <div className="digital-credential-card-sheen" />
         <div className="credential-top">
           <div className="credential-logo-block">
             <div className="credential-logo-wrapper">
@@ -15,9 +16,7 @@ export const CredencialDigital = ({ planInfo }) => {
             </div>
             <span>Sweet Medical</span>
           </div>
-          <span className="credential-chip-icon" aria-hidden="true">
-            <FaIdCard size={28} />
-          </span>
+          <div className="credential-chip-block" aria-hidden="true" />
         </div>
 
         <div className="credential-body">

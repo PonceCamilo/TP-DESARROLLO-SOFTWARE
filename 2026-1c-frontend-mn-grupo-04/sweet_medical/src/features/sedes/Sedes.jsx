@@ -35,8 +35,18 @@ export default function Sedes() {
             <div className="sedes-container">
                 <section className="sedes-section">
                     <PageHeader className="sedes-header" nivel="h3" titulo="Nuestras Sedes" subtitulo="Cargando sedes..." />
-                    <div style={{ display: 'flex', justifyContent: 'center', padding: '2rem' }}>
-                        <div className="spinner-sedes" style={{ width: '30px', height: '30px', border: '3px solid #ccc', borderTopColor: 'var(--primary-red)', borderRadius: '50%', animation: 'spin-sedes 1s linear infinite' }}></div>
+                    <div className="map-container">
+                        <div className="map-selector">
+                            {[1, 2, 3].map(i => (
+                                <div key={i} className="skeleton-line" style={{ width: '100%', height: '2.5rem', borderRadius: '6px', marginBottom: '0.5rem' }}></div>
+                            ))}
+                        </div>
+                        <div className="map-info" style={{ border: 'none', padding: 0 }}>
+                            <div className="skeleton-line" style={{ width: '40%', height: '1.2rem', marginBottom: '1rem' }}></div>
+                        </div>
+                        <div className="map-responsive-wrapper" style={{ background: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <div className="skeleton-box" style={{ width: '100%', height: '450px', borderRadius: '8px' }}></div>
+                        </div>
                     </div>
                 </section>
             </div>
