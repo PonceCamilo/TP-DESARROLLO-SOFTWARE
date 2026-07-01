@@ -1,13 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { FaCalendarCheck, FaUserInjured, FaClock } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import turnosService from '../../services/turnosService';
 import { formatearFechaCorta, formatearHora } from '../../utils/formatters';
+import AccionesRapidas from '../../components/accionesRapidas/AccionesRapidas.jsx';
 import './HomeMedico.css';
 
 const HomeMedico = () => {
-    const navigate = useNavigate();
     const { usuario } = useAuth();
 
     const [turnos, setTurnos] = useState([]);
@@ -105,23 +104,18 @@ const HomeMedico = () => {
 
             <section className="home-medico-section">
                 <h3 className="home-medico-section-title">Acciones Rápidas</h3>
-                <div className="acciones-medico-grid">
-                    <div className="accion-medico-card" onClick={() => navigate('/app/medico/mis-turnos')}>
-                        <FaCalendarCheck className="accion-medico-icon" />
-                        <span className="accion-medico-label">Mis Turnos</span>
-                        <span className="accion-medico-arrow">›</span>
-                    </div>
-                    <div className="accion-medico-card" onClick={() => navigate('/app/medico/historial-pacientes')}>
-                        <FaUserInjured className="accion-medico-icon" />
-                        <span className="accion-medico-label">Historial de Pacientes</span>
-                        <span className="accion-medico-arrow">›</span>
-                    </div>
-                    <div className="accion-medico-card" onClick={() => navigate('/app/medico/disponibilidades')}>
-                        <FaClock className="accion-medico-icon" />
-                        <span className="accion-medico-label">Mis Disponibilidades</span>
-                        <span className="accion-medico-arrow">›</span>
-                    </div>
-                </div>
+                <AccionesRapidas
+                    className="acciones-medico-grid"
+                    itemClassName="accion-medico-card"
+                    iconClassName="accion-medico-icon"
+                    labelClassName="accion-medico-label"
+                    arrowClassName="accion-medico-arrow"
+                    acciones={[
+                        { icon: FaCalendarCheck, label: 'Mis Turnos', path: '/app/medico/mis-turnos' },
+                        { icon: FaUserInjured, label: 'Historial de Pacientes', path: '/app/medico/historial-pacientes' },
+                        { icon: FaClock, label: 'Mis Disponibilidades', path: '/app/medico/disponibilidades' },
+                    ]}
+                />
             </section>
         </div>
     );

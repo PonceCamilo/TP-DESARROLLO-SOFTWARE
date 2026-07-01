@@ -10,6 +10,7 @@ import Turno from '../../components/turno/Turno.jsx';
 import TurnoDetalle from '../../components/turno/TurnoDetalle.jsx';
 import TurnoSkeleton from '../../components/turno/TurnoSkeleton.jsx';
 import ListaTurnos from '../../components/ListaTurnos/ListaTurnos.jsx';
+import PageHeader from '../../components/pageHeader/PageHeader.jsx';
 import './HistorialMedico.css';
 import '../misTurnos/MisTurnos.css';
 
@@ -79,10 +80,11 @@ export default function HistorialMedico() {
     return (
         <div className="historial-med-container">
 
-            <header className="mis-turnos-header">
-                <h2>Historial de Turnos</h2>
-                <p>Todos los turnos de su agenda médica, del más reciente al más antiguo.</p>
-            </header>
+            <PageHeader
+                className="mis-turnos-header"
+                titulo="Historial de Turnos"
+                subtitulo="Todos los turnos de su agenda médica, del más reciente al más antiguo."
+            />
 
             <div className="historial-med-tabs">
                 {TABS.map(tab => (

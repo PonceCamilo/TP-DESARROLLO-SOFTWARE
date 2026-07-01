@@ -5,6 +5,7 @@ import { formatearFecha, formatearHora } from '../../utils/formatters';
 import Turno from '../../components/turno/Turno.jsx';
 import TurnoSkeleton from '../../components/turno/TurnoSkeleton.jsx';
 import ListaTurnos from '../../components/ListaTurnos/ListaTurnos.jsx';
+import PageHeader from '../../components/pageHeader/PageHeader.jsx';
 import './Historial.css';
 import '../misTurnos/MisTurnos.css';
 
@@ -56,10 +57,11 @@ export default function Historial() {
 
     return (
         <div className="historial-container">
-            <header className="historial-header">
-                <h2>Historial de Actividad</h2>
-                <p>Consulte sus citas médicas pasadas y los turnos que fueron cancelados.</p>
-            </header>
+            <PageHeader
+                className="historial-header"
+                titulo="Historial de Actividad"
+                subtitulo="Consulte sus citas médicas pasadas y los turnos que fueron cancelados."
+            />
 
             <div className="tabs-container">
                 <button
