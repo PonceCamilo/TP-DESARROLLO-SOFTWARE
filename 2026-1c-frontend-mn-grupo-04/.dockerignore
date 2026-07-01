@@ -1,0 +1,23 @@
+# Dependencias
+sweet_medical/node_modules
+sweet_medical/npm-debug.log
+sweet_medical/yarn-error.log
+
+# Directorios de build locales
+dist
+build
+out
+.astro
+
+# Git y configuraciones de IDE
+.git
+.gitignore
+.idea
+.vscode
+
+# Variables de entorno locales
+.env
+.env.local
+.env.development
+sweet_medical/.env
+sweet_medical/.env.*
