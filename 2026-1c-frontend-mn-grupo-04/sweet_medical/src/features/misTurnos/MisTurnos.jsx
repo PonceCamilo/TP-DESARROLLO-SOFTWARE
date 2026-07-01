@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { getTurnosDisponibles } from '../../mockdata/turnosData';
-import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUserMd, FaTimes, FaExchangeAlt } from 'react-icons/fa';
+import { FaTimes, FaExchangeAlt } from 'react-icons/fa';
 import Modal from '../../components/modal/Modal.jsx';
 import ModalCancelarTurno from '../../components/turno/ModalCancelarTurno.jsx';
+import Turno from '../../components/turno/Turno.jsx';
+import TurnoSkeleton from '../../components/turno/TurnoSkeleton.jsx';
+import ListaTurnos from '../../components/ListaTurnos/ListaTurnos.jsx';
 import './MisTurnos.css';
 
 export default function MisTurnos() {
@@ -106,57 +109,46 @@ export default function MisTurnos() {
                 <p>Consulte, reprograme o cancele sus futuras citas médicas.</p>
             </header>
 
-            <div className="turnos-list">
-                {cargando ? (
-                    Array(2).fill(0).map((_, idx) => (
-                        <div key={idx} className="turno-card skeleton">
-                            <div className="skeleton-line title"></div>
-                            <div className="skeleton-line body"></div>
-                        </div>
-                    ))
-                ) : turnosFiltrados.length === 0 ? (
-                    <div className="no-turnos">No tienes turnos próximos agendados.</div>
-                ) : (
-                    turnosFiltrados.map(turno => (
-                        <div key={turno.id} className={`turno-card status-${turno.estadoReal.toLowerCase()}`}>
-                            <div className="turno-card-body">
-                                <div className="doctor-info">
-                                    <FaUserMd className="icon-md" />
-                                    <div>
-                                        <h3>{turno.medico?.nombre || 'Médico de Cartilla'}</h3>
-                                        <span className="insignia-especialidad">{turno.especialidad || 'General'}</span>
-                                    </div>
-                                </div>
-
-                                <div className="detalles-turno">
-                                    <p><FaCalendarAlt /> {turno.fecha || 'Fecha pendiente'}</p>
-                                    <p><FaClock /> {turno.hora || 'Hora pendiente'} hs</p>
-                                    <p><FaMapMarkerAlt /> {turno.sede || 'Sede Central'}</p>
-                                </div>
-                            </div>
-
-                            <div className="turno-card-actions">
-                                <button
-                                    className="action-btn btn-change"
-                                    title="Cambiar fecha u hora"
-                                    onClick={() => abrirModalReprogramar(turno)}
-                                >
-                                    <FaExchangeAlt /> Reprogramar
-                                </button>
-                                <button
-                                    className="action-btn btn-cancel"
-                                    title={esCancelable(turno) ? "Cancelar turno" : "Solo puedes cancelar con más de 1 hora de anticipación"}
-                                    onClick={() => abrirModalCancelar(turno)}
-                                    disabled={!esCancelable(turno)}
-                                >
-                                    <FaTimes /> Cancelar Cita
-                                </button>
-                            </div>
-                        </div>
-                    ))
-                )}
-            </div>
-
+            {cargando ? (
+                <div className="turnos-list">
+                    <TurnoSkeleton count={2} />
+                </div>
+            ) : turnosFiltrados.length === 0 ? (
+                <div className="no-turnos">No tienes turnos próximos agendados.</div>
+            ) : (
+                <ListaTurnos>
+                    {turnosFiltrados.map(turno => (
+                        <Turno
+                            key={turno.id}
+                            turno={turno}
+                            estado={turno.estadoReal}
+                            showEspecialidad
+                            fecha={turno.fecha}
+                            hora={turno.hora}
+                            sede={turno.sede}
+                            actions={
+                                <>
+                                    <button
+                                        className="action-btn btn-change"
+                                        title="Cambiar fecha u hora"
+                                        onClick={() => abrirModalReprogramar(turno)}
+                                    >
+                                        <FaExchangeAlt /> Reprogramar
+                                    </button>
+                                    <button
+                                        className="action-btn btn-cancel"
+                                        title={esCancelable(turno) ? "Cancelar turno" : "Solo puedes cancelar con más de 1 hora de anticipación"}
+                                        onClick={() => abrirModalCancelar(turno)}
+                                        disabled={!esCancelable(turno)}
+                                    >
+                                        <FaTimes /> Cancelar Cita
+                                    </button>
+                                </>
+                            }
+                        />
+                    ))}
+                </ListaTurnos>
+            )}
 
             {turnoAReprogramar && (
                 <Modal onClose={() => setTurnoAReprogramar(null)} className="modal-reprogramar">

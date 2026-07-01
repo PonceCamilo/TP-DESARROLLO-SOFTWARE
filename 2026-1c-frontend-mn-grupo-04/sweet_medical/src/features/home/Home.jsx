@@ -2,27 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaCalendarPlus, FaIdCard, FaClipboardList } from 'react-icons/fa';
 import api from '../../utils/api';
+import { formatearFechaCorta, formatearHora } from '../../utils/formatters';
 import './Home.css';
 import { useAuth } from "../../context/AuthContext";
-
-const formatFecha = (fechaStr) => {
-  if (!fechaStr) return '';
-  const fecha = new Date(fechaStr);
-  return fecha.toLocaleDateString('es-AR', {
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short',
-  }).toUpperCase();
-};
-
-const formatHora = (fechaStr) => {
-  if (!fechaStr) return '';
-  const fecha = new Date(fechaStr);
-  return fecha.toLocaleTimeString('es-AR', {
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-};
 
 const Home = () => {
   const navigate = useNavigate();
@@ -90,7 +72,7 @@ const Home = () => {
                   </span>
                 </div>
                 <div className="agenda-card-footer">
-                  {formatFecha(turno.fechaHoraInicio)} — {formatHora(turno.fechaHoraInicio)}
+                  {formatearFechaCorta(turno.fechaHoraInicio)} — {formatearHora(turno.fechaHoraInicio, '')}
                 </div>
               </div>
             ))
