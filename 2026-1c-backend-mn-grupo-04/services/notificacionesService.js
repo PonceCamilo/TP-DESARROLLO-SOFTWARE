@@ -94,7 +94,8 @@ export class NotificacionesService {
 
 
     generarMensajeConfirmado(turno) {
-        return `Se ha confirmado el turno para la fecha ${turno.fechaHoraInicio} con el médico ${turno.medico.nombre}, para la práctica ${turno.practica.nombre}.`
+        const nombrePractica = turno.practica?.nombre || 'Consulta';
+        return `Se ha confirmado el turno para la fecha ${turno.fechaHoraInicio} con el médico ${turno.medico.nombre}, para la práctica ${nombrePractica}.`
     }
 
 
