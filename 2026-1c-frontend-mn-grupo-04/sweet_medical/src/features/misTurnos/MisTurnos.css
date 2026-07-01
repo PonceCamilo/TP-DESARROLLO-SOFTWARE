@@ -56,6 +56,7 @@
 }
 
 .turno-card.status-reservado::before { background-color: #3182ce; }
+.turno-card.status-confirmado::before { background-color: #20c997; }
 .turno-card.status-realizado::before { background-color: var(--success-green, #38a169); }
 .turno-card.status-cancelado::before { background-color: var(--primary-red); }
 .turno-card.status-disponible::before { background-color: #2b6cb0; }
