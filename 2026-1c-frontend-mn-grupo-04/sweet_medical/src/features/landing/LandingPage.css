@@ -49,12 +49,12 @@
     padding: 2rem;
 
     /* Fondo con patrón */
-    background-color: #f8f9fa;
+    background-color: #FAFAFA;
     background-image:
-            linear-gradient(135deg, #e9ecef 25%, transparent 25%),
-            linear-gradient(225deg, #e9ecef 25%, transparent 25%),
-            linear-gradient(45deg, #e9ecef 25%, transparent 25%),
-            linear-gradient(315deg, #e9ecef 25%, transparent 25%);
+            linear-gradient(135deg, #EFEBE9 25%, transparent 25%),
+            linear-gradient(225deg, #EFEBE9 25%, transparent 25%),
+            linear-gradient(45deg, #EFEBE9 25%, transparent 25%),
+            linear-gradient(315deg, #EFEBE9 25%, transparent 25%);
     background-position: 10px 0, 10px 0, 0 0, 0 0;
     background-size: 20px 20px;
     background-repeat: repeat;
@@ -147,7 +147,7 @@
 }
 
 .btn-login:hover:not(:disabled) {
-    background-color: #c53030;
+    background-color: var(--secondary-red);
 }
 
 .btn-login.btn-loading {
@@ -224,11 +224,11 @@
 
 /* Error message */
 .login-error {
-    color: #B01C2E;
+    color: var(--primary-red);
     font-size: 0.82rem;
     font-weight: 500;
-    background: #fef2f2;
-    border: 1px solid #fecaca;
+    background: #fff5f5;
+    border: 1px solid var(--accent-red);
     border-radius: 6px;
     padding: 0.5rem 0.75rem;
     margin: 0 0 0.5rem 0;

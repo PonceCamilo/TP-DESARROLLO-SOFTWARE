@@ -29,8 +29,17 @@
 
 .filtros-actions {
   display: flex;
-  justify-content: flex-end;
+  align-items: flex-end;
   gap: 0.75rem;
+  height: 100%;
+}
+
+.rfechas-container {
+  grid-column: span 2;
+}
+
+.react-datepicker-wrapper {
+  width: 100%;
 }
 
 /* Inputs de Fecha */
@@ -125,11 +134,18 @@
 }
 
 .btn-preseleccionar.btn-quitar {
-  background-color: var(--success-green);
+  background-color: var(--success-green) !important;
+  color: white !important;
   cursor: default;
 }
 
-.btn-preseleccionar:disabled {
+.btn-preseleccionar.btn-quitar:disabled {
+  background-color: var(--success-green) !important;
+  color: white !important;
+  opacity: 0.9;
+}
+
+.btn-preseleccionar:disabled:not(.btn-quitar) {
   opacity: 0.8;
 }
 
@@ -137,5 +153,8 @@
 @media (max-width: 768px) {
   .filtros-grid {
     grid-template-columns: 1fr;
+  }
+  .rfechas-container {
+    grid-column: span 1;
   }
 }

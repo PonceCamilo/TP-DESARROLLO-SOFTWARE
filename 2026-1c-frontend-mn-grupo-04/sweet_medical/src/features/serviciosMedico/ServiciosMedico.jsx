@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Spinner } from 'react-bootstrap';
 import { FaStethoscope, FaFlask, FaPlus, FaTrash } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext.jsx';
 import medicosService from '../../services/medicosService.js';
@@ -160,9 +159,20 @@ const ServiciosMedico = () => {
 
     if (cargando) {
         return (
-            <div className="servicios-container">
-                <div className="servicios-loading">
-                    <Spinner />
+            <div className="servicios-container" style={{ pointerEvents: 'none' }}>
+                <header className="servicios-page-header">
+                    <h2>Mis Servicios</h2>
+                    <div className="skeleton-line" style={{ width: '40%', height: '0.9rem', marginTop: '0.5rem' }} />
+                </header>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginTop: '2rem' }}>
+                    <div>
+                        <div className="skeleton-line" style={{ width: '50%', height: '1.2rem', marginBottom: '1rem' }} />
+                        <div className="skeleton-box" style={{ width: '100%', height: '180px', borderRadius: '10px' }} />
+                    </div>
+                    <div>
+                        <div className="skeleton-line" style={{ width: '50%', height: '1.2rem', marginBottom: '1rem' }} />
+                        <div className="skeleton-box" style={{ width: '100%', height: '180px', borderRadius: '10px' }} />
+                    </div>
                 </div>
             </div>
         );

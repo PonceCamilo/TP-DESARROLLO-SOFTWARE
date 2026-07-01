@@ -44,7 +44,7 @@ const Navbar = ({ onMenuClick }) => {
         <nav className="navbar-sweet">
           <div className="navbar-section left">
             <button className="nav-icon-btn hamburger-btn" onClick={onMenuClick}>
-              <FaBars color="white" size={20} />
+              <FaBars size={20} />
             </button>
             <Link to={homeRuta} className="link-no-style">
               <div className="brand-container">
@@ -69,7 +69,7 @@ const Navbar = ({ onMenuClick }) => {
                 onClick={() => navigate(`${homeRuta}/notificaciones`)}
             >
               <div className={animarCampana ? 'bell-ringing' : ''} style={{ display: 'flex' }}>
-                <FaBell color="white" size={20} />
+                <FaBell size={20} />
               </div>
 
               {cantidadNoLeidas > 0 && (
@@ -81,14 +81,14 @@ const Navbar = ({ onMenuClick }) => {
 
             {usuario?.rol !== 'MEDICO' && (
                 <button className="nav-icon-btn cart-btn" onClick={irAPreseleccion} title="Turnos preseleccionados">
-                  <FaCalendarCheck color="white" size={20} />
+                  <FaCalendarCheck size={20} />
                   {cantidadPreseleccionada > 0 && (
                       <span className="cart-count animated-pop">{cantidadPreseleccionada}</span>
                   )}
                 </button>
             )}
             <button className="nav-icon-btn" onClick={handleLogout} title="Cerrar sesión">
-              <FaSignOutAlt color="white" size={20} />
+              <FaSignOutAlt size={20} />
             </button>
           </div>
         </nav>

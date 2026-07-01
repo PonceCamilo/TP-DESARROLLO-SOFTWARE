@@ -56,7 +56,15 @@ const Home = () => {
         <h3 className="home-section-title">Agenda</h3>
         <div className="turnos-carousel">
           {cargando ? (
-            <p className="no-turnos-msg">Cargando tus turnos...</p>
+            Array(3).fill(0).map((_, idx) => (
+              <div key={idx} className="agenda-card" style={{ pointerEvents: 'none' }}>
+                <div className="agenda-card-body">
+                  <div className="skeleton-line" style={{ width: '80%', height: '0.9rem', marginBottom: '0.5rem' }} />
+                  <div className="skeleton-line" style={{ width: '60%', height: '0.75rem', marginBottom: '0.6rem' }} />
+                  <div className="skeleton-box" style={{ width: '50px', height: '16px', borderRadius: '4px' }} />
+                </div>
+              </div>
+            ))
           ) : turnos.length === 0 ? (
             <p className="no-turnos-msg">No tenés turnos programados.</p>
           ) : (
@@ -65,7 +73,6 @@ const Home = () => {
                 <div className="agenda-card-body">
                   <p className="turno-medico">{turno.medico}</p>
                   <p className="turno-especialidad">{turno.especialidad}</p>
-                  <p className="turno-nro">Nº {turno.nroAutorizacion}</p>
                   <span className={`turno-estado estado-${turno.estado.toLowerCase()}`}>
                     {turno.estado}
                   </span>

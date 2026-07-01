@@ -31,18 +31,19 @@
 }
 
 .nav-link-item {
-  color: rgba(255,255,255,0.85);
+  color: rgba(255, 255, 255, 0.85);
   font-size: 0.9rem;
+  font-weight: 500;
   cursor: pointer;
   transition: color 0.2s;
 }
 
 .nav-link-item:hover {
-  color: white;
+  color: #FFFFFF;
 }
 
 .nav-icon-btn {
-  color: var(--primary-white);
+  color: rgba(255, 255, 255, 0.85);
   font-size: 1.25rem;
   background-color: transparent;
   border: none;
@@ -51,6 +52,11 @@
   position: relative;
   display: flex;
   align-items: center;
+  transition: color 0.2s;
+}
+
+.nav-icon-btn:hover {
+  color: #FFFFFF;
 }
 
 .cart-btn {
