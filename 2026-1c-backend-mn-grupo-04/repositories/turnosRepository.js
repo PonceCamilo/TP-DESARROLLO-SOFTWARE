@@ -20,10 +20,16 @@ export class TurnosRepository {
             practicaId,
             sede,
             paciente,
+            estado,
             ...filtroRestantes
         } = filtros;
 
         const query = { ...filtroRestantes };
+
+        if (estado) {
+            // Permite pedir varios estados a la vez (ej: ?estado=RESERVADO&estado=CONFIRMADO)
+            query.estado = Array.isArray(estado) ? { $in: estado } : estado;
+        }
 
         if (rangoFechaDesde || rangoFechaHasta) {
             query.fechaHoraInicio = {};
