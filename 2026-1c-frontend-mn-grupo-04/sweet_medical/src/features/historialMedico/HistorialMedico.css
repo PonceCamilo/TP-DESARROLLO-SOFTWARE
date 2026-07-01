@@ -109,6 +109,3 @@
     color: var(--primary-red);
 }
 
-/* .turno-card-badge / .badge-realizado / .badge-cancelado (incluido su
-   responsive) ahora viven en components/turno/Turno.css, compartidos por
-   todas las features. */

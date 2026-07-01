@@ -28,7 +28,7 @@ const Turno = ({
                    extraDetalle,
                    motivoCancelacion,
                    badge,
-                   actions // Los botones ya armados se pasan por aquí
+                   actions
                }) => {
 
     const fechaHora = turno?.fechaHoraInicio ? new Date(turno.fechaHoraInicio) : null;

@@ -1,14 +1,10 @@
 import api from '../utils/api';
 import { obtenerUsuario } from './sessionService';
 
-/**
- * Servicio centralizado para todas las llamadas a la API de turnos
- */
+
 const turnosService = {
 
-    /**
-     * Obtener turnos disponibles con filtros opcionales (paciente)
-     */
+
     obtenerTurnosDisponibles: (filtros = {}, page = 1) => {
         const usuario = obtenerUsuario();
         if (!usuario || usuario.tipoUsuario !== 'PACIENTE')
@@ -32,9 +28,7 @@ const turnosService = {
             });
     },
 
-    /**
-     * Obtener un turno por su ID
-     */
+
     obtenerTurnoPorId: (id) => {
         return api.get(`/turnos/${id}`)
             .then(response => response.data)
@@ -44,9 +38,7 @@ const turnosService = {
             });
     },
 
-    /**
-     * Reservar un turno para un paciente
-     */
+
     reservarTurno: (id, pacienteData) => {
         return api.patch(`/turnos/${id}`, { estado: 'RESERVADO', ...pacienteData })
             .then(response => response.data)
@@ -56,9 +48,7 @@ const turnosService = {
             });
     },
 
-    /**
-     * Reservar múltiples turnos
-     */
+
     reservarMultiples: (turnos) => {
         const promesas = turnos.map(turno =>
             api.patch(`/turnos/${turno.idTurno}`, { estado: 'RESERVADO', turno })
@@ -71,9 +61,7 @@ const turnosService = {
             });
     },
 
-    /**
-     * Cancelar un turno (paciente, sin motivo)
-     */
+
     cancelarTurno: (id) => {
         return api.patch(`/turnos/${id}`, { estado: 'CANCELADO' })
             .then(response => response.data)
@@ -83,9 +71,7 @@ const turnosService = {
             });
     },
 
-    /**
-     * Obtener historial de turnos de un médico (REALIZADO + CANCELADO)
-     */
+
     obtenerHistorialMedico: (medicoId) => {
         const params = (estado) => {
             const p = new URLSearchParams();
