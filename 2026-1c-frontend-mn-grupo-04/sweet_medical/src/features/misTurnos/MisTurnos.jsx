@@ -6,6 +6,8 @@ import ModalCancelarTurno from '../../components/turno/ModalCancelarTurno.jsx';
 import Turno from '../../components/turno/Turno.jsx';
 import TurnoSkeleton from '../../components/turno/TurnoSkeleton.jsx';
 import ListaTurnos from '../../components/ListaTurnos/ListaTurnos.jsx';
+import PageHeader from '../../components/pageHeader/PageHeader.jsx';
+import SelectorHorarios from '../../components/selectorHorarios/SelectorHorarios.jsx';
 import './MisTurnos.css';
 
 export default function MisTurnos() {
@@ -104,10 +106,11 @@ export default function MisTurnos() {
 
     return (
         <div className="mis-turnos-container">
-            <header className="mis-turnos-header">
-                <h2>Mis Turnos</h2>
-                <p>Consulte, reprograme o cancele sus futuras citas médicas.</p>
-            </header>
+            <PageHeader
+                className="mis-turnos-header"
+                titulo="Mis Turnos"
+                subtitulo="Consulte, reprograme o cancele sus futuras citas médicas."
+            />
 
             {cargando ? (
                 <div className="turnos-list">
@@ -171,17 +174,11 @@ export default function MisTurnos() {
                     {horariosDisponibles.length > 0 && (
                         <div className="form-group">
                             <label>2. Elige un horario disponible</label>
-                            <div className="horarios-grid">
-                                {horariosDisponibles.map(hora => (
-                                    <button
-                                        key={hora}
-                                        className={`btn-horario ${horarioSeleccionado === hora ? 'active' : ''}`}
-                                        onClick={() => setHorarioSeleccionado(hora)}
-                                    >
-                                        {hora} hs
-                                    </button>
-                                ))}
-                            </div>
+                            <SelectorHorarios
+                                opciones={horariosDisponibles.map(hora => ({ id: hora, label: hora }))}
+                                seleccionado={horarioSeleccionado}
+                                onSeleccionar={setHorarioSeleccionado}
+                            />
                         </div>
                     )}
 

@@ -11,6 +11,8 @@ import ModalCancelarTurno from '../../components/turno/ModalCancelarTurno.jsx';
 import Turno from '../../components/turno/Turno.jsx';
 import TurnoSkeleton from '../../components/turno/TurnoSkeleton.jsx';
 import ListaTurnos from '../../components/ListaTurnos/ListaTurnos.jsx';
+import PageHeader from '../../components/pageHeader/PageHeader.jsx';
+import SelectorHorarios from '../../components/selectorHorarios/SelectorHorarios.jsx';
 import { formatearFecha, formatearHora } from '../../utils/formatters';
 import './MisTurnosMedico.css';
 
@@ -178,10 +180,11 @@ export default function MisTurnosMedico() {
 
     return (
         <div className="mis-turnos-container">
-            <header className="mis-turnos-header">
-                <h2>Mis Turnos</h2>
-                <p>Consulte, gestione y registre la atención de sus pacientes.</p>
-            </header>
+            <PageHeader
+                className="mis-turnos-header"
+                titulo="Mis Turnos"
+                subtitulo="Consulte, gestione y registre la atención de sus pacientes."
+            />
 
             {errorGeneral && (
                 <div className="error-banner">{errorGeneral}</div>
@@ -315,17 +318,11 @@ export default function MisTurnosMedico() {
                                         {fechaSeleccionada && horariosDelDia.length > 0 && (
                                             <div className="form-group">
                                                 <label>2. Elegí un horario</label>
-                                                <div className="horarios-grid">
-                                                    {horariosDelDia.map(h => (
-                                                        <button
-                                                            key={h.idTurno}
-                                                            className={`btn-horario ${horarioSeleccionado === h.idTurno ? 'active' : ''}`}
-                                                            onClick={() => setHorarioSeleccionado(h.idTurno)}
-                                                        >
-                                                            {h.hora} hs
-                                                        </button>
-                                                    ))}
-                                                </div>
+                                                <SelectorHorarios
+                                                    opciones={horariosDelDia.map(h => ({ id: h.idTurno, label: h.hora }))}
+                                                    seleccionado={horarioSeleccionado}
+                                                    onSeleccionar={setHorarioSeleccionado}
+                                                />
                                             </div>
                                         )}
                                     </>

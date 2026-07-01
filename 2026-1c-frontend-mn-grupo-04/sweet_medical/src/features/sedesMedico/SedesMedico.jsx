@@ -3,6 +3,9 @@ import { useAuth } from '../../context/AuthContext';
 import sedesService from '../../services/sedesService';
 import medicosService from '../../services/medicosService';
 import { FaMapMarkerAlt, FaPlus, FaTrash } from 'react-icons/fa';
+import ConfirmModal from '../../components/modal/ConfirmModal.jsx';
+import ModalAltaDesdeCatalogo from '../../components/modal/ModalAltaDesdeCatalogo.jsx';
+import PageHeader from '../../components/pageHeader/PageHeader.jsx';
 import './SedesMedico.css';
 
 
@@ -26,7 +29,6 @@ export default function SedesMedico() {
     const [sedeSeleccionada, setSedeSeleccionada] = useState(null);
 
     const [modalAltaAbierto, setModalAltaAbierto] = useState(false);
-    const [sedeAAgregar, setSedeAAgregar] = useState('');
     const [guardandoAlta, setGuardandoAlta] = useState(false);
 
     const [sedeADarDeBaja, setSedeADarDeBaja] = useState(null);
@@ -63,12 +65,11 @@ export default function SedesMedico() {
     }, [usuario]);
 
     const abrirModalAlta = () => {
-        setSedeAAgregar('');
         setModalAltaAbierto(true);
     };
 
-    const confirmarAlta = () => {
-        const sede = todasLasSedes.find(s => String(s.id) === sedeAAgregar);
+    const confirmarAlta = (idSedeSeleccionada) => {
+        const sede = todasLasSedes.find(s => String(s.id) === idSedeSeleccionada);
         if (!sede) return;
 
         setGuardandoAlta(true);
@@ -113,10 +114,12 @@ export default function SedesMedico() {
     return (
         <div className="sedes-container">
             <section className="sedes-section">
-                <header className="sedes-header">
-                    <h3>Mis Sedes</h3>
-                    <p>Consultá, agregá o quitá las sedes donde atendés.</p>
-                </header>
+                <PageHeader
+                    className="sedes-header"
+                    nivel="h3"
+                    titulo="Mis Sedes"
+                    subtitulo="Consultá, agregá o quitá las sedes donde atendés."
+                />
 
                 {errorGeneral && (
                     <div className="error-banner">{errorGeneral}</div>
@@ -198,78 +201,37 @@ export default function SedesMedico() {
             </section>
 
             {modalAltaAbierto && (
-                <div className="modal-overlay">
-                    <div className="modal-content">
-                        <h3>Agregar sede</h3>
-                        <p>Seleccioná la sede que querés agregar a tu lista.</p>
-
-                        <div className="form-group">
-                            <label>Sede disponible</label>
-                            <select
-                                className="form-control"
-                                value={sedeAAgregar}
-                                onChange={(e) => setSedeAAgregar(e.target.value)}
-                            >
-                                <option value="">-- Seleccioná una sede --</option>
-                                {sedesDisponiblesParaAlta.map(s => (
-                                    <option key={s.id} value={String(s.id)}>
-                                        {s.nombre} — {s.direccion}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-
-                        <div className="modal-actions">
-                            <button
-                                className="btn-secondary"
-                                onClick={() => setModalAltaAbierto(false)}
-                                disabled={guardandoAlta}
-                            >
-                                Cancelar
-                            </button>
-                            <button
-                                className="btn-primary"
-                                onClick={confirmarAlta}
-                                disabled={!sedeAAgregar || guardandoAlta}
-                            >
-                                <FaPlus style={{ marginRight: '0.4rem' }} />
-                                {guardandoAlta ? 'Guardando...' : 'Confirmar alta'}
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <ModalAltaDesdeCatalogo
+                    titulo="Agregar sede"
+                    descripcion="Seleccioná la sede que querés agregar a tu lista."
+                    label="Sede disponible"
+                    placeholder="-- Seleccioná una sede --"
+                    opciones={sedesDisponiblesParaAlta}
+                    renderOpcion={(s) => `${s.nombre} — ${s.direccion}`}
+                    onConfirmar={confirmarAlta}
+                    onCancelar={() => setModalAltaAbierto(false)}
+                    guardando={guardandoAlta}
+                />
             )}
 
             {sedeADarDeBaja && (
-                <div className="modal-overlay">
-                    <div className="modal-content">
-                        <h3 className="danger-text">Dar de baja sede</h3>
-                        <p>
-                            ¿Confirmás que querés dejar de atender en{' '}
-                            <strong>{sedeADarDeBaja.nombre}</strong>?
-                        </p>
-                        <p className="warning-text">
-                            Los turnos ya reservados en esa sede no se cancelan automáticamente.
-                        </p>
-                        <div className="modal-actions">
-                            <button
-                                className="btn-secondary"
-                                onClick={() => setSedeADarDeBaja(null)}
-                                disabled={guardandoBaja}
-                            >
-                                Cancelar
-                            </button>
-                            <button
-                                className="btn-danger"
-                                onClick={confirmarBaja}
-                                disabled={guardandoBaja}
-                            >
-                                <FaTrash style={{ marginRight: '0.4rem' }} />
-                                {guardandoBaja ? 'Dando de baja...' : 'Confirmar baja'}
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <ConfirmModal
+                    titulo="Dar de baja sede"
+                    danger
+                    confirmLabel={guardandoBaja ? 'Dando de baja...' : 'Confirmar baja'}
+                    confirmIcon={<FaTrash />}
+                    onConfirmar={confirmarBaja}
+                    onCancelar={() => setSedeADarDeBaja(null)}
+                    deshabilitado={guardandoBaja}
+                >
+                    <p>
+                        ¿Confirmás que querés dejar de atender en{' '}
+                        <strong>{sedeADarDeBaja.nombre}</strong>?
+                    </p>
+                    <p className="warning-text">
+                        Los turnos ya reservados en esa sede no se cancelan automáticamente.
+                    </p>
+                </ConfirmModal>
             )}
         </div>
     );

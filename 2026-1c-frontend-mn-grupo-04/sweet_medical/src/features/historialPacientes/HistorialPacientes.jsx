@@ -9,6 +9,7 @@ import Turno from '../../components/turno/Turno.jsx';
 import TurnoDetalle from '../../components/turno/TurnoDetalle.jsx';
 import TurnoSkeleton from '../../components/turno/TurnoSkeleton.jsx';
 import ListaTurnos from '../../components/ListaTurnos/ListaTurnos.jsx';
+import PageHeader from '../../components/pageHeader/PageHeader.jsx';
 import './HistorialPacientes.css';
 import '../misTurnos/MisTurnos.css';
 
@@ -117,10 +118,11 @@ export default function HistorialPacientes() {
     return (
         <div className="historial-pac-container">
 
-            <header className="historial-pac-header">
-                <h2>Historial de Pacientes</h2>
-                <p>Buscá el historial de turnos realizados de un paciente ingresando su DNI.</p>
-            </header>
+            <PageHeader
+                className="historial-pac-header"
+                titulo="Historial de Pacientes"
+                subtitulo="Buscá el historial de turnos realizados de un paciente ingresando su DNI."
+            />
 
             <div className="historial-pac-search-card">
                 <form className="historial-pac-search-form" onSubmit={handleBuscar} noValidate>

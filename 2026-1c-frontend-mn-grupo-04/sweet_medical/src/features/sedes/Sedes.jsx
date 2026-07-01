@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import sedesService from '../../services/sedesService';
+import PageHeader from '../../components/pageHeader/PageHeader.jsx';
 import './Sedes.css';
 
 export default function Sedes() {
@@ -32,10 +33,7 @@ export default function Sedes() {
         return (
             <div className="sedes-container">
                 <section className="sedes-section">
-                    <header className="sedes-header">
-                        <h3>Nuestras Sedes</h3>
-                        <p>Cargando sedes...</p>
-                    </header>
+                    <PageHeader className="sedes-header" nivel="h3" titulo="Nuestras Sedes" subtitulo="Cargando sedes..." />
                     <div style={{ display: 'flex', justifyContent: 'center', padding: '2rem' }}>
                         <div className="spinner-sedes" style={{ width: '30px', height: '30px', border: '3px solid #ccc', borderTopColor: 'var(--primary-red)', borderRadius: '50%', animation: 'spin-sedes 1s linear infinite' }}></div>
                     </div>
@@ -48,10 +46,12 @@ export default function Sedes() {
         return (
             <div className="sedes-container">
                 <section className="sedes-section">
-                    <header className="sedes-header">
-                        <h3>Nuestras Sedes</h3>
-                        <p>No hay sedes disponibles en este momento.</p>
-                    </header>
+                    <PageHeader
+                        className="sedes-header"
+                        nivel="h3"
+                        titulo="Nuestras Sedes"
+                        subtitulo="No hay sedes disponibles en este momento."
+                    />
                 </section>
             </div>
         );
@@ -60,10 +60,12 @@ export default function Sedes() {
     return (
         <div className="sedes-container">
             <section className="sedes-section">
-                <header className="sedes-header">
-                    <h3>Nuestras Sedes</h3>
-                    <p>Selecciona una sede para ver su ubicación en el mapa.</p>
-                </header>
+                <PageHeader
+                    className="sedes-header"
+                    nivel="h3"
+                    titulo="Nuestras Sedes"
+                    subtitulo="Selecciona una sede para ver su ubicación en el mapa."
+                />
                 <div className="map-container">
                     <div className="map-selector">
                         {sedes.map(sede => {
