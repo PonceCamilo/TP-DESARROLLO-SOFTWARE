@@ -1,5 +1,3 @@
-
-
 .modal-overlay {
     position: fixed;
     top: 0;
@@ -145,4 +143,63 @@
     background-color: #3182ce;
     color: white;
     border-color: #3182ce;
+}
+
+.modal-content.modal-reprogramar {
+    width: 560px;
+    max-width: 95vw;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.slots-msg {
+    text-align: center;
+    color: #888;
+    padding: 24px 0;
+}
+
+.slots-grupo {
+    margin-bottom: 20px;
+}
+
+.slots-fecha {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: capitalize;
+    color: #8a1538;
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 6px;
+    margin: 0 0 10px;
+}
+
+.slots-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.slot-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: 1.5px solid #dde1e7;
+    border-radius: 20px;
+    background: #f8f9fa;
+    font-size: 0.85rem;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.slot-chip:hover {
+    border-color: #8a1538;
+    background: #fff5f7;
+    color: #8a1538;
+}
+
+.slot-chip.selected {
+    border-color: #8a1538;
+    background: #8a1538;
+    color: #fff;
 }

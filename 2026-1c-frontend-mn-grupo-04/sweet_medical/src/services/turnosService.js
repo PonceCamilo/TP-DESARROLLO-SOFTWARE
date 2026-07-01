@@ -29,6 +29,34 @@ const turnosService = {
     },
 
 
+    /**
+     * Obtener los turnos RESERVADOS del paciente logueado ("Mis Turnos")
+     */
+    obtenerMisTurnos: (page = 1, limit = 5) => {
+        try {
+            const usuario = obtenerUsuario();
+            if (usuario?.tipoUsuario !== "PACIENTE") throw new Error("Debe logearse como paciente para ver sus turnos");
+
+            const params = new URLSearchParams();
+            params.append('page', page);
+            params.append('limit', limit);
+            params.append('estado', 'RESERVADO');
+            params.append('estado', 'CONFIRMADO');
+            params.append('paciente', usuario.idPerfil || usuario._id);
+
+            return api.get('/turnos', { params })
+                .then(r => r.data)
+                .catch(error => {
+                    console.error('Error obteniendo mis turnos:', error);
+                    throw error;
+                });
+        } catch (error) {
+            console.error('Error obteniendo mis turnos:', error);
+            throw error;
+        }
+    },
+
+
     obtenerTurnoPorId: (id) => {
         return api.get(`/turnos/${id}`)
             .then(response => response.data)
@@ -57,6 +85,19 @@ const turnosService = {
             .then(resultados => resultados.map(res => res.data))
             .catch(error => {
                 console.error('Error reservando múltiples turnos:', error);
+                throw error;
+            });
+    },
+
+
+    /**
+     * Reprogramar un turno ya reservado a un nuevo slot disponible
+     */
+    reprogramarTurno: (idActual, idNuevo) => {
+        return api.patch(`/turnos/${idActual}`, { nuevoTurnoId: idNuevo })
+            .then(response => response.data)
+            .catch(error => {
+                console.error(`Error reprogramando turno ${idActual}:`, error);
                 throw error;
             });
     },
