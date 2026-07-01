@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { getTurnosDisponibles } from '../../mockdata/turnosData';
 import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaUserMd, FaTimes, FaExchangeAlt } from 'react-icons/fa';
+import Modal from '../../components/modal/Modal.jsx';
+import ModalCancelarTurno from '../../components/turno/ModalCancelarTurno.jsx';
 import './MisTurnos.css';
 
 export default function MisTurnos() {
@@ -13,8 +15,6 @@ export default function MisTurnos() {
     const [horarioSeleccionado, setHorarioSeleccionado] = useState('');
 
     const [turnoACancelar, setTurnoACancelar] = useState(null);
-    const [motivoCancelacion, setMotivoCancelacion] = useState('');
-    const [errorCancelacion, setErrorCancelacion] = useState(false);
 
 
     const handleFechaChange = (e) => {
@@ -82,18 +82,11 @@ export default function MisTurnos() {
 
     const abrirModalCancelar = (turno) => {
         setTurnoACancelar(turno);
-        setMotivoCancelacion('');
-        setErrorCancelacion(false);
     };
 
-    const confirmarCancelacion = () => {
-        if (motivoCancelacion.trim() === '') {
-            setErrorCancelacion(true);
-            setTimeout(() => setErrorCancelacion(false), 1500);
-            return;
-        }
-        console.log("Cancelando turno ", turnoACancelar.id, " \nMotivo: ", motivoCancelacion);
-        setTurnos(turnos.map(t => t.id === turnoACancelar.id ? { ...t, estadoReal: 'CANCELADO', motivoCancelacion } : t));
+    const confirmarCancelacion = (motivo) => {
+        console.log("Cancelando turno ", turnoACancelar.id, " \nMotivo: ", motivo);
+        setTurnos(turnos.map(t => t.id === turnoACancelar.id ? { ...t, estadoReal: 'CANCELADO', motivoCancelacion: motivo } : t));
         setTurnoACancelar(null);
     };
 
@@ -166,83 +159,61 @@ export default function MisTurnos() {
 
 
             {turnoAReprogramar && (
-                <div className="modal-overlay">
-                    <div className="modal-content">
-                        <h3>Reprogramar Cita</h3>
-                        <p>Selecciona un nuevo slot para tu turno con <strong>{turnoAReprogramar.medico?.nombre}</strong>.</p>
+                <Modal onClose={() => setTurnoAReprogramar(null)} className="modal-reprogramar">
+                    <h3>Reprogramar Cita</h3>
+                    <p>Selecciona un nuevo slot para tu turno con <strong>{turnoAReprogramar.medico?.nombre}</strong>.</p>
 
 
-                        <div className="form-group">
-                            <label>1. Elige una nueva fecha</label>
-                            <input
-                                type="date"
-                                className="form-control"
-                                value={nuevaFecha}
-                                onChange={handleFechaChange}
-                                min={new Date().toISOString().split('T')[0]}
-                            />
-                        </div>
-
-
-                        {horariosDisponibles.length > 0 && (
-                            <div className="form-group">
-                                <label>2. Elige un horario disponible</label>
-                                <div className="horarios-grid">
-                                    {horariosDisponibles.map(hora => (
-                                        <button
-                                            key={hora}
-                                            className={`btn-horario ${horarioSeleccionado === hora ? 'active' : ''}`}
-                                            onClick={() => setHorarioSeleccionado(hora)}
-                                        >
-                                            {hora} hs
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        <div className="modal-actions">
-                            <button className="btn-secondary" onClick={() => setTurnoAReprogramar(null)}>Volver</button>
-                            <button
-                                className="btn-primary"
-                                onClick={confirmarReprogramacion}
-                                disabled={!horarioSeleccionado}
-                            >
-                                Confirmar Cambio
-                            </button>
-                        </div>
+                    <div className="form-group">
+                        <label>1. Elige una nueva fecha</label>
+                        <input
+                            type="date"
+                            className="form-control"
+                            value={nuevaFecha}
+                            onChange={handleFechaChange}
+                            min={new Date().toISOString().split('T')[0]}
+                        />
                     </div>
-                </div>
+
+
+                    {horariosDisponibles.length > 0 && (
+                        <div className="form-group">
+                            <label>2. Elige un horario disponible</label>
+                            <div className="horarios-grid">
+                                {horariosDisponibles.map(hora => (
+                                    <button
+                                        key={hora}
+                                        className={`btn-horario ${horarioSeleccionado === hora ? 'active' : ''}`}
+                                        onClick={() => setHorarioSeleccionado(hora)}
+                                    >
+                                        {hora} hs
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="modal-actions">
+                        <button className="btn-secondary" onClick={() => setTurnoAReprogramar(null)}>Volver</button>
+                        <button
+                            className="btn-primary"
+                            onClick={confirmarReprogramacion}
+                            disabled={!horarioSeleccionado}
+                        >
+                            Confirmar Cambio
+                        </button>
+                    </div>
+                </Modal>
             )}
 
             {turnoACancelar && (
-                <div className="modal-overlay">
-                    <div className="modal-content">
-                        <h3 className="danger-text">Cancelar Cita</h3>
-                        <p>¿Estás seguro que deseas cancelar tu turno del <strong>{turnoACancelar.fecha}</strong>?</p>
-                        <p className="warning-text">Esta acción no se puede deshacer.</p>
-
-                        <div className="form-group">
-                            <label>Motivo de la cancelación <span className="required">*</span></label>
-                            <textarea
-                                className={`form-control ${errorCancelacion ? 'input-error shake-animation' : ''}`}
-                                placeholder="Por favor, indícanos el motivo..."
-                                value={motivoCancelacion}
-                                onChange={(e) => {
-                                    setMotivoCancelacion(e.target.value);
-                                    if(e.target.value.trim() !== '') setErrorCancelacion(false);
-                                }}
-                                rows="3"
-                            ></textarea>
-                            {errorCancelacion && <span className="error-message">El motivo es obligatorio.</span>}
-                        </div>
-
-                        <div className="modal-actions">
-                            <button className="btn-secondary" onClick={() => setTurnoACancelar(null)}>Mantener Cita</button>
-                            <button className="btn-danger" onClick={confirmarCancelacion}>Sí, Cancelar</button>
-                        </div>
-                    </div>
-                </div>
+                <ModalCancelarTurno
+                    titulo="Cancelar Cita"
+                    mensaje={<>¿Estás seguro que deseas cancelar tu turno del <strong>{turnoACancelar.fecha}</strong>?</>}
+                    cancelarLabel="Mantener Cita"
+                    onConfirmar={confirmarCancelacion}
+                    onCancelar={() => setTurnoACancelar(null)}
+                />
             )}
         </div>
     );
