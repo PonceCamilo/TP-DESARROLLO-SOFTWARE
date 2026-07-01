@@ -1,8 +1,8 @@
-import { PacientesService } from "../services/pacientesService.js"
-import { PacienteNotFoundError, DniDuplicadoError } from "../errors/pacientesErrors.js"
-import { UsuarioInexistenteError } from "../errors/usuariosErrors.js"
+import { PacientesService } from "../../services/pacientesService.js"
+import { PacienteNotFoundError, DniDuplicadoError } from "../../errors/pacientesErrors.js"
+import { UsuarioInexistenteError } from "../../errors/usuariosErrors.js"
 
-jest.mock("../repositories/pacientesRepository.js")
+jest.mock("../../repositories/pacientesRepository.js")
 
 describe("PacientesService", () => {
 

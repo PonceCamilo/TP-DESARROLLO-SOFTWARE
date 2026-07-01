@@ -1,8 +1,8 @@
-import { DisponibilidadesService } from "../services/disponibilidadesService.js"
-import { DisponibilidadHoraria } from "../models/DisponibilidadHoraria.js"
-import { DisponibilidadNotFoundError, DisponibilidadDeMedicoNotFoundError, SuperposicionDeDisponibilidadesError } from "../errors/disponibilidadesErrors.js"
+import { DisponibilidadesService } from "../../services/disponibilidadesService.js"
+import { DisponibilidadHoraria } from "../../models/DisponibilidadHoraria.js"
+import { DisponibilidadNotFoundError, DisponibilidadDeMedicoNotFoundError, SuperposicionDeDisponibilidadesError } from "../../errors/disponibilidadesErrors.js"
 
-jest.mock("../repositories/disponibilidadesRepository.js")
+jest.mock("../../repositories/disponibilidadesRepository.js")
 
 describe("DisponibilidadesService", () => {
 
@@ -33,13 +33,15 @@ describe("DisponibilidadesService", () => {
         }
 
         mockTurnosService = {
-            generarTurnos: jest.fn().mockResolvedValue()
+            generarTurnos: jest.fn().mockResolvedValue(),
+            eliminarTurnosDisponibilidadModificada: jest.fn().mockResolvedValue([])
         }
 
         mockDisponibilidadesRepository.instance.mockReturnValue(mockDisponibilidadesRepository)
 
         mockMedicosRepository = {
-            agregarDisponibilidad: jest.fn().mockResolvedValue()
+            agregarDisponibilidad: jest.fn().mockResolvedValue(),
+            eliminarDisponibilidad: jest.fn().mockResolvedValue()
         }
 
         disponibilidadesService = new DisponibilidadesService({
