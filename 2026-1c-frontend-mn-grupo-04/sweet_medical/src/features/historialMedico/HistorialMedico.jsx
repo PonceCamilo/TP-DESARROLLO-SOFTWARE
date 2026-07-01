@@ -2,10 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import turnosService from '../../services/turnosService';
 import {
-    FaCalendarAlt, FaClock, FaMapMarkerAlt,
     FaUserInjured, FaIdCard, FaStethoscope,
-    FaHistory, FaSearch, FaTimes, FaBan,
+    FaHistory, FaSearch, FaTimes,
 } from 'react-icons/fa';
+import { formatearFecha, formatearHora } from '../../utils/formatters';
+import Turno from '../../components/turno/Turno.jsx';
+import TurnoDetalle from '../../components/turno/TurnoDetalle.jsx';
+import TurnoSkeleton from '../../components/turno/TurnoSkeleton.jsx';
+import ListaTurnos from '../../components/ListaTurnos/ListaTurnos.jsx';
+import PageHeader from '../../components/pageHeader/PageHeader.jsx';
 import './HistorialMedico.css';
 import '../misTurnos/MisTurnos.css';
 
@@ -49,20 +54,6 @@ export default function HistorialMedico() {
         return () => { isMounted = false; };
     }, [usuario?.perfilId]);
 
-    const formatearFecha = (str) => {
-        if (!str) return '—';
-        return new Date(str).toLocaleDateString('es-AR', {
-            day: '2-digit', month: '2-digit', year: 'numeric',
-        });
-    };
-
-    const formatearHora = (str) => {
-        if (!str) return '—';
-        return new Date(str).toLocaleTimeString('es-AR', {
-            hour: '2-digit', minute: '2-digit',
-        });
-    };
-
     const contadorPorEstado = (key) =>
         turnos.filter(t => key === 'TODOS' || t.estado === key).length;
 
@@ -89,10 +80,11 @@ export default function HistorialMedico() {
     return (
         <div className="historial-med-container">
 
-            <header className="mis-turnos-header">
-                <h2>Historial de Turnos</h2>
-                <p>Todos los turnos de su agenda médica, del más reciente al más antiguo.</p>
-            </header>
+            <PageHeader
+                className="mis-turnos-header"
+                titulo="Historial de Turnos"
+                subtitulo="Todos los turnos de su agenda médica, del más reciente al más antiguo."
+            />
 
             <div className="historial-med-tabs">
                 {TABS.map(tab => (
@@ -125,66 +117,60 @@ export default function HistorialMedico() {
                 )}
             </div>
 
-            <div className="turnos-list">
-                {cargando ? (
-                    Array(3).fill(0).map((_, idx) => (
-                        <div key={idx} className="turno-card skeleton">
-                            <div className="skeleton-line title"></div>
-                            <div className="skeleton-line body"></div>
-                        </div>
-                    ))
-                ) : error ? (
+            {cargando ? (
+                <div className="turnos-list">
+                    <TurnoSkeleton count={3} />
+                </div>
+            ) : error ? (
+                <div className="turnos-list">
                     <div className="no-turnos">
                         <FaHistory style={{ fontSize: '2.5rem', opacity: 0.25, marginBottom: '0.75rem' }} />
                         <p>{error}</p>
                     </div>
-                ) : turnosFiltrados.length === 0 ? (
+                </div>
+            ) : turnosFiltrados.length === 0 ? (
+                <div className="turnos-list">
                     <div className="no-turnos">
                         <FaHistory style={{ fontSize: '2.5rem', opacity: 0.25, marginBottom: '0.75rem' }} />
                         <p>No hay turnos que coincidan con la búsqueda.</p>
                     </div>
-                ) : (
-                    turnosFiltrados.map(turno => {
+                </div>
+            ) : (
+                <ListaTurnos>
+                    {turnosFiltrados.map(turno => {
                         const esRealizado = turno.estado === 'REALIZADO';
                         const motivo = obtenerMotivoCancelacion(turno);
                         return (
-                            <div key={turno.idTurno} className={`turno-card status-${turno.estado.toLowerCase()}`}>
-                                <div className="turno-card-body">
-
-                                    <div className="doctor-info">
-                                        <FaUserInjured className="icon-md" />
-                                        <div>
-                                            <h3>{turno.paciente?.nombre || 'Paciente no registrado'}</h3>
-                                            <span className="insignia-especialidad">
-                                                <FaIdCard style={{ marginRight: '0.3rem' }} />
-                                                DNI {turno.paciente?.dni || '—'}
-                                            </span>
-                                        </div>
+                            <Turno
+                                key={turno.idTurno}
+                                turno={turno}
+                                icon={<FaUserInjured className="icon-md" />}
+                                titulo={turno.paciente?.nombre || 'Paciente no registrado'}
+                                subtitulo={
+                                    <>
+                                        <FaIdCard style={{ marginRight: '0.3rem' }} />
+                                        DNI {turno.paciente?.dni || '—'}
+                                    </>
+                                }
+                                fecha={formatearFecha(turno.fechaHoraInicio, '—')}
+                                hora={formatearHora(turno.fechaHoraInicio, '—')}
+                                sede={turno.sede?.nombre || '—'}
+                                detalleInicial={
+                                    <TurnoDetalle icon={<FaStethoscope />}>
+                                        {turno.practica?.nombre}
+                                    </TurnoDetalle>
+                                }
+                                motivoCancelacion={!esRealizado ? motivo : ''}
+                                badge={
+                                    <div className={`turno-card-badge ${esRealizado ? 'badge-realizado' : 'badge-cancelado'}`}>
+                                        {esRealizado ? 'Realizado' : 'Cancelado'}
                                     </div>
-
-                                    <div className="detalles-turno">
-                                        <p><FaStethoscope /> {turno.practica?.nombre}</p>
-                                        <p><FaCalendarAlt /> {formatearFecha(turno.fechaHoraInicio)}</p>
-                                        <p><FaClock /> {formatearHora(turno.fechaHoraInicio)} hs</p>
-                                        <p><FaMapMarkerAlt /> {turno.sede?.nombre || '—'}</p>
-                                    </div>
-
-                                    {!esRealizado && motivo && (
-                                        <div className="motivo-cancelacion-box">
-                                            <FaBan style={{ marginRight: '0.4rem' }} />
-                                            <strong>Motivo:</strong> {motivo}
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div className={`turno-card-badge ${esRealizado ? 'badge-realizado' : 'badge-cancelado'}`}>
-                                    {esRealizado ? 'Realizado' : 'Cancelado'}
-                                </div>
-                            </div>
+                                }
+                            />
                         );
-                    })
-                )}
-            </div>
+                    })}
+                </ListaTurnos>
+            )}
         </div>
     );
 }

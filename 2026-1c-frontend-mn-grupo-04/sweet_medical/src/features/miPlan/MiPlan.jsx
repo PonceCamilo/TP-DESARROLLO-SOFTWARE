@@ -6,6 +6,7 @@ import { PageMeta } from '../../components/metadata/PageMeta';
 import { CredencialDigital } from '../../components/credencialDigital/CredencialDigital';
 import { ConsultorCoberturas } from '../../components/cobertura/consultorCoberturas/ConsultorCoberturas';
 import { MiPlanSkeleton } from './skeleton/MiPlanSkeleton';
+import PageHeader from '../../components/pageHeader/PageHeader.jsx';
 import './MiPlan.css';
 
 const MiPlan = () => {
@@ -45,12 +46,12 @@ const MiPlan = () => {
             description="Consultá tu credencial digital y las coberturas de prácticas médicas incluidas en tu plan."
           />
 
-          <header className="miplan-header">
-              <h1>Mi Plan y Cobertura</h1>
-              <p className="miplan-subtitle">
-                  Consultá el estado de tu afiliación y las especificaciones de tu cobertura médica.
-              </p>
-          </header>
+          <PageHeader
+            className="miplan-header"
+            subtituloClassName="miplan-subtitle"
+            titulo="Mi Plan y Cobertura"
+            subtitulo="Consultá el estado de tu afiliación y las especificaciones de tu cobertura médica."
+          />
 
           {cargando ? (
             <MiPlanSkeleton />
