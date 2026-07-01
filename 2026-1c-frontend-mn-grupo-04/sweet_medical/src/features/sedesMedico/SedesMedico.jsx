@@ -126,8 +126,18 @@ export default function SedesMedico() {
                 )}
 
                 {cargando ? (
-                    <div className="no-sedes">
-                        <p>Cargando sedes...</p>
+                    <div className="map-container">
+                        <div className="map-selector">
+                            {[1, 2, 3].map(i => (
+                                <div key={i} className="skeleton-line" style={{ width: '100%', height: '2.5rem', borderRadius: '6px', marginBottom: '0.5rem' }}></div>
+                            ))}
+                        </div>
+                        <div className="map-info" style={{ border: 'none', padding: 0 }}>
+                            <div className="skeleton-line" style={{ width: '40%', height: '1.2rem', marginBottom: '1rem' }}></div>
+                        </div>
+                        <div className="map-responsive-wrapper" style={{ background: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <div className="skeleton-box" style={{ width: '100%', height: '450px', borderRadius: '8px' }}></div>
+                        </div>
                     </div>
                 ) : sedes.length === 0 ? (
                     <div className="no-sedes">
