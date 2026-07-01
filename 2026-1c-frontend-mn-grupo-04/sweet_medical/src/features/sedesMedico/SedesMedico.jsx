@@ -6,6 +6,7 @@ import { FaMapMarkerAlt, FaPlus, FaTrash } from 'react-icons/fa';
 import ConfirmModal from '../../components/modal/ConfirmModal.jsx';
 import ModalAltaDesdeCatalogo from '../../components/modal/ModalAltaDesdeCatalogo.jsx';
 import PageHeader from '../../components/pageHeader/PageHeader.jsx';
+import MapaSedeSelector from '../../components/mapaSedeSelector/MapaSedeSelector.jsx';
 import './SedesMedico.css';
 
 
@@ -106,7 +107,6 @@ export default function SedesMedico() {
             .finally(() => setGuardandoBaja(false));
     };
 
-    const sedeActual = sedes.find(s => s.id === sedeSeleccionada);
     const sedesDisponiblesParaAlta = todasLasSedes.filter(
         s => !sedes.some(sm => sm.id === s.id)
     );
@@ -140,63 +140,25 @@ export default function SedesMedico() {
                         )}
                     </div>
                 ) : (
-                    <div className="map-container">
-                        <div className="map-selector">
-                            {sedes.map(sede => (
-                                <button
-                                    key={sede.id}
-                                    className={`btn-sede ${sedeSeleccionada === sede.id ? 'active' : ''}`}
-                                    onClick={() => setSedeSeleccionada(sede.id)}
-                                >
-                                    {sede.nombre}
-                                </button>
-                            ))}
-
-                            {sedesDisponiblesParaAlta.length > 0 && (
-                                <button className="btn-sede btn-sede-add" onClick={abrirModalAlta}>
-                                    <FaPlus />
-                                </button>
-                            )}
-                        </div>
-
-                        {sedeActual && (
-                            <>
-                                <div className="map-info">
-                                    <div className="map-info-row">
-                                        <p><strong>Dirección:</strong> {sedeActual.direccion}</p>
-                                        <button
-                                            className="btn-baja-sede"
-                                            title="Dar de baja esta sede"
-                                            onClick={() => setSedeADarDeBaja(sedeActual)}
-                                        >
-                                            <FaTrash /> Dar de baja
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div className="map-responsive-wrapper">
-                                    {sedeActual.iframeSrc ? (
-                                        <iframe
-                                            key={sedeSeleccionada}
-                                            src={sedeActual.iframeSrc}
-                                            width="600"
-                                            height="450"
-                                            style={{ border: 0 }}
-                                            allowFullScreen=""
-                                            loading="lazy"
-                                            referrerPolicy="no-referrer-when-downgrade"
-                                            title={`Mapa de ${sedeActual.nombre}`}
-                                        />
-                                    ) : (
-                                        <div className="no-mapa">
-                                            <FaMapMarkerAlt />
-                                            <p>Mapa no disponible para esta sede.</p>
-                                        </div>
-                                    )}
-                                </div>
-                            </>
+                    <MapaSedeSelector
+                        sedes={sedes}
+                        sedeSeleccionadaId={sedeSeleccionada}
+                        onSeleccionar={setSedeSeleccionada}
+                        renderAccionExtra={sedesDisponiblesParaAlta.length > 0 && (
+                            <button className="btn-sede btn-sede-add" onClick={abrirModalAlta}>
+                                <FaPlus />
+                            </button>
                         )}
-                    </div>
+                        renderAccionDireccion={(sede) => (
+                            <button
+                                className="btn-baja-sede"
+                                title="Dar de baja esta sede"
+                                onClick={() => setSedeADarDeBaja(sede)}
+                            >
+                                <FaTrash /> Dar de baja
+                            </button>
+                        )}
+                    />
                 )}
             </section>
 
