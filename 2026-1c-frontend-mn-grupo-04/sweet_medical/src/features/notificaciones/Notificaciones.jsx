@@ -1,6 +1,7 @@
 import React from 'react';
 import { FaBell, FaCheckDouble, FaCheck } from 'react-icons/fa';
 import { useNotificaciones } from '../../context/NotificacionesContext';
+import { formatearFecha } from '../../utils/formatters';
 import './Notificaciones.css';
 
 export default function Notificaciones() {
@@ -36,7 +37,7 @@ export default function Notificaciones() {
                         </div>
                         <div className="notificacion-body">
                             <p className="notificacion-texto">{notificacion.mensaje}</p>
-                            <span className="notificacion-fecha">{new Date(notificacion.fecha).toLocaleDateString('es-AR')}</span>
+                            <span className="notificacion-fecha">{formatearFecha(notificacion.fecha)}</span>
                         </div>
                         {!notificacion.leida && (
                             <button

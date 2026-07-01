@@ -3,16 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { FaCalendarCheck, FaUserInjured, FaClock } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import turnosService from '../../services/turnosService';
+import { formatearFechaCorta, formatearHora } from '../../utils/formatters';
 import './HomeMedico.css';
-
-const formatFecha = (fechaStr) => {
-    const fecha = new Date(fechaStr);
-    return fecha.toLocaleDateString('es-AR', {
-        weekday: 'short',
-        day: '2-digit',
-        month: 'short',
-    }).toUpperCase();
-};
 
 const HomeMedico = () => {
     const navigate = useNavigate();
@@ -48,7 +40,7 @@ const HomeMedico = () => {
     ).size;
 
     const proximoTurno = turnos[0]
-        ? new Date(turnos[0].fechaHoraInicio).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+        ? formatearHora(turnos[0].fechaHoraInicio)
         : '—';
 
     const turnosProximos = turnos.slice(0, 5);
@@ -96,9 +88,9 @@ const HomeMedico = () => {
                         turnosProximos.map((turno) => (
                             <div key={turno.idTurno} className="turno-medico-card">
                                 <div className="turno-medico-fecha">
-                                    <span className="turno-fecha-text">{formatFecha(turno.fechaHoraInicio)}</span>
+                                    <span className="turno-fecha-text">{formatearFechaCorta(turno.fechaHoraInicio)}</span>
                                     <span className="turno-hora-text">
-                                        {new Date(turno.fechaHoraInicio).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
+                                        {formatearHora(turno.fechaHoraInicio)}
                                     </span>
                                 </div>
                                 <div className="turno-medico-info">

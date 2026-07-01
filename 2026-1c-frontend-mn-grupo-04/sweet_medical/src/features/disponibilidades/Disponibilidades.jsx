@@ -4,6 +4,7 @@ import disponibilidadesService from '../../services/disponibilidadesService';
 import medicosService from '../../services/medicosService';
 import sedesService from "../../services/sedesService";
 import {getDiaLabel, DIAS_SEMANA} from "../../utils/utils";
+import TurnoSkeleton from '../../components/turno/TurnoSkeleton.jsx';
 import {
     FaClock, FaMapMarkerAlt, FaCalendarAlt,
     FaPlus, FaEdit, FaTrash, FaCheckCircle,
@@ -180,12 +181,7 @@ export default function Disponibilidades() {
 
             <div className="disponibilidades-list">
                 {cargando ? (
-                    Array(3).fill(0).map((_, idx) => (
-                        <div key={idx} className="turno-card skeleton">
-                            <div className="skeleton-line title"></div>
-                            <div className="skeleton-line body"></div>
-                        </div>
-                    ))
+                    <TurnoSkeleton count={3} />
                 ) : error ? (
                     <div className="no-disponibilidades"><p>{error}</p></div>
                 ) : disponibilidades.length === 0 ? (
