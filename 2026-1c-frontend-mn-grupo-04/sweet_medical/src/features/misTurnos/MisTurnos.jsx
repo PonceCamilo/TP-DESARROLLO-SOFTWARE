@@ -9,20 +9,15 @@ import ListaTurnos from '../../components/ListaTurnos/ListaTurnos.jsx';
 import PageHeader from '../../components/pageHeader/PageHeader.jsx';
 import SelectorHorarios from '../../components/selectorHorarios/SelectorHorarios.jsx';
 import './MisTurnos.css';
-import Paginacion from "../../components/paginacion/Paginacion";
-import disponibilidadesService from '../../services/disponibilidadesService';
 
 export default function MisTurnos() {
     const [turnos, setTurnos] = useState([]);
     const [cargando, setCargando] = useState(true);
 
     const [turnoAReprogramar, setTurnoAReprogramar] = useState(null);
-    const [slotsDisponibles, setSlotsDisponibles] = useState([]);
-    const [slotSeleccionado, setSlotSeleccionado] = useState(null);
-    const [cargandoSlots, setCargandoSlots] = useState(false);
-    const [paginaActual, setPaginaActual] = useState(1);
-    const [totalPaginas, setTotalPaginas] = useState(1);
-    const [totalTurnos, setTotalTurnos] = useState(0);
+    const [nuevaFecha, setNuevaFecha] = useState('');
+    const [horariosDisponibles, setHorariosDisponibles] = useState([]);
+    const [horarioSeleccionado, setHorarioSeleccionado] = useState('');
 
     const [turnoACancelar, setTurnoACancelar] = useState(null);
 
@@ -44,108 +39,51 @@ export default function MisTurnos() {
         setCargando(true);
         let isMounted = true;
 
-        turnosService.obtenerMisTurnos(paginaActual)
-            .then(res => {
-                if (!isMounted) return;
-                const lista = (res.data || []).map(mapearTurno);
-                setTurnos(lista);
-                setTotalPaginas(res.totalPages || 1);
-                setTotalTurnos(res.total || 0);
+        getTurnosDisponibles()
+            .then(todosLosTurnos => {
+                if (isMounted) {
+                    const turnosMokeados = todosLosTurnos.map((t, idx) => ({
+                        ...t,
+                        id: t.id || `t-${idx}`,
+                        estadoReal: idx % 3 === 0 ? 'RESERVADO' : idx % 3 === 1 ? 'REALIZADO' : 'CANCELADO',
+                        motivoCancelacion: idx % 3 === 2 ? 'Superposición con otra actividad laboral.' : ''
+                    }));
+                    setTurnos(turnosMokeados);
+                    setCargando(false);
+                }
             })
             .catch(error => {
                 console.error("Error al cargar los turnos:", error);
-            })
-            .finally(() => {
-                if (isMounted) setCargando(false);
+                if (isMounted) {
+                    setCargando(false);
+                }
             });
 
-        return () => { isMounted = false; };
-    }, [paginaActual]);
+        return () => {
+            isMounted = false;
+        };
+    }, []);
 
     const turnosFiltrados = turnos.filter(turno => turno.estadoReal === 'RESERVADO');
 
+
     const abrirModalReprogramar = (turno) => {
         setTurnoAReprogramar(turno);
-        setSlotSeleccionado(null);
-        setSlotsDisponibles([]);
-        setCargandoSlots(true);
-
-        const idMedico = typeof turno.medico === 'object' ? (turno.medico._id || turno.medico.id) : turno.medico;
-        const idPractica = typeof turno.practica === 'object' ? (turno.practica._id || turno.practica.id) : turno.practica;
-
-        const filtrosReprogramacion = {
-            medico: idMedico || '',
-            practicaId: idPractica || '',
-            sede: '',
-            rangoFechaDesde: '',
-            rangoFechaHasta: ''
-        };
-
-        turnosService.obtenerTurnosDisponibles(filtrosReprogramacion, 1)
-            .then((primeraRes) => {
-                const totalPaginas = primeraRes.totalPages || 1;
-                const turnosPagina1 = primeraRes.data || [];
-
-                if (totalPaginas <= 1) {
-                    const filtrados = turnosPagina1.filter(t => (t.practicaId || t.practica?._id || t.practica) === idPractica);
-                    setSlotsDisponibles(filtrados);
-                    setCargandoSlots(false);
-                    return;
-                }
-
-                const promesas = [];
-                for (let i = 2; i <= totalPaginas; i++) {
-                    promesas.push(turnosService.obtenerTurnosDisponibles(filtrosReprogramacion, i));
-                }
-
-                Promise.all(promesas)
-                    .then((resultados) => {
-
-                        const otrosTurnos = resultados.flatMap(res => res.data || []);
-                        const todosLosTurnos = [...turnosPagina1, ...otrosTurnos];
-
-                        const filtradosFinales = todosLosTurnos.filter(t =>
-                            (t.practicaId || t.practica?._id || t.practica) === idPractica
-                        );
-
-                        setSlotsDisponibles(filtradosFinales);
-                    })
-                    .catch((err) => {
-                        console.error("Error cargando páginas adicionales:", err);
-                    })
-                    .finally(() => {
-                        setCargandoSlots(false);
-                    });
-            })
-            .catch((err) => {
-                console.error("Error al iniciar la búsqueda:", err);
-                setSlotsDisponibles([]);
-                setCargandoSlots(false);
-            });
+        setNuevaFecha('');
+        setHorarioSeleccionado('');
+        setHorariosDisponibles([]);
     };
 
     const confirmarReprogramacion = () => {
-        if (!slotSeleccionado) {
-            alert("Por favor seleccioná un horario.");
+        if (!nuevaFecha || !horarioSeleccionado) {
+            alert("Por favor selecciona una fecha y un horario.");
             return;
         }
-
-        const turnoSeleccionado = slotSeleccionado.idTurno;
-
-        turnosService.reprogramarTurno(turnoAReprogramar.id, turnoSeleccionado)
-            .then(res => {
-                const nuevaLista = [
-                    ...turnos.filter(t => t.id !== turnoAReprogramar.id),
-                    mapearTurno(res)
-                ].sort((a, b) => new Date(a.fecha + 'T' + a.hora) - new Date(b.fecha + 'T' + b.hora));
-
-                setTurnos(nuevaLista);
-                setTurnoAReprogramar(null);
-            })
-            .catch(err => {
-                alert(err.response?.data?.mensaje || "Error al reprogramar.");
-            });
+        console.log("Reprogramando turno ", turnoAReprogramar.id, " para el ", nuevaFecha, " a las ", horarioSeleccionado);
+        setTurnos(turnos.map(t => t.id === turnoAReprogramar.id ? { ...t, fecha: nuevaFecha, hora: horarioSeleccionado } : t));
+        setTurnoAReprogramar(null);
     };
+
 
     const abrirModalCancelar = (turno) => {
         setTurnoACancelar(turno);
