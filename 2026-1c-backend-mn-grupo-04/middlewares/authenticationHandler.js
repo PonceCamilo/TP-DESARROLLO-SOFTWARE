@@ -25,7 +25,7 @@ export const authenticateUser = (req, _res, next) => {
     .then(user => {
       if (!user) throw new UsuarioInexistenteError();
 
-      req.usuario = payload; // { idUsuario, idPerfil, tipoUsuario }
+      req.usuario = { ...payload, nombreUsuario: user.nombreUsuario }; // { idUsuario, idPerfil, tipoUsuario, nombreUsuario }
       req.user = user;
 
       next();
