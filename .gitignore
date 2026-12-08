@@ -1,0 +1,25 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (contienen credenciales)
+.env
+.env.*
+
+# Builds y reportes generados
+build/
+dist/
+coverage/
+cypress/videos/
+cypress/screenshots/
+
+# Logs
+*.log
+
+# Editores e IDEs
+.idea/
+.vscode/
+.junie/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

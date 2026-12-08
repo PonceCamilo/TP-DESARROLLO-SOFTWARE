@@ -1,0 +1,21 @@
+{
+  "name": "tp-desarrollo",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm start --prefix 2026-1c-backend-mn-grupo-04\" \"npm start --prefix 2026-1c-frontend-mn-grupo-04/sweet_medical\"",
+    "dev:backend": "npm start --prefix 2026-1c-backend-mn-grupo-04",
+    "dev:frontend": "npm start --prefix 2026-1c-frontend-mn-grupo-04/sweet_medical",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "private": true,
+  "dependencies": {
+    "axios": "^1.17.0",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.3",
+    "supertest": "^7.2.2"
+  }
+}
