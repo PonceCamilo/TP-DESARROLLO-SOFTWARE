@@ -1,0 +1,321 @@
+.digital-credential-card {
+    background: linear-gradient(135deg, #1A237E 0%, #283593 50%, #B71C1C 100%);
+    color: white;
+    border-radius: 20px;
+    padding: 1.75rem;
+    box-shadow: 0 20px 40px rgba(26, 35, 126, 0.22), 0 8px 16px rgba(183, 28, 28, 0.12);
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1.58 / 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.4s ease;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.digital-credential-card:hover {
+    transform: translateY(-5px) scale(1.01);
+    box-shadow: 0 25px 50px rgba(26, 35, 126, 0.28), 0 12px 24px rgba(183, 28, 28, 0.18);
+}
+
+.digital-credential-card-sheen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(105deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.03) 40%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 60%, rgba(255,255,255,0) 70%);
+    background-size: 200% 100%;
+    animation: sheenFlow 6s infinite linear;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes sheenFlow {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.digital-credential-card::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    right: -20%;
+    width: 250px;
+    height: 250px;
+    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.digital-credential-card::after {
+    content: '';
+    position: absolute;
+    bottom: -30px;
+    left: -30px;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(211, 47, 47, 0.25) 0%, rgba(211, 47, 47, 0) 80%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.credential-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 2;
+}
+
+.credential-logo-block {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.credential-logo-wrapper {
+    width: 48px;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.credential-mini-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+/* Microchip Dorado Realista */
+.credential-chip-block {
+    width: 40px;
+    height: 30px;
+    background: linear-gradient(135deg, #ffd700 0%, #e6a100 50%, #b37400 100%);
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 6px;
+    position: relative;
+    box-shadow: inset 0 1px 3px rgba(255,255,255,0.4), 0 2px 5px rgba(0,0,0,0.15);
+    z-index: 2;
+}
+
+.credential-chip-block::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(0, 0, 0, 0.25);
+}
+
+.credential-chip-block::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(0, 0, 0, 0.25);
+}
+
+.credential-body {
+    margin-bottom: 0.5rem;
+    z-index: 2;
+}
+
+.digital-credential-card .credential-patient-name {
+    color: white;
+    font-size: 1.5rem;
+    margin: 0 0 1rem 0;
+    font-weight: 700;
+    letter-spacing: 0.75px;
+    text-transform: uppercase;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.credential-row {
+    display: flex;
+    margin-bottom: 0.6rem;
+    font-size: 0.95rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.credential-label {
+    width: 110px;
+    opacity: 0.75;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.credential-value {
+    font-weight: 600;
+    letter-spacing: 0.25px;
+}
+
+.font-mono {
+    font-family: 'Courier New', Courier, monospace;
+    letter-spacing: 1px;
+}
+
+.credential-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 1rem;
+    z-index: 2;
+}
+
+.credential-sublabel {
+    font-size: 0.68rem;
+    opacity: 0.7;
+    display: block;
+    margin-bottom: 0.25rem;
+    letter-spacing: 0.75px;
+}
+
+.credential-plan-badge {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.credential-expiry {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 0;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.credential-info-box {
+    background-color: #f1f3f5;
+    border-left: 4px solid var(--text-gray);
+    padding: 1rem;
+    border-radius: 0 8px 8px 0;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+}
+
+.credential-info-box p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-dark);
+    line-height: 1.4;
+}
+
+.info-icon {
+    color: var(--text-gray);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.credential-container {
+    container-type: inline-size;
+    width: 100%;
+}
+
+/* Credencial Responsive */
+@container (max-width: 480px) {
+    .digital-credential-card {
+        padding: 1rem;
+        min-height: 200px;
+    }
+
+    .credential-logo-block {
+        font-size: 1rem;
+        gap: 0.5rem;
+    }
+
+    .credential-logo-wrapper {
+        width: 36px;
+        height: 36px;
+    }
+
+    .digital-credential-card .credential-patient-name {
+        font-size: 1.15rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .credential-row {
+        font-size: 0.8rem;
+        margin-bottom: 0.35rem;
+    }
+
+    .credential-footer {
+        padding-top: 0.75rem;
+    }
+
+    .credential-plan-badge {
+        font-size: 0.75rem;
+        padding: 0.2rem 0.5rem;
+    }
+
+    .credential-expiry {
+        font-size: 0.8rem;
+    }
+}
+
+@container (max-width: 320px) {
+    .digital-credential-card {
+        padding: 0.75rem;
+        min-height: 160px;
+    }
+
+    .credential-logo-block {
+        font-size: 0.9rem;
+        gap: 0.35rem;
+    }
+
+    .credential-logo-wrapper {
+        width: 30px;
+        height: 30px;
+    }
+
+    .digital-credential-card .credential-patient-name {
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .credential-row {
+        font-size: 0.75rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .credential-footer {
+        padding-top: 0.5rem;
+    }
+
+    .credential-plan-badge {
+        font-size: 0.7rem;
+        padding: 0.15rem 0.4rem;
+    }
+
+    .credential-expiry {
+        font-size: 0.75rem;
+    }
+}

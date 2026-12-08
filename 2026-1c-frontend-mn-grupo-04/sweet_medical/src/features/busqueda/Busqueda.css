@@ -1,0 +1,153 @@
+/* Contenedor y Título */
+.busqueda-container {
+  max-width: 900px;
+}
+
+.busqueda-titulo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 1.5rem;
+}
+
+/* Formulario de Filtros */
+.filtros-card {
+  background: white;
+  border: 1px solid var(--border-gray);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.filtros-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.filtros-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  align-self: flex-end;
+}
+
+/* Inputs de Fecha */
+.fecha-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.fecha-field-rango {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  grid-column: span 2;
+}
+
+.fecha-field-rango .react-datepicker-wrapper {
+  width: 100%;
+}
+
+.fecha-label {
+  font-size: 0.72rem;
+  color: var(--text-gray);
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+}
+
+.fecha-input {
+  height: 40px;
+  border: 1px solid #c4c4c4;
+  border-radius: 4px;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+  font-family: 'Poppins', sans-serif;
+  color: var(--text-dark);
+  background: white;
+  width: 100%;
+  cursor: pointer;
+}
+
+.fecha-input:hover {
+  border-color: var(--text-dark);
+}
+
+.fecha-input:focus {
+  outline: none;
+  border-color: var(--primary-red);
+  border-width: 2px;
+}
+
+/* Estados de la vista (Carga, Error, Sin resultados) */
+.spinner-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 3rem;
+}
+
+.sin-resultados {
+  text-align: center;
+  color: var(--text-gray);
+  padding: 2rem;
+}
+
+.error-busqueda {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background-color: #fdecea;
+  border: 1px solid #f5c2c7;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-top: 1rem;
+  color: #842029;
+}
+
+.error-icono {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.error-detalle {
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* Botón de Preselección (Se define acá porque se pasa como prop action) */
+.btn-preseleccionar {
+  background-color: var(--primary-red);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: background 0.2s;
+}
+
+.btn-preseleccionar:hover:not(:disabled) {
+  background-color: var(--secondary-red);
+}
+
+.btn-preseleccionar.btn-quitar,
+.btn-preseleccionar.btn-quitar:disabled {
+  background-color: #FAFAFA !important;
+  color: var(--primary-red) !important;
+  border: 1px solid var(--primary-red) !important;
+  cursor: default;
+  opacity: 1 !important;
+}
+
+/* Responsive Busqueda */
+@media (max-width: 768px) {
+  .filtros-grid {
+    grid-template-columns: 1fr;
+  }
+}

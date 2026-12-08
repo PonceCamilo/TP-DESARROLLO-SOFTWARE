@@ -1,0 +1,111 @@
+.historial-med-container {
+    padding: 1.5rem;
+    max-width: 900px;
+    margin: 0 auto;
+    animation: fadeIn 0.4s ease-out;
+}
+
+.historial-med-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.historial-med-tab {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 9999px;
+    border: 1.5px solid var(--border-gray);
+    background-color: #fff;
+    color: #718096;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.historial-med-tab:hover {
+    border-color: #a0aec0;
+    color: var(--text-dark);
+}
+
+.historial-med-tab.tab-todos.active {
+    background-color: var(--text-dark);
+    border-color: var(--text-dark);
+    color: #fff;
+}
+
+.historial-med-tab.tab-realizado.active {
+    background-color: #f0fff4;
+    border-color: var(--success-green);
+    color: #276749;
+}
+
+.historial-med-tab.tab-cancelado.active {
+    background-color: #fff5f5;
+    border-color: var(--primary-red);
+    color: var(--primary-red);
+}
+
+.tab-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    background-color: rgba(0, 0, 0, 0.08);
+    padding: 0.1rem 0.45rem;
+    border-radius: 9999px;
+    line-height: 1.4;
+}
+
+.historial-med-search-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.filtro-icon {
+    position: absolute;
+    left: 0.9rem;
+    color: #9ca3af;
+    font-size: 0.9rem;
+    pointer-events: none;
+}
+
+.filtro-input {
+    width: 100%;
+    padding: 0.7rem 2.5rem 0.7rem 2.5rem;
+    border: 1.5px solid var(--border-gray);
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    background-color: #fff;
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.filtro-input:focus {
+    outline: none;
+    border-color: var(--primary-red);
+    box-shadow: 0 0 0 3px rgba(176, 28, 46, 0.1);
+}
+
+.filtro-clear-btn {
+    position: absolute;
+    right: 0.75rem;
+    background: none;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0.2rem;
+    transition: color 0.2s;
+}
+
+.filtro-clear-btn:hover {
+    color: var(--primary-red);
+}
+
