@@ -7,6 +7,8 @@ yarn-error.log*
 # Carpetas de compilación local
 build
 dist
+out
+.astro
 
 # Configuraciones de editores e IDEs (como la de JetBrains/IntelliJ que se ve en tu captura)
 .idea
@@ -22,6 +24,7 @@ dist
 .gitignore
 .env
 .env.local
+.env.development
 .env.development.local
 .env.test.local
 .env.production.local
@@ -31,8 +34,9 @@ Dockerfile
 .dockerignore
 
 sweet_medical/node_modules
+sweet_medical/npm-debug.log
+sweet_medical/yarn-error.log
 sweet_medical/build
 sweet_medical/dist
 sweet_medical/.env*
 sweet_medical/.gitignore
-
